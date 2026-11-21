@@ -81,6 +81,11 @@ export const ShortStrip = ({ draft, today, onSchedule }: ShortStripProps) => {
   const started = draft.publishStartedAt !== null;
   const archived = draft.archivedAt !== null;
   const canDrop = !started && !archived;
+  const failures = started
+    ? draft.platforms
+        .map((platform) => lastAttempt(draft, platform))
+        .filter((attempt): attempt is PublishAttempt => attempt?.status === 'failed')
+    : [];
 
   const send = (file: File) => {
     if (draft.video && !window.confirm(`Remplacer « ${draft.video.fileName} » ?`)) return;
@@ -229,6 +234,22 @@ export const ShortStrip = ({ draft, today, onSchedule }: ShortStripProps) => {
       )}
 
       {error && <span className="text-destructive">{error}</span>}
+
+      {/* Pourquoi ça a échoué, en clair : l'infobulle des pastilles ne se lit pas au doigt. */}
+      {failures.length > 0 && !archived && (
+        <ul className="basis-full space-y-0.5 text-destructive">
+          {failures.map((attempt) => (
+            <li key={attempt.id} className="flex items-start gap-1.5">
+              <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
+              <span>
+                <strong>{PLATFORM_LABELS[attempt.platform]}</strong>
+                {attempt.targetName ? ` (${attempt.targetName})` : ''} :{' '}
+                {attempt.error ?? 'échec sans message'}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 };

@@ -6,10 +6,14 @@ import {
   Loader2,
   MessageCircle,
   Music2,
+  RotateCcw,
   Video,
   Youtube,
 } from 'lucide-react';
-import { useUploadDraftVideo } from '../../../application/postDraft/usecases/usePostDrafts.ts';
+import {
+  usePublishDraftNow,
+  useUploadDraftVideo,
+} from '../../../application/postDraft/usecases/usePostDrafts.ts';
 import {
   lastAttempt,
   localDateOf,
@@ -58,6 +62,7 @@ export const ShortTile = ({
   onDragStart,
 }: ShortTileProps) => {
   const upload = useUploadDraftVideo();
+  const publishNow = usePublishDraftNow();
   const [over, setOver] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const started = draft.publishStartedAt !== null;
@@ -73,6 +78,14 @@ export const ShortTile = ({
   const online = attempts.some(
     ({ attempt }) => attempt?.status === 'published' || attempt?.status === 'ready',
   );
+
+  const failureText = attempts
+    .flatMap(({ platform, attempt }) =>
+      attempt?.status === 'failed'
+        ? [`${PLATFORM_LABELS[platform]} : ${attempt.error ?? 'échec sans message'}`]
+        : [],
+    )
+    .join('\n');
 
   const when = draft.scheduledAt
     ? `${DAY_MONTH.format(new Date(`${localDateOf(draft.scheduledAt)}T12:00:00`)).replace('.', '')} ${localTimeOf(draft.scheduledAt)}`
@@ -176,9 +189,31 @@ export const ShortTile = ({
         </div>
       )}
 
+      {/* Échec : relancer sans ouvrir la fiche (ne relance que les plateformes en échec). */}
+      {failed && !running && !archived && (
+        <button
+          type="button"
+          title={`Réessayer — ${failureText}`}
+          disabled={publishNow.isPending}
+          onClick={(event) => {
+            event.stopPropagation();
+            publishNow.mutate(draft.id);
+          }}
+          className="absolute right-1 top-8 z-10 flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-destructive shadow disabled:opacity-60"
+        >
+          <RotateCcw className="h-3 w-3" />
+          Réessayer
+        </button>
+      )}
+
       {/* Le titre au survol (et au focus clavier). Sur tactile, il se lit dans la fiche. */}
       <div className="pointer-events-none absolute inset-0 flex items-start bg-black/75 p-3 text-sm font-medium leading-snug text-white opacity-0 transition-opacity group-hover/tile:opacity-100 group-focus-visible/tile:opacity-100">
-        <span className="line-clamp-8 pt-5">{draft.title}</span>
+        <span className="line-clamp-8 pt-5">
+          {draft.title}
+          {failureText && (
+            <span className="mt-2 block whitespace-pre-line text-red-300">{failureText}</span>
+          )}
+        </span>
       </div>
 
       {/* `touch-none` sur la seule poignée : au doigt, le reste de la tuile fait défiler. */}
