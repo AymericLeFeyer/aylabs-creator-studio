@@ -1387,6 +1387,7 @@ export const updateMailSettingsSchema = z.object({
     .transform((value) => (value === '' ? null : value)),
   signature: z.string().max(5_000).optional(),
   rates: z.string().max(10_000).optional(),
+  shippingAddress: z.string().max(2_000).optional(),
   addresses: z
     .array(z.string().trim().toLowerCase().email('Adresse suivie invalide'))
     .max(100)

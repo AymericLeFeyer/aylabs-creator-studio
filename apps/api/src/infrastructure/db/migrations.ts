@@ -2368,6 +2368,14 @@ const migrations: Migration[] = [
       ALTER TABLE ig_auto_dm_log ADD COLUMN reply_error TEXT;
     `,
   },
+  {
+    version: 79,
+    name: 'mails : adresse de livraison',
+    up: `
+      -- Mes coordonnees de livraison, inserees par le bouton "Voici mon adresse de livraison".
+      ALTER TABLE mail_settings ADD COLUMN shipping_address TEXT NOT NULL DEFAULT '';
+    `,
+  },
 ];
 
 /**

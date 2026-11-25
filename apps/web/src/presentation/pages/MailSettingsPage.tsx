@@ -102,6 +102,7 @@ const draftOf = (view: MailSettingsView): Draft => ({
   fromAddress: view.fromAddress ?? '',
   signature: view.signature,
   rates: view.rates,
+  shippingAddress: view.shippingAddress,
   syncDays: view.syncDays,
 });
 
@@ -400,6 +401,19 @@ const Form = ({ view }: { view: MailSettingsView }) => {
               onChange={(e) => set({ rates: e.target.value })}
               placeholder={'Intégration 60 s : 800 €\nVidéo dédiée : 2 500 €\nShort : 400 €'}
             />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="mail-shipping">Mes coordonnées de livraison</Label>
+            <Textarea
+              id="mail-shipping"
+              rows={5}
+              value={draft.shippingAddress ?? ''}
+              onChange={(e) => set({ shippingAddress: e.target.value })}
+              placeholder={'Prénom Nom\n12 rue Exemple\n75000 Paris\nFrance\nTél. : 06 00 00 00 00'}
+            />
+            <p className="text-xs text-muted-foreground">
+              Insérées dans un brouillon par le bouton « Voici mon adresse de livraison ».
+            </p>
           </div>
         </CardContent>
       </Card>

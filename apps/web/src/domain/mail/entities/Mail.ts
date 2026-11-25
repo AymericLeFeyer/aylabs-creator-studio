@@ -110,6 +110,8 @@ export interface MailSettingsView {
   fromAddress: string | null;
   signature: string;
   rates: string;
+  /** Mes coordonnées de livraison, insérées par « Voici mon adresse de livraison ». */
+  shippingAddress: string;
   /** Adresses suivies (vide = toutes). */
   addresses: string[];
   /** Dossiers du serveur proposés par « Ranger dans… ». */

@@ -1,6 +1,10 @@
 import { useState } from 'react';
-import { Languages, Loader2, Send, Sparkles, Undo2, WandSparkles, X } from 'lucide-react';
-import { useMailAi, useSendMail } from '../../../application/mail/usecases/useMails.ts';
+import { Languages, Loader2, MapPin, Send, Sparkles, Undo2, WandSparkles, X } from 'lucide-react';
+import {
+  useMailAi,
+  useMailSettings,
+  useSendMail,
+} from '../../../application/mail/usecases/useMails.ts';
 import {
   MAIL_DRAFT_INTENTS,
   formatAddresses,
@@ -71,6 +75,8 @@ export const MailComposer = ({
 }) => {
   const ai = useMailAi();
   const send = useSendMail();
+  const { data: mailSettings } = useMailSettings();
+  const shippingAddress = mailSettings?.shippingAddress.trim() ?? '';
   const [confirming, setConfirming] = useState(false);
   const [notes, setNotes] = useState('');
   const [language, setLanguage] = useState('');
@@ -236,6 +242,26 @@ export const MailComposer = ({
           </div>
         </div>
       )}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!shippingAddress}
+          title={
+            shippingAddress
+              ? undefined
+              : 'Renseigne tes coordonnées dans Paramètres → Admin → Mails'
+          }
+          onClick={() => {
+            const block = `Voici mon adresse de livraison :\n${shippingAddress}`;
+            set({ body: draft.body.trim() ? `${draft.body.trimEnd()}\n\n${block}` : block });
+          }}
+        >
+          <MapPin className="h-3.5 w-3.5" />
+          Voici mon adresse de livraison
+        </Button>
+      </div>
 
       <Textarea
         value={draft.body}

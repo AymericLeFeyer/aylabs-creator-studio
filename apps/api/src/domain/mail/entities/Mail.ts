@@ -194,6 +194,7 @@ export interface StoredMailSettings {
   fromAddress: string | null;
   signature: string;
   rates: string;
+  shippingAddress: string;
   /** Adresses suivies, en minuscules. Vide = toutes. */
   addresses: string[];
   /** Dossiers du serveur proposés pour ranger un fil. */
@@ -222,6 +223,7 @@ export interface MailSettingsView {
   fromAddress: string | null;
   signature: string;
   rates: string;
+  shippingAddress: string;
   addresses: string[];
   moveFolders: string[];
   /** Les adresses depuis lesquelles on peut envoyer : l'expédition par défaut, puis les suivies. */
@@ -250,6 +252,7 @@ export interface MailSettingsInput {
   fromAddress?: string | null;
   signature?: string;
   rates?: string;
+  shippingAddress?: string;
   addresses?: string[];
   moveFolders?: string[];
   syncDays?: number;

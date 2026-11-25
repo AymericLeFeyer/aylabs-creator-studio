@@ -18,6 +18,7 @@ interface Row {
   from_address: string | null;
   signature: string;
   rates: string;
+  shipping_address: string;
   addresses: string;
   move_folders: string;
   sync_days: number;
@@ -43,6 +44,7 @@ const COLUMNS: Record<keyof StoredMailSettings, string> = {
   fromAddress: 'from_address',
   signature: 'signature',
   rates: 'rates',
+  shippingAddress: 'shipping_address',
   addresses: 'addresses',
   moveFolders: 'move_folders',
   syncDays: 'sync_days',
@@ -86,6 +88,7 @@ export class SqliteMailSettingsRepository implements MailSettingsRepository {
       fromAddress: row.from_address,
       signature: row.signature,
       rates: row.rates,
+      shippingAddress: row.shipping_address,
       addresses: row.addresses.split('\n').filter(Boolean),
       moveFolders: row.move_folders.split('\n').filter(Boolean),
       syncDays: row.sync_days,

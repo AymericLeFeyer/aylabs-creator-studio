@@ -142,6 +142,7 @@ export class ManageMail {
       fromAddress: stored.fromAddress,
       signature: stored.signature,
       rates: stored.rates,
+      shippingAddress: stored.shippingAddress,
       addresses: stored.addresses,
       moveFolders: stored.moveFolders,
       senders: this.senders(stored),
@@ -169,6 +170,7 @@ export class ManageMail {
     if (input.fromAddress !== undefined) patch.fromAddress = text(input.fromAddress);
     if (input.signature !== undefined) patch.signature = input.signature;
     if (input.rates !== undefined) patch.rates = input.rates;
+    if (input.shippingAddress !== undefined) patch.shippingAddress = input.shippingAddress.trim();
     if (input.addresses !== undefined) {
       patch.addresses = [
         ...new Set(input.addresses.map((address) => address.trim().toLowerCase())),
