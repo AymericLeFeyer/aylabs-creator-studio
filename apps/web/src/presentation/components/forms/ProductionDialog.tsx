@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useCreatePostDraft } from '../../../application/postDraft/usecases/usePostDrafts.ts';
 import { useChannels } from '../../../application/channel/usecases/useChannels.ts';
 import {
   useCreateProduction,
@@ -38,6 +39,8 @@ interface ProductionDialogProps {
   defaultTitle?: string;
   /** Format d'une vidéo créée ici : celui de l'écran d'où on la crée. */
   defaultFormat?: ProductionFormat;
+  /** Sortie visée pré-remplie d'une création (le jour sur lequel on a cliqué « + »). */
+  defaultPlannedDate?: string | null;
   /** Appelé après une création réussie — c'est là que l'idée d'origine est retirée. */
   onCreated?: (production: Production) => void;
 }
@@ -65,18 +68,20 @@ export const ProductionDialog = ({
   production,
   defaultTitle,
   defaultFormat,
+  defaultPlannedDate,
   onCreated,
 }: ProductionDialogProps) => {
   const { data: channels = [] } = useChannels();
   const create = useCreateProduction();
   const update = useUpdateProduction();
+  const createDraft = useCreatePostDraft();
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY);
 
   const [lastKey, setLastKey] = useState<string | null>(null);
   // Le titre par défaut fait partie de la clé : deux idées promues d'affilée doivent
   // rouvrir le formulaire avec le bon titre, pas avec celui de la précédente.
-  const key = `${open}-${production?.id ?? 'new'}-${defaultTitle ?? ''}-${defaultFormat ?? ''}`;
+  const key = `${open}-${production?.id ?? 'new'}-${defaultTitle ?? ''}-${defaultFormat ?? ''}-${defaultPlannedDate ?? ''}`;
   if (open && key !== lastKey) {
     setLastKey(key);
     setError(null);
@@ -91,7 +96,12 @@ export const ProductionDialog = ({
             startDate: production.startDate ?? '',
             plannedDate: production.plannedDate ?? '',
           }
-        : { ...EMPTY, title: defaultTitle ?? '', format: defaultFormat ?? 'video' },
+        : {
+            ...EMPTY,
+            title: defaultTitle ?? '',
+            format: defaultFormat ?? 'video',
+            plannedDate: defaultPlannedDate ?? '',
+          },
     );
   }
 
@@ -118,6 +128,15 @@ export const ProductionDialog = ({
         // Deux temps, jamais `onCreated?.(await create.mutateAsync(…))` : un appel optionnel
         // court-circuite AUSSI ses arguments, et sans `onCreated` rien n'était créé.
         const created = await create.mutateAsync(payload);
+        // Un vertical entre aussi dans le planning de Verticaux : son item (titre, jour) est
+        // rattaché à la fiche, et c'est l'onglet « Planification » qui porte le reste.
+        if (created.format === 'short') {
+          await createDraft.mutateAsync({
+            title: created.title,
+            plannedDate: created.plannedDate,
+            productionId: created.id,
+          });
+        }
         onCreated?.(created);
       }
       onOpenChange(false);
@@ -128,7 +147,7 @@ export const ProductionDialog = ({
     }
   };
 
-  const pending = create.isPending || update.isPending;
+  const pending = create.isPending || update.isPending || createDraft.isPending;
   const statuses = PRODUCTION_STATUSES.filter(
     (status) => status !== 'done' || production?.status === 'done',
   );
@@ -145,8 +164,8 @@ export const ProductionDialog = ({
                 : 'Nouvelle vidéo'}
           </DialogTitle>
           <DialogDescription>
-            Elle entre en fin de file d'attente. C'est toi qui la remontes — l'outil ne décide
-            d'aucune priorité.
+            Elle entre dans la file d'attente, classée par sortie visée. Un vertical entre aussi
+            dans le planning de Verticaux.
           </DialogDescription>
         </DialogHeader>
 

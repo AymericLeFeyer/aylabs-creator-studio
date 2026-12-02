@@ -207,6 +207,8 @@ export interface PostDraftInput {
   description?: string;
   /** `null` efface la date, absent la conserve. */
   plannedDate?: string | null;
+  /** La vidéo d'origine : à la création seulement. */
+  productionId?: string | null;
 }
 
 export interface PostDraftUpdate extends Partial<PostDraftInput> {

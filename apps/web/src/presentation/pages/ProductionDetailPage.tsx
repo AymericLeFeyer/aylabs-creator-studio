@@ -65,6 +65,7 @@ import { PublishDialog } from '../components/forms/PublishDialog.tsx';
 import { DiscordAnnounceDialog } from '../components/forms/DiscordAnnounceDialog.tsx';
 import { AylabsCardsDialog } from '../components/forms/AylabsCardsDialog.tsx';
 import { usePostDraftsForProduction } from '../../application/postDraft/usecases/usePostDrafts.ts';
+import { PlanningPanel } from '../components/production/PlanningPanel.tsx';
 import { DiscordIcon } from '../components/icons/DiscordIcon.tsx';
 import { cn } from '../../shared/cn.ts';
 
@@ -290,6 +291,9 @@ export const ProductionDetailPage = () => {
           <TabsTrigger value="miniatures">
             Miniatures{savedThumbnails.length > 0 && ` (${savedThumbnails.length})`}
           </TabsTrigger>
+          {production.format === 'short' && (
+            <TabsTrigger value="planning">Planification</TabsTrigger>
+          )}
           {/* Un seul onglet, une seule liste : un créneau n'est que du temps passé qu'on
               n'a pas encore vécu. Le prévu et le réel s'y lisent côte à côte. */}
           <TabsTrigger value="time">
@@ -310,6 +314,12 @@ export const ProductionDetailPage = () => {
             onSave={(script) => update.mutateAsync({ id: production.id, input: { script } })}
           />
         </TabsContent>
+
+        {production.format === 'short' && (
+          <TabsContent value="planning">
+            <PlanningPanel production={production} />
+          </TabsContent>
+        )}
 
         <TabsContent value="time">
           <TimeSpentPanel

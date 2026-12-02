@@ -18,6 +18,7 @@ import { Card } from '../components/ui/card.tsx';
 import { Fab } from '../components/Fab.tsx';
 import { Block } from '../dashboard/Block.tsx';
 import { PageAlerts } from '../components/PageAlerts.tsx';
+import { ProductionDialog } from '../components/forms/ProductionDialog.tsx';
 import { PostDraftDialog } from '../components/publications/PostDraftDialog.tsx';
 import { ScheduleShortDialog } from '../components/publications/ScheduleShortDialog.tsx';
 import { ShortTile } from '../components/publications/ShortTile.tsx';
@@ -354,10 +355,12 @@ export const ShortsPage = () => {
 
       <Fab label="Nouveau vertical" icon={Plus} onClick={() => setCreateFor(today)} />
 
-      <PostDraftDialog
+      {/* Même modale que pour une vidéo : elle crée la fiche, puis l'item du planning. */}
+      <ProductionDialog
         open={createFor !== undefined}
         onOpenChange={(value) => !value && setCreateFor(undefined)}
-        defaultDate={createFor ?? null}
+        defaultFormat="short"
+        defaultPlannedDate={createFor ?? null}
       />
       <PostDraftDialog
         open={editing !== null}
