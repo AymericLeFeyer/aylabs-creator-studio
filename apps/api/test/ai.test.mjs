@@ -27,6 +27,7 @@ test('la migration préserve les identifiants, le modèle et les crédits Anthro
       );
       CREATE TABLE mail_settings (id TEXT PRIMARY KEY);
       CREATE TABLE videos (id TEXT PRIMARY KEY);
+      CREATE TABLE post_drafts (id TEXT PRIMARY KEY);
       PRAGMA user_version = 68;
     `);
     const cipher = new SecretBox(secretsKey);
