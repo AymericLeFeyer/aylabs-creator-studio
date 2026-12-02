@@ -2376,6 +2376,16 @@ const migrations: Migration[] = [
       ALTER TABLE mail_settings ADD COLUMN shipping_address TEXT NOT NULL DEFAULT '';
     `,
   },
+  {
+    version: 80,
+    name: 'shorts : version Instagram de la video',
+    up: `
+      -- Une seconde video, facultative, que seul Instagram recoit (YouTube et TikTok gardent
+      -- la principale).
+      ALTER TABLE post_drafts ADD COLUMN instagram_upload_id TEXT
+        REFERENCES publish_uploads(id) ON DELETE SET NULL;
+    `,
+  },
 ];
 
 /**

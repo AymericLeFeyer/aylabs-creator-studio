@@ -26,6 +26,7 @@ interface PostDraftRow {
   steps: string;
   archived_at: string | null;
   upload_id: string | null;
+  instagram_upload_id: string | null;
   scheduled_at: string | null;
   platforms: string;
   publish_started_at: string | null;
@@ -39,15 +40,24 @@ interface PostDraftRow {
   video_size_bytes: number | null;
   video_public_token: string | null;
   video_created_at: string | null;
+  ig_file_name: string | null;
+  ig_mime_type: string | null;
+  ig_size_bytes: number | null;
+  ig_public_token: string | null;
+  ig_created_at: string | null;
 }
 
 /** Toutes les lectures passent par là : la vidéo vient avec la ligne. */
 const SELECT = `
   SELECT d.*, u.file_name AS video_file_name, u.mime_type AS video_mime_type,
          u.size_bytes AS video_size_bytes, u.public_token AS video_public_token,
-         u.created_at AS video_created_at, c.updated_at AS cover_updated_at
+         u.created_at AS video_created_at,
+         i.file_name AS ig_file_name, i.mime_type AS ig_mime_type,
+         i.size_bytes AS ig_size_bytes, i.public_token AS ig_public_token,
+         i.created_at AS ig_created_at, c.updated_at AS cover_updated_at
     FROM post_drafts d
     LEFT JOIN publish_uploads u ON u.id = d.upload_id
+    LEFT JOIN publish_uploads i ON i.id = d.instagram_upload_id
     LEFT JOIN post_draft_covers c ON c.draft_id = d.id`;
 
 /**
@@ -90,6 +100,17 @@ const toDomain = (row: PostDraftRow, attempts: PublishAttempt[]): PostDraft => (
           createdAt: row.video_created_at ?? row.created_at,
         }
       : null,
+  instagramVideo:
+    row.instagram_upload_id && row.ig_public_token
+      ? {
+          id: row.instagram_upload_id,
+          fileName: row.ig_file_name ?? 'video',
+          mimeType: row.ig_mime_type ?? 'video/mp4',
+          sizeBytes: row.ig_size_bytes ?? 0,
+          url: `/api/publish/files/${row.ig_public_token}`,
+          createdAt: row.ig_created_at ?? row.created_at,
+        }
+      : null,
   scheduledAt: row.scheduled_at,
   platforms: parsePlatforms(row.platforms),
   publishStartedAt: row.publish_started_at,
@@ -118,7 +139,11 @@ export class SqlitePostDraftRepository implements PostDraftRepository {
    */
   private hydrate(rows: PostDraftRow[]): PostDraft[] {
     const uploadIds = [
-      ...new Set(rows.map((row) => row.upload_id).filter((id): id is string => id !== null)),
+      ...new Set(
+        rows
+          .flatMap((row) => [row.upload_id, row.instagram_upload_id])
+          .filter((id): id is string => id !== null),
+      ),
     ];
     const attempts = uploadIds.length
       ? (this.db
@@ -132,7 +157,12 @@ export class SqlitePostDraftRepository implements PostDraftRepository {
     return rows.map((row) =>
       toDomain(
         row,
-        attempts.filter((attempt) => attempt.upload_id === row.upload_id).map(toAttempt),
+        attempts
+          .filter(
+            (attempt) =>
+              attempt.upload_id === row.upload_id || attempt.upload_id === row.instagram_upload_id,
+          )
+          .map(toAttempt),
       ),
     );
   }
@@ -189,14 +219,21 @@ export class SqlitePostDraftRepository implements PostDraftRepository {
     return Number(result.changes) > 0;
   }
 
-  setVideo(id: string, uploadId: string | null): { previousUploadId: string | null } {
-    const row = this.db.prepare('SELECT upload_id FROM post_drafts WHERE id = ?').get(id) as
-      { upload_id: string | null } | undefined;
+  setVideo(
+    id: string,
+    uploadId: string | null,
+    variant: 'main' | 'instagram' = 'main',
+  ): { previousUploadId: string | null } {
+    // Deux colonnes écrites en dur, jamais un nom venu de l'appelant.
+    const column = variant === 'instagram' ? 'instagram_upload_id' : 'upload_id';
+    const row = this.db
+      .prepare(`SELECT ${column} AS current FROM post_drafts WHERE id = ?`)
+      .get(id) as { current: string | null } | undefined;
     if (!row) throw notFound('Publication');
     this.db
-      .prepare('UPDATE post_drafts SET upload_id = ?, updated_at = ? WHERE id = ?')
+      .prepare(`UPDATE post_drafts SET ${column} = ?, updated_at = ? WHERE id = ?`)
       .run(uploadId, new Date().toISOString(), id);
-    return { previousUploadId: row.upload_id };
+    return { previousUploadId: row.current };
   }
 
   cover(id: string): { data: Buffer; mimeType: string } | null {
@@ -223,9 +260,12 @@ export class SqlitePostDraftRepository implements PostDraftRepository {
 
   linkedUploadIds(): Set<string> {
     const rows = this.db
-      .prepare('SELECT upload_id FROM post_drafts WHERE upload_id IS NOT NULL')
-      .all() as unknown as Array<{ upload_id: string }>;
-    return new Set(rows.map((row) => row.upload_id));
+      .prepare(
+        `SELECT upload_id AS id FROM post_drafts WHERE upload_id IS NOT NULL
+         UNION SELECT instagram_upload_id FROM post_drafts WHERE instagram_upload_id IS NOT NULL`,
+      )
+      .all() as unknown as Array<{ id: string }>;
+    return new Set(rows.map((row) => row.id));
   }
 
   /**
@@ -240,7 +280,7 @@ export class SqlitePostDraftRepository implements PostDraftRepository {
         `SELECT MAX(first_online) AS at FROM (
            SELECT MIN(a.updated_at) AS first_online
              FROM publish_attempts a
-             JOIN post_drafts d ON d.upload_id = a.upload_id
+             JOIN post_drafts d ON a.upload_id IN (d.upload_id, d.instagram_upload_id)
             WHERE a.status IN ('published', 'ready') AND d.publish_started_at IS NOT NULL
             GROUP BY d.id)`,
       )

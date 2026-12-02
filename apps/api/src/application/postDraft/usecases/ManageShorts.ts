@@ -89,9 +89,13 @@ export class ManageShorts {
     body: Readable,
     fileName: string,
     mimeType: string,
+    variant: 'main' | 'instagram' = 'main',
   ): Promise<PostDraft> {
     const draft = this.find(id);
     if (draft.publishStartedAt) throw conflict('La mise en ligne est déjà lancée');
+    if (variant === 'instagram' && !draft.video) {
+      throw badRequest('Dépose d’abord la vidéo principale (YouTube et TikTok)');
+    }
     const upload = await this.publishing.receive(body, fileName, mimeType);
     // Relue après l'envoi : la publication a pu être supprimée ou lancée entre-temps.
     const current = this.postDrafts.findById(id);
@@ -99,18 +103,23 @@ export class ManageShorts {
       this.publishing.deleteUpload(upload.id);
       throw current ? conflict('La mise en ligne est déjà lancée') : notFound('Publication');
     }
-    const { previousUploadId } = this.postDrafts.setVideo(id, upload.id);
+    const { previousUploadId } = this.postDrafts.setVideo(id, upload.id, variant);
     if (previousUploadId) this.publishing.deleteUpload(previousUploadId);
-    if (!current.steps.includes('montage')) {
+    if (variant === 'main' && !current.steps.includes('montage')) {
       this.postDrafts.update(id, { steps: [...current.steps, 'montage'] });
     }
     return this.find(id);
   }
 
-  removeVideo(id: string): PostDraft {
+  removeVideo(id: string, variant: 'main' | 'instagram' = 'main'): PostDraft {
     const draft = this.find(id);
     if (draft.publishStartedAt) throw conflict('La mise en ligne est déjà lancée');
-    const { previousUploadId } = this.postDrafts.setVideo(id, null);
+    // Retirer la principale emporte la version Instagram : elle n'a de sens qu'avec elle.
+    if (variant === 'main' && draft.instagramVideo) {
+      const { previousUploadId: igId } = this.postDrafts.setVideo(id, null, 'instagram');
+      if (igId) this.publishing.deleteUpload(igId);
+    }
+    const { previousUploadId } = this.postDrafts.setVideo(id, null, variant);
     if (previousUploadId) this.publishing.deleteUpload(previousUploadId);
     return this.find(id);
   }
@@ -150,6 +159,7 @@ export class ManageShorts {
     const draft = this.find(id);
     this.postDrafts.delete(id);
     if (draft.video) this.publishing.deleteUpload(draft.video.id);
+    if (draft.instagramVideo) this.publishing.deleteUpload(draft.instagramVideo.id);
   }
 
   /**
@@ -199,7 +209,9 @@ export class ManageShorts {
     const cover = this.postDrafts.cover(draft.id);
     for (const platform of platforms) {
       try {
-        const { done } = this.publishing.publish(platform, video.id, {
+        // Instagram reçoit sa version propre quand il y en a une.
+        const upload = platform === 'instagram' ? (draft.instagramVideo ?? video) : video;
+        const { done } = this.publishing.publish(platform, upload.id, {
           title: draft.title,
           description: draft.description,
           options: draft.options,

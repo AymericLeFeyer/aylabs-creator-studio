@@ -10,6 +10,11 @@ import type {
 } from '../../../domain/postDraft/entities/PostDraft.ts';
 import type { PublishTargets } from '../../../domain/publish/entities/Publish.ts';
 
+/** La vidéo principale (YouTube, TikTok) ou la version propre à Instagram. */
+export type VideoVariant = 'main' | 'instagram';
+const variantQuery = (variant: VideoVariant): string =>
+  variant === 'instagram' ? '?variant=instagram' : '';
+
 export const postDraftApi = {
   list: (archived = false) =>
     request<PostDraft[]>('/api/post-drafts', { query: { archived: archived || undefined } }),
@@ -37,11 +42,22 @@ export const postDraftApi = {
     request<PostDraft>(`/api/post-drafts/${id}/publish`, { method: 'POST' }),
 
   /** Sous `/api/publish` : c'est là que nginx admet 2 Go. */
-  uploadVideo: (id: string, file: File, onProgress?: (fraction: number) => void) =>
-    uploadFile<PostDraft>(`/api/publish/drafts/${id}/video`, file, onProgress),
+  uploadVideo: (
+    id: string,
+    file: File,
+    onProgress?: (fraction: number) => void,
+    variant: VideoVariant = 'main',
+  ) =>
+    uploadFile<PostDraft>(
+      `/api/publish/drafts/${id}/video${variantQuery(variant)}`,
+      file,
+      onProgress,
+    ),
 
-  removeVideo: (id: string) =>
-    request<PostDraft>(`/api/publish/drafts/${id}/video`, { method: 'DELETE' }),
+  removeVideo: (id: string, variant: VideoVariant = 'main') =>
+    request<PostDraft>(`/api/publish/drafts/${id}/video${variantQuery(variant)}`, {
+      method: 'DELETE',
+    }),
 
   setCover: (id: string, source: CoverSource) =>
     request<PostDraft>(`/api/publish/drafts/${id}/cover`, { method: 'PUT', body: source }),

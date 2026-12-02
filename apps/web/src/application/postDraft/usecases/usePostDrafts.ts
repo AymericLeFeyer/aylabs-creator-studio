@@ -1,5 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { postDraftApi } from '../../../infrastructure/postDraft/api/postDraftApi.ts';
+import {
+  postDraftApi,
+  type VideoVariant,
+} from '../../../infrastructure/postDraft/api/postDraftApi.ts';
 import {
   shortState,
   type CoverSource,
@@ -72,15 +75,19 @@ export const useUploadDraftVideo = () =>
       id,
       file,
       onProgress,
+      variant,
     }: {
       id: string;
       file: File;
       onProgress?: (fraction: number) => void;
-    }) => postDraftApi.uploadVideo(id, file, onProgress),
+      variant?: VideoVariant;
+    }) => postDraftApi.uploadVideo(id, file, onProgress, variant),
   );
 
 export const useRemoveDraftVideo = () =>
-  usePostDraftMutation((id: string) => postDraftApi.removeVideo(id));
+  usePostDraftMutation(({ id, variant }: { id: string; variant?: VideoVariant }) =>
+    postDraftApi.removeVideo(id, variant),
+  );
 
 /** Pose (`source`) ou retire (`null`) la couverture. */
 export const useSetDraftCover = () =>

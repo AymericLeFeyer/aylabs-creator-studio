@@ -20,7 +20,11 @@ export interface PostDraftRepository {
   update(id: string, input: UpdatePostDraftInput): PostDraft;
   delete(id: string): void;
   /** Rattache (ou détache, `null`) une vidéo déposée. Rend l'ancienne, à effacer. */
-  setVideo(id: string, uploadId: string | null): { previousUploadId: string | null };
+  setVideo(
+    id: string,
+    uploadId: string | null,
+    variant?: 'main' | 'instagram',
+  ): { previousUploadId: string | null };
   /** Les publications prêtes dont l'heure est passée (`now`, instant UTC). */
   findDue(now: string): PostDraft[];
   /**

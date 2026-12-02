@@ -19,6 +19,10 @@ const coverSchema = z.union([
   z.object({ image: z.string().min(1).max(4_000_000) }),
 ]);
 
+/** `?variant=instagram` : la version propre à Instagram ; sinon la vidéo principale. */
+const variantOf = (value: unknown): 'main' | 'instagram' =>
+  value === 'instagram' ? 'instagram' : 'main';
+
 export const publishRouter = (container: Container): Router => {
   const router = Router();
   // Une couverture en base64 dépasse le parseur global de 1 Mo : monté avant lui.
@@ -39,11 +43,19 @@ export const publishRouter = (container: Container): Router => {
     const mimeType = (req.header('content-type') ?? '').split(';')[0]!.trim().toLowerCase();
     res
       .status(201)
-      .json(await container.manageShorts.attachVideo(param(req, 'id'), req, fileName, mimeType));
+      .json(
+        await container.manageShorts.attachVideo(
+          param(req, 'id'),
+          req,
+          fileName,
+          mimeType,
+          variantOf(req.query.variant),
+        ),
+      );
   });
 
   router.delete('/drafts/:id/video', (req, res) => {
-    res.json(container.manageShorts.removeVideo(param(req, 'id')));
+    res.json(container.manageShorts.removeVideo(param(req, 'id'), variantOf(req.query.variant)));
   });
 
   /** `{ image }` (base64, JPEG/PNG ≤ 2 Mo) ou `{ thumbnailId }` (copiée de Miniatures). */

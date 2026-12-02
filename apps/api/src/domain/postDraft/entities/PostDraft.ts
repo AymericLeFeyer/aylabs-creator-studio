@@ -190,6 +190,8 @@ export interface PostDraft {
   archivedAt: string | null;
   /** La vidéo à mettre en ligne, `null` tant qu'elle n'est pas arrivée. */
   video: PostDraftVideo | null;
+  /** Version propre à Instagram (facultative) : sans elle, Instagram reçoit `video`. */
+  instagramVideo: PostDraftVideo | null;
   /** Instant UTC de la mise en ligne, `null` = pas programmée. */
   scheduledAt: string | null;
   /** Les plateformes visées, dans l'ordre de `SHORT_PLATFORMS`. */

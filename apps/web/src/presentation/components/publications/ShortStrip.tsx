@@ -73,6 +73,7 @@ export const ShortStrip = ({ draft, today, onSchedule }: ShortStripProps) => {
   const removeVideo = useRemoveDraftVideo();
   const publishNow = usePublishDraftNow();
   const inputRef = useRef<HTMLInputElement>(null);
+  const instagramInputRef = useRef<HTMLInputElement>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [over, setOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -87,12 +88,13 @@ export const ShortStrip = ({ draft, today, onSchedule }: ShortStripProps) => {
         .filter((attempt): attempt is PublishAttempt => attempt?.status === 'failed')
     : [];
 
-  const send = (file: File) => {
-    if (draft.video && !window.confirm(`Remplacer « ${draft.video.fileName} » ?`)) return;
+  const send = (file: File, variant: 'main' | 'instagram' = 'main') => {
+    const existing = variant === 'instagram' ? draft.instagramVideo : draft.video;
+    if (existing && !window.confirm(`Remplacer « ${existing.fileName} » ?`)) return;
     setError(null);
     setProgress(0);
     upload.mutate(
-      { id: draft.id, file, onProgress: setProgress },
+      { id: draft.id, file, onProgress: setProgress, variant },
       {
         onError: (mutationError) => setError(mutationError.message),
         onSettled: () => setProgress(null),
@@ -138,6 +140,18 @@ export const ShortStrip = ({ draft, today, onSchedule }: ShortStripProps) => {
           const file = videoOf(event.target.files);
           event.target.value = '';
           if (file) send(file);
+        }}
+      />
+
+      <input
+        ref={instagramInputRef}
+        type="file"
+        accept="video/*"
+        className="hidden"
+        onChange={(event) => {
+          const file = videoOf(event.target.files);
+          event.target.value = '';
+          if (file) send(file, 'instagram');
         }}
       />
 
@@ -192,8 +206,14 @@ export const ShortStrip = ({ draft, today, onSchedule }: ShortStripProps) => {
                 title="Retirer la vidéo"
                 disabled={removeVideo.isPending}
                 onClick={() => {
-                  if (window.confirm(`Retirer « ${draft.video!.fileName} » ?`)) {
-                    removeVideo.mutate(draft.id);
+                  if (
+                    window.confirm(
+                      draft.instagramVideo
+                        ? `Retirer « ${draft.video!.fileName} » et la version Instagram ?`
+                        : `Retirer « ${draft.video!.fileName} » ?`,
+                    )
+                  ) {
+                    removeVideo.mutate({ id: draft.id });
                   }
                 }}
               >
@@ -212,6 +232,64 @@ export const ShortStrip = ({ draft, today, onSchedule }: ShortStripProps) => {
           {over ? 'Lâcher la vidéo' : 'Glisser la vidéo ici'}
         </button>
       ) : null}
+
+      {/* 1 bis. La version Instagram, facultative : sans elle, Instagram reçoit la vidéo
+          principale. Elle ne se dépose qu'une fois la principale arrivée. */}
+      {progress === null && draft.video && canDrop && draft.instagramVideo && (
+        <span className="flex min-w-0 items-center gap-1.5">
+          <Video className="h-3.5 w-3.5 shrink-0 text-[var(--positive)]" />
+          <span className="text-muted-foreground">Instagram :</span>
+          <a
+            href={draft.instagramVideo.url}
+            target="_blank"
+            rel="noreferrer"
+            className="max-w-40 truncate underline-offset-2 hover:underline"
+            title="Voir la version Instagram"
+          >
+            {draft.instagramVideo.fileName}
+          </a>
+          <span className="text-muted-foreground">
+            {formatSize(draft.instagramVideo.sizeBytes)}
+          </span>
+          <button
+            type="button"
+            className="text-muted-foreground hover:text-foreground"
+            title="Remplacer la version Instagram"
+            onClick={() => instagramInputRef.current?.click()}
+          >
+            <Upload className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            className="text-muted-foreground hover:text-destructive"
+            title="Retirer la version Instagram"
+            disabled={removeVideo.isPending}
+            onClick={() => {
+              if (window.confirm(`Retirer « ${draft.instagramVideo!.fileName} » ?`)) {
+                removeVideo.mutate({ id: draft.id, variant: 'instagram' });
+              }
+            }}
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </span>
+      )}
+      {progress === null && draft.video && canDrop && !draft.instagramVideo && (
+        <button
+          type="button"
+          onClick={() => instagramInputRef.current?.click()}
+          title="Instagram reçoit la vidéo principale ; ajoute une version différente si besoin (YouTube et TikTok gardent la principale)"
+          className="flex items-center gap-1.5 rounded-md border border-dashed border-border px-2 py-1 text-muted-foreground hover:border-primary hover:text-foreground"
+        >
+          <Upload className="h-3.5 w-3.5" />
+          Version Instagram (facultatif)
+        </button>
+      )}
+      {started && draft.instagramVideo && (
+        <span className="text-muted-foreground">
+          Instagram : <span title={draft.instagramVideo.fileName}>version dédiée</span>
+        </span>
+      )}
 
       {/* 2. L'heure, puis 3. les plateformes */}
       {!started && !archived && <ScheduleChip draft={draft} today={today} onClick={onSchedule} />}
