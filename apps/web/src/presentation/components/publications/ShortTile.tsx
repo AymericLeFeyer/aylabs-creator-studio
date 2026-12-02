@@ -54,6 +54,13 @@ interface ShortTileProps {
  * tiennent sur une ligne au large, sur deux ou trois au téléphone, sans rien rogner. Un
  * fichier vidéo lâché dessus est envoyé (tant que la mise en ligne n'est pas lancée).
  */
+/** Moitié haute = vidéo principale, moitié basse = version Instagram (si une vidéo existe). */
+const zoneOf = (event: DragEvent, hasVideo: boolean): 'main' | 'instagram' => {
+  if (!hasVideo) return 'main';
+  const rect = event.currentTarget.getBoundingClientRect();
+  return event.clientY - rect.top > rect.height / 2 ? 'instagram' : 'main';
+};
+
 export const ShortTile = ({
   draft,
   onEdit,
@@ -63,7 +70,8 @@ export const ShortTile = ({
 }: ShortTileProps) => {
   const upload = useUploadDraftVideo();
   const publishNow = usePublishDraftNow();
-  const [over, setOver] = useState(false);
+  /** Pendant un glissement de fichier : la moitié visée (haut = principale, bas = Instagram). */
+  const [over, setOver] = useState<'main' | 'instagram' | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const started = draft.publishStartedAt !== null;
   const archived = draft.archivedAt !== null;
@@ -96,18 +104,20 @@ export const ShortTile = ({
         onDragOver: (event: DragEvent) => {
           if (!event.dataTransfer.types.includes('Files')) return;
           event.preventDefault();
-          setOver(true);
+          setOver(zoneOf(event, Boolean(draft.video)));
         },
-        onDragLeave: () => setOver(false),
+        onDragLeave: () => setOver(null),
         onDrop: (event: DragEvent) => {
           event.preventDefault();
-          setOver(false);
+          const variant = zoneOf(event, Boolean(draft.video));
+          setOver(null);
           const file = event.dataTransfer.files[0];
           if (!file?.type.startsWith('video/')) return;
-          if (draft.video && !window.confirm(`Remplacer « ${draft.video.fileName} » ?`)) return;
+          const existing = variant === 'instagram' ? draft.instagramVideo : draft.video;
+          if (existing && !window.confirm(`Remplacer « ${existing.fileName} » ?`)) return;
           setProgress(0);
           upload.mutate(
-            { id: draft.id, file, onProgress: setProgress },
+            { id: draft.id, file, onProgress: setProgress, variant },
             { onSettled: () => setProgress(null) },
           );
         },
@@ -177,6 +187,39 @@ export const ShortTile = ({
           {when ?? <span className="opacity-70">Sans heure</span>}
         </p>
       </div>
+
+      {/* Une vidéo est déjà là : lâcher un fichier propose deux cibles, la principale (YouTube,
+          TikTok) en haut et la version Instagram en bas. */}
+      {over && draft.video && (
+        <div className="pointer-events-none absolute inset-0 z-20 flex flex-col text-center text-xs font-medium">
+          <div
+            className={cn(
+              'flex flex-1 items-center justify-center p-2',
+              over === 'main' ? 'bg-primary/80 text-primary-foreground' : 'bg-black/60 text-white',
+            )}
+          >
+            Remplacer la vidéo (YouTube, TikTok)
+          </div>
+          <div
+            className={cn(
+              'flex flex-1 items-center justify-center p-2',
+              over === 'instagram'
+                ? 'bg-primary/80 text-primary-foreground'
+                : 'bg-black/60 text-white',
+            )}
+          >
+            Version Instagram
+          </div>
+        </div>
+      )}
+      {draft.instagramVideo && (
+        <span
+          title="Une version dédiée à Instagram est déposée"
+          className="absolute right-1 bottom-12 rounded bg-black/60 px-1 text-[10px] font-semibold text-white"
+        >
+          IG
+        </span>
+      )}
 
       {(running || progress !== null) && (
         <div className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white">
