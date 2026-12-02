@@ -190,6 +190,12 @@ export const ShortTile = ({
 
       {/* Une vidéo est déjà là : lâcher un fichier propose deux cibles, la principale (YouTube,
           TikTok) en haut et la version Instagram en bas. */}
+      {over && !draft.video && (
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-primary/80 p-2 text-center text-xs font-medium text-primary-foreground">
+          Vidéo pour toutes les plateformes. Pour une version Instagram différente, dépose une
+          seconde vidéo ensuite (moitié basse).
+        </div>
+      )}
       {over && draft.video && (
         <div className="pointer-events-none absolute inset-0 z-20 flex flex-col text-center text-xs font-medium">
           <div
