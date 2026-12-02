@@ -20,6 +20,7 @@ import { SqliteTodoRepository } from './infrastructure/production/repositories/S
 import { SqliteProductionNoteRepository } from './infrastructure/production/repositories/SqliteProductionNoteRepository.ts';
 import { SqliteRecurringExpenseRepository } from './infrastructure/expense/repositories/SqliteRecurringExpenseRepository.ts';
 import { SqliteProductRepository } from './infrastructure/product/repositories/SqliteProductRepository.ts';
+import { FinePrintClient } from './infrastructure/contract/api/FinePrintClient.ts';
 import { SqliteSponsorshipRepository } from './infrastructure/sponsorship/repositories/SqliteSponsorshipRepository.ts';
 import { SqliteLiveIdeaRepository } from './infrastructure/live/repositories/SqliteLiveIdeaRepository.ts';
 import { SqliteIdeaRepository } from './infrastructure/idea/repositories/SqliteIdeaRepository.ts';
@@ -151,6 +152,8 @@ export interface Container {
   recurringExpenses: SqliteRecurringExpenseRepository;
   products: SqliteProductRepository;
   sponsorships: SqliteSponsorshipRepository;
+  /** Les contrats liés à une sponso, relus dans Fine Print. Facultatif, ne lève jamais. */
+  contractBriefs: FinePrintClient;
   ideas: SqliteIdeaRepository;
   /** Les lives à faire, datés ou non — relus par le planning. */
   liveIdeas: SqliteLiveIdeaRepository;
@@ -524,6 +527,7 @@ export const buildContainer = (config: Config): Container => {
     recurringExpenses,
     products,
     sponsorships,
+    contractBriefs: new FinePrintClient(config.finePrintUrl, config.finePrintApiKey),
     ideas,
     liveIdeas,
     postDrafts,

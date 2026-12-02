@@ -27,6 +27,8 @@ export const queryKeys = {
   stepTodos: (includeArchived: boolean) => ['stepTodos', includeArchived] as const,
   productionTodos: (id: string) => ['productionTodos', id] as const,
   productionNotes: (id: string) => ['productionNotes', id] as const,
+  // Lu dans Fine Print : aucune écriture du studio ne le change, ne croise aucune racine.
+  contractBrief: (sponsorshipId: string) => ['contractBrief', sponsorshipId] as const,
   productionTime: (params: unknown) => ['productionTime', params] as const,
   runningTimer: () => ['runningTimer'] as const,
   recurringExpenses: () => ['recurringExpenses'] as const,

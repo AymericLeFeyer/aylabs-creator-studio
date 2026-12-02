@@ -29,6 +29,14 @@ export const sponsorshipsRouter = (container: Container): Router => {
     );
   });
 
+  /**
+   * Le TL;DR des contrats liés à cette sponso, lu dans Fine Print. Toujours 200 : sans
+   * configuration `configured` vaut `false`, une erreur part dans `error`.
+   */
+  router.get('/:id/contract-brief', async (req, res) => {
+    res.json(await container.contractBriefs.forSponsorship(param(req, 'id')));
+  });
+
   router.post('/', (req, res) => {
     const { amount, ...rest } = createSponsorshipSchema.parse(req.body);
     res.status(201).json(container.manageSponsorships.create({ ...rest, amountCents: amount }));

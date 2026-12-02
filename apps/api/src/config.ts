@@ -78,6 +78,12 @@ export interface Config {
   tiktokClientKey: string | null;
   tiktokClientSecret: string | null;
   tiktokRedirectUri: string | null;
+  /**
+   * Fine Print, l'outil des contrats de marque : le TL;DR du contrat d'une sponso sur la
+   * fiche de la vidéo. Facultatives : sans elles, rien ne s'affiche.
+   */
+  finePrintUrl: string | null;
+  finePrintApiKey: string | null;
   publishS3: {
     endpoint: string | null;
     bucket: string | null;
@@ -121,6 +127,8 @@ export const loadConfig = (): Config => ({
     (optional('PUBLIC_URL')
       ? `${optional('PUBLIC_URL')!.replace(/\/+$/, '')}/api/tiktok/oauth/callback`
       : null),
+  finePrintUrl: optional('FINEPRINT_URL')?.replace(/\/+$/, '') ?? null,
+  finePrintApiKey: optional('FINEPRINT_API_KEY'),
   publishS3: {
     endpoint: optional('PUBLISH_S3_ENDPOINT'),
     bucket: optional('PUBLISH_S3_BUCKET'),

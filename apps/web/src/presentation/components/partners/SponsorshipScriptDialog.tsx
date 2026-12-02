@@ -11,6 +11,7 @@ import {
 } from '../ui/dialog.tsx';
 import { ScriptEditor } from '../production/ScriptEditor.tsx';
 import { RequirementsChecklist } from './RequirementsChecklist.tsx';
+import { ContractBriefCard } from './ContractBriefCard.tsx';
 
 /**
  * Le script d'une intégration sponsorisée, sur son propre écran.
@@ -59,6 +60,8 @@ export const SponsorshipScriptDialog = ({
                 dictent ce qu'on écrit, et les ranger ailleurs obligerait à faire
                 l'aller-retour à chaque paragraphe. */}
             <div className="space-y-3">
+              {/* Le contrat d'abord, replié : il dit ce que l'intégration doit contenir. */}
+              <ContractBriefCard sponsorshipId={sponsorship.id} />
               <RequirementsChecklist
                 sponsorshipId={sponsorship.id}
                 requirements={sponsorship.requirements}

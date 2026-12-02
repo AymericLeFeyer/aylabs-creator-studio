@@ -56,6 +56,7 @@ import { PublicationPanel } from '../components/production/PublicationPanel.tsx'
 import { ProductionDialog } from '../components/forms/ProductionDialog.tsx';
 import { ProductDialog } from '../components/forms/ProductDialog.tsx';
 import { SponsorshipDialog } from '../components/forms/SponsorshipDialog.tsx';
+import { ContractBriefCard } from '../components/partners/ContractBriefCard.tsx';
 import {
   AttachExistingSelect,
   type AttachOption,
@@ -432,44 +433,46 @@ export const ProductionDetailPage = () => {
                   </p>
                 ) : (
                   sponsorships.map((sponsorship) => (
-                    <div
-                      key={sponsorship.id}
-                      className="flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm"
-                    >
-                      <Link to="/sponsors" className="min-w-0 flex-1 hover:underline">
-                        <span className="block truncate font-medium">{sponsorship.label}</span>
-                        <span className="block truncate text-xs text-muted-foreground">
-                          {sponsorship.brandName ?? 'Sans marque'} ·{' '}
-                          {SPONSORSHIP_STATUS_LABELS[sponsorship.status]}
-                          {sponsorship.productsCount > 0 &&
-                            ` · ${sponsorship.productsCount} produit(s)`}
+                    <div key={sponsorship.id} className="rounded-md border border-border px-3 py-2">
+                      <div className="flex items-center gap-2 text-sm">
+                        <Link to="/sponsors" className="min-w-0 flex-1 hover:underline">
+                          <span className="block truncate font-medium">{sponsorship.label}</span>
+                          <span className="block truncate text-xs text-muted-foreground">
+                            {sponsorship.brandName ?? 'Sans marque'} ·{' '}
+                            {SPONSORSHIP_STATUS_LABELS[sponsorship.status]}
+                            {sponsorship.productsCount > 0 &&
+                              ` · ${sponsorship.productsCount} produit(s)`}
+                          </span>
+                        </Link>
+                        <span
+                          className={cn(
+                            'shrink-0 tabular',
+                            sponsorship.status === 'paid'
+                              ? 'text-[var(--positive)]'
+                              : 'text-muted-foreground',
+                          )}
+                        >
+                          {privacy.money(sponsorship.amountCents, 'sponsorships')}
                         </span>
-                      </Link>
-                      <span
-                        className={cn(
-                          'shrink-0 tabular',
-                          sponsorship.status === 'paid'
-                            ? 'text-[var(--positive)]'
-                            : 'text-muted-foreground',
-                        )}
-                      >
-                        {privacy.money(sponsorship.amountCents, 'sponsorships')}
-                      </span>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7 shrink-0"
-                        title="Détacher de cette vidéo"
-                        onClick={() =>
-                          updateSponsorship.mutate({
-                            id: sponsorship.id,
-                            input: { productionId: null },
-                          })
-                        }
-                      >
-                        <Unlink className="h-3.5 w-3.5" />
-                        <span className="sr-only">Détacher {sponsorship.label}</span>
-                      </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7 shrink-0"
+                          title="Détacher de cette vidéo"
+                          onClick={() =>
+                            updateSponsorship.mutate({
+                              id: sponsorship.id,
+                              input: { productionId: null },
+                            })
+                          }
+                        >
+                          <Unlink className="h-3.5 w-3.5" />
+                          <span className="sr-only">Détacher {sponsorship.label}</span>
+                        </Button>
+                      </div>
+                      {/* Le TL;DR du contrat (Fine Print) : ce qu'on doit dire, montrer ou
+                        éviter, relu au moment de travailler sur la vidéo. */}
+                      <ContractBriefCard sponsorshipId={sponsorship.id} className="mt-2" />
                     </div>
                   ))
                 )}

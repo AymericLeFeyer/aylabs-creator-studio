@@ -60,6 +60,9 @@ services:
       TIKTOK_CLIENT_KEY: ${TIKTOK_CLIENT_KEY:-}
       TIKTOK_CLIENT_SECRET: ${TIKTOK_CLIENT_SECRET:-}
       TIKTOK_REDIRECT_URI: ${TIKTOK_REDIRECT_URI:-}
+      # Fine Print (contrats de marque) : TL;DR du contrat d'une sponso sur la fiche video.
+      FINEPRINT_URL: ${FINEPRINT_URL:-}
+      FINEPRINT_API_KEY: ${FINEPRINT_API_KEY:-}
     volumes:
       - creator-studio-data:/app/data
     # Pas de ports exposés : seul nginx parle à l'API, sur le réseau interne.

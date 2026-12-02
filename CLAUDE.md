@@ -2943,6 +2943,27 @@ Supprimer des BLOB ne rétrécit pas le fichier SQLite : `compact` (défaut vrai
 - `wal_checkpoint(TRUNCATE)` après une purge de base. `POST /api/storage/compact` seul. Une
   opération à la fois (409). Le stockage éphémère R2 n'est pas mesuré (il s'efface seul en 24 h).
 
+### `contract` — le TL;DR du contrat d'une sponso (Fine Print)
+
+Les contrats de marque vivent dans **Fine Print** (dépôt voisin `../fineprint`), un outil à
+part : stockage des contrats, analyse par IA, brouillons de demandes de modification. Le
+studio **ne stocke rien** : `GET /api/sponsorships/:id/contract-brief` relit
+`{FINEPRINT_URL}/api/studio/sponsorships/:id/brief` (`Authorization: Bearer
+FINEPRINT_API_KEY`, `FinePrintClient`, port `ContractBriefSource`, délai 8 s) et rend
+`{ configured, contracts: ContractBrief[], error }`. **Toujours 200** : sans les deux
+variables, `configured: false` et aucun appel ; une erreur (clé refusée, Fine Print
+injoignable) part dans `error`, jamais en exception — la fiche d'une vidéo ne doit pas
+tomber parce qu'un autre outil est arrêté. `ContractBrief` est dupliqué des deux côtés
+(`domain/contract/entities/ContractBrief.ts`) et normalisé à la lecture (un champ absent
+d'une autre version de Fine Print devient vide).
+
+`ContractBriefCard` (`components/partners/`) l'affiche **replié** sous chaque sponso de
+l'onglet « Produits & sponsos » d'une fiche de production, et au-dessus des plans exigés
+dans `SponsorshipScriptDialog` : TL;DR, à faire / à ne pas faire, échéances, points clés,
+signaux d'alerte (pastille rouge du nombre d'alertes `high` sur l'en-tête replié). Rien du
+tout tant que Fine Print n'est pas configuré. `useSponsorshipContractBrief` (clé
+`['contractBrief', id]`, 5 min) ne croise aucune racine.
+
 ### `analytics`
 
 `GetAnalytics.execute(query)` renvoie `{ query, series, totals, byCategory, byExpenseCategory, byChannel, videos, videoPerformance, previousTotals }`. `byCategory` = répartition des revenus (AdSense inclus), `byExpenseCategory` = celle des dépenses. `previousTotals` couvre la période précédente de même longueur, pour les variations en %.
@@ -3032,6 +3053,7 @@ Base : `http://localhost:3001`. En prod, nginx proxifie `/api/` vers le conteneu
 | `POST`   | `/api/sponsorships`                                 | `amount` **en euros**. `paid` déclenche le revenu cash                                                                                                                                                                                                               |
 | `PATCH`  | `/api/sponsorships/:id`                             | Modifier (re-synchronise le revenu)                                                                                                                                                                                                                                  |
 | `DELETE` | `/api/sponsorships/:id`                             | Supprimer (le revenu lié part avec)                                                                                                                                                                                                                                  |
+| `GET`    | `/api/sponsorships/:id/contract-brief`              | TL;DR des contrats liés, relu dans Fine Print. Toujours 200 : `{ configured, contracts, error }`                                                                                                                                                                     |
 | `POST`   | `/api/sponsorships/:id/requirements`                | Ajouter un plan à filmer (entre en fin de liste)                                                                                                                                                                                                                     |
 | `PATCH`  | `/api/sponsorships/:id/requirements/:requirementId` | Cocher / renommer / réordonner un plan                                                                                                                                                                                                                               |
 | `DELETE` | `/api/sponsorships/:id/requirements/:requirementId` | Retirer un plan                                                                                                                                                                                                                                                      |
@@ -4985,7 +5007,7 @@ Images publiées sur GHCR par `.github/workflows/release.yml` :
 
 `release.yml` appelle `ci.yml` (`workflow_call`) en job `check` avant de builder : **aucune image n'est publiée si le typage, le lint, le format ou le build échouent**. C'est pour ça que `ci.yml` ne se déclenche plus sur `push: main` — sinon les vérifications tourneraient deux fois pour un même commit. Un `concurrency` annule la build précédente encore en cours sur la même ref, pour que deux pushes rapprochés ne se disputent pas le tag `latest`.
 
-Sur le VPS, stack Portainer à partir de `docker-compose.yml`. Variables : `YOUTUBE_API_KEY`, `GCP_CLIENT_ID`, `GCP_CLIENT_SECRET`, `WEB_PORT`, `TAG`, `PUBLIC_URL` (adresse publique, pour les liens rendus par le MCP), `OPENAI_API_KEY` (facultative, les miniatures), `OPENAI_ASSISTANT_API_KEY` (facultative, l'assistant IA ; sinon la clé des miniatures sert aux deux), `OPENAI_ADMIN_KEY` (facultative, lit la dépense réelle d'OpenAI), `PUBLISH_S3_ENDPOINT` / `PUBLISH_S3_BUCKET` / `PUBLISH_S3_ACCESS_KEY_ID` / `PUBLISH_S3_SECRET_ACCESS_KEY` / `PUBLISH_S3_REGION` (défaut `auto`) (facultatives : le stockage éphémère des Reels, bucket R2 **privé** avec une règle d'expiration d'un jour sur `publish/`), `TIKTOK_CLIENT_KEY` / `TIKTOK_CLIENT_SECRET` / `TIKTOK_REDIRECT_URI` (facultatives : l'app TikTok sandbox, publication depuis Production → Shorts), **`SECRETS_KEY`** (chiffre les secrets saisis dans Paramètres → API, 16 caractères minimum — la perdre ou la changer oblige à les ressaisir), et facultativement les identifiants de l'export (`AMAZON_*`, `DOMADOO_*`, `DISCORD_SERVER_CODE`, `TIKTOK_USERNAME`), qui l'emportent sur l'écran, ainsi que `TODO_BASE_URL` / `TODO_API_KEY` (l'app Todo affichée dans le planning, et où le studio pose ses tâches de sortie et de légal ; `APP_TIMEZONE`, défaut `Europe/Paris`, décide du jour de ces tâches — **le conteneur de l'API doit pouvoir joindre Todo**, qui vit sur le homelab derrière VPN). Facultatifs pour la boîte mail : `MAIL_PASSWORD`, `MAIL_CRON` (défaut `*/5 * * * *`) et `ANTHROPIC_API_KEY` (l'assistant), qui l'emportent sur Paramètres → Admin → Mails. Le volume `creator-studio-data` porte la base — **ne pas le supprimer entre deux déploiements**.
+Sur le VPS, stack Portainer à partir de `docker-compose.yml`. Variables : `YOUTUBE_API_KEY`, `GCP_CLIENT_ID`, `GCP_CLIENT_SECRET`, `WEB_PORT`, `TAG`, `PUBLIC_URL` (adresse publique, pour les liens rendus par le MCP), `OPENAI_API_KEY` (facultative, les miniatures), `OPENAI_ASSISTANT_API_KEY` (facultative, l'assistant IA ; sinon la clé des miniatures sert aux deux), `OPENAI_ADMIN_KEY` (facultative, lit la dépense réelle d'OpenAI), `PUBLISH_S3_ENDPOINT` / `PUBLISH_S3_BUCKET` / `PUBLISH_S3_ACCESS_KEY_ID` / `PUBLISH_S3_SECRET_ACCESS_KEY` / `PUBLISH_S3_REGION` (défaut `auto`) (facultatives : le stockage éphémère des Reels, bucket R2 **privé** avec une règle d'expiration d'un jour sur `publish/`), `TIKTOK_CLIENT_KEY` / `TIKTOK_CLIENT_SECRET` / `TIKTOK_REDIRECT_URI` (facultatives : l'app TikTok sandbox, publication depuis Production → Shorts), `FINEPRINT_URL` / `FINEPRINT_API_KEY` (facultatives : le TL;DR du contrat d'une sponso, lu dans Fine Print), **`SECRETS_KEY`** (chiffre les secrets saisis dans Paramètres → API, 16 caractères minimum — la perdre ou la changer oblige à les ressaisir), et facultativement les identifiants de l'export (`AMAZON_*`, `DOMADOO_*`, `DISCORD_SERVER_CODE`, `TIKTOK_USERNAME`), qui l'emportent sur l'écran, ainsi que `TODO_BASE_URL` / `TODO_API_KEY` (l'app Todo affichée dans le planning, et où le studio pose ses tâches de sortie et de légal ; `APP_TIMEZONE`, défaut `Europe/Paris`, décide du jour de ces tâches — **le conteneur de l'API doit pouvoir joindre Todo**, qui vit sur le homelab derrière VPN). Facultatifs pour la boîte mail : `MAIL_PASSWORD`, `MAIL_CRON` (défaut `*/5 * * * *`) et `ANTHROPIC_API_KEY` (l'assistant), qui l'emportent sur Paramètres → Admin → Mails. Le volume `creator-studio-data` porte la base — **ne pas le supprimer entre deux déploiements**.
 
 Home Assistant lit l'export par nginx, sur le même port que le front : `http://<vps>:${WEB_PORT}/api/export`, avec `Authorization: Bearer acs_…`. Rien de plus à exposer. Le MCP passe par le même chemin : `claude mcp add --transport http aylabs-studio https://<studio>/api/mcp --header "Authorization: Bearer acs_…"`.
 
