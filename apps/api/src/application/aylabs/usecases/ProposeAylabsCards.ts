@@ -1,4 +1,4 @@
-import { badRequest, notFound } from '../../../shared/errors.ts';
+import { notFound } from '../../../shared/errors.ts';
 import type {
   AylabsCardsProposal,
   ProductCard,
@@ -43,16 +43,17 @@ export class ProposeAylabsCards {
   async execute(productionId: string): Promise<AylabsCardsProposal> {
     const production = this.productions.findViewById(productionId);
     if (!production) throw notFound('Vidéo');
-    const code = production.videoExternalId;
-    if (!code || !production.videoId) {
-      throw badRequest('Rattache d’abord la sortie YouTube de cette vidéo.');
-    }
+    // Une vidéo pas encore publiée a droit à ses fiches : sans sortie rattachée, le code
+    // YouTube, la durée et l'accroche restent à saisir dans l'éditeur.
+    const code = production.videoExternalId ?? '';
 
-    const snippet = await this.readSnippet(code);
+    const snippet = code ? await this.readSnippet(code) : null;
     // La sortie **visée** et non le jour d'upload : une vidéo programmée est téléversée bien
     // avant, et c'est le jour où elle sort pour tous que la fiche du site doit porter. À
     // défaut de date visée, le jour de mise en ligne sur YouTube.
-    const published = parisDateTime(this.videos.findById(production.videoId)?.publishedAt ?? '');
+    const published = parisDateTime(
+      (production.videoId ? this.videos.findById(production.videoId)?.publishedAt : null) ?? '',
+    );
     const pubDate = production.plannedDate ?? (published.date || production.videoDate || '');
     const title =
       snippet?.title || production.videoTitle || production.publishTitle || production.title;
@@ -61,7 +62,8 @@ export class ProposeAylabsCards {
       .findAll()
       .filter(
         (product) =>
-          (product.productionId === production.id || product.videoId === production.videoId) &&
+          (product.productionId === production.id ||
+            (production.videoId !== null && product.videoId === production.videoId)) &&
           product.status !== 'cancelled' &&
           product.status !== 'returned',
       );

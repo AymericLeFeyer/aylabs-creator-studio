@@ -233,6 +233,13 @@ export const ProductionDetailPage = () => {
           </div>
         </div>
 
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => setAylabsOpen(true)}>
+            <Globe className="h-4 w-4" />
+            Créer les fiches sur aylabs.fr
+          </Button>
+        </div>
+
         {/* La vie d'après la sortie, sur sa propre ligne : annoncer, puis relayer. */}
         {(production.status === 'done' || postDrafts.length > 0) && (
           <div className="flex flex-wrap items-center gap-2">
@@ -250,12 +257,6 @@ export const ProductionDetailPage = () => {
               >
                 <DiscordIcon className="h-4 w-4" />
                 {production.discordAnnouncedAt ? 'Annoncée sur Discord' : 'Annonce Discord'}
-              </Button>
-            )}
-            {production.videoId && (
-              <Button variant="outline" size="sm" onClick={() => setAylabsOpen(true)}>
-                <Globe className="h-4 w-4" />
-                Créer les fiches sur aylabs.fr
               </Button>
             )}
             {postDrafts.length > 0 && (

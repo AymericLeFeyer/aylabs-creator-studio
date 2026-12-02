@@ -463,7 +463,7 @@ membres n'en a pas besoin. La miniature est `i.ytimg.com/vi/<code>/maxresdefault
 appel à YouTube : elle n'existe pas sur une vidéo sous 720p.
 
 **Les fiches du site aylabs.fr** (`ProposeAylabsCards`, `GET /api/productions/:id/aylabs-cards`,
-bouton « Créer les fiches sur aylabs.fr » sur une fiche rattachée à une sortie,
+bouton « Créer les fiches sur aylabs.fr » toujours dispo sur une fiche (sans sortie rattachée, code YouTube, durée et accroche restent à saisir),
 `AylabsCardsDialog`). Le studio **n'écrit rien** dans le dépôt du site : il prépare ce qu'il
 sait (titre, accroche et durée lus sur YouTube avec `YOUTUBE_API_KEY`, sortie visée (à défaut le jour de mise en ligne YouTube)
 à 17 h (Paris), produits rattachés avec leurs liens d'achat — un `🛒 nom : lien` par produit dans le
