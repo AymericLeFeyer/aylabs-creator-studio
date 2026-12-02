@@ -46,6 +46,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { useThumbnails } from '../../../application/thumbnail/usecases/useThumbnails.ts';
 import { CoverPicker } from './CoverPicker.tsx';
 import { ShortStrip } from './ShortStrip.tsx';
+import { VideoSlots } from './VideoSlots.tsx';
 import { suggestedCover, type PickedCover } from './coverChoice.ts';
 
 interface PostDraftFormProps {
@@ -294,9 +295,10 @@ export const PostDraftForm = ({
       {draft && today && onSchedule && (
         <Section
           title="Mise en ligne"
-          hint="La vidéo, l’heure de départ et l’état de chaque plateforme."
+          hint="Les vidéos, l’heure de départ et l’état de chaque plateforme."
         >
-          <ShortStrip draft={draft} today={today} onSchedule={onSchedule} />
+          <VideoSlots draft={draft} />
+          <ShortStrip draft={draft} today={today} onSchedule={onSchedule} hideVideo />
         </Section>
       )}
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_11rem]">

@@ -57,6 +57,8 @@ interface ShortStripProps {
   draft: PostDraft;
   today: string;
   onSchedule: () => void;
+  /** Les vidéos se gèrent ailleurs (`VideoSlots`) : la ligne ne montre que l'heure et l'état. */
+  hideVideo?: boolean;
 }
 
 /**
@@ -68,7 +70,7 @@ interface ShortStripProps {
  * 200 Mo tenu à la souris est inutilement précis. Une fois la mise en ligne lancée, la
  * vidéo ne se remplace plus.
  */
-export const ShortStrip = ({ draft, today, onSchedule }: ShortStripProps) => {
+export const ShortStrip = ({ draft, today, onSchedule, hideVideo }: ShortStripProps) => {
   const upload = useUploadDraftVideo();
   const removeVideo = useRemoveDraftVideo();
   const publishNow = usePublishDraftNow();
@@ -166,129 +168,133 @@ export const ShortStrip = ({ draft, today, onSchedule }: ShortStripProps) => {
       )}
 
       {/* 1. La vidéo */}
-      {progress !== null ? (
-        <span className="flex items-center gap-2 text-muted-foreground">
-          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          Envoi {Math.round(progress * 100)} %
-          <span className="h-1.5 w-24 overflow-hidden rounded-full bg-muted">
-            <span
-              className="block h-full bg-primary transition-[width]"
-              style={{ width: `${progress * 100}%` }}
-            />
-          </span>
-        </span>
-      ) : draft.video ? (
-        <span className="flex min-w-0 items-center gap-1.5">
-          <Video className="h-3.5 w-3.5 shrink-0 text-[var(--positive)]" />
-          <a
-            href={draft.video.url}
-            target="_blank"
-            rel="noreferrer"
-            className="max-w-48 truncate underline-offset-2 hover:underline"
-            title="Voir la vidéo"
-          >
-            {draft.video.fileName}
-          </a>
-          <span className="text-muted-foreground">{formatSize(draft.video.sizeBytes)}</span>
-          {canDrop && (
-            <>
+      {!hideVideo && (
+        <>
+          {progress !== null ? (
+            <span className="flex items-center gap-2 text-muted-foreground">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              Envoi {Math.round(progress * 100)} %
+              <span className="h-1.5 w-24 overflow-hidden rounded-full bg-muted">
+                <span
+                  className="block h-full bg-primary transition-[width]"
+                  style={{ width: `${progress * 100}%` }}
+                />
+              </span>
+            </span>
+          ) : draft.video ? (
+            <span className="flex min-w-0 items-center gap-1.5">
+              <Video className="h-3.5 w-3.5 shrink-0 text-[var(--positive)]" />
+              <a
+                href={draft.video.url}
+                target="_blank"
+                rel="noreferrer"
+                className="max-w-48 truncate underline-offset-2 hover:underline"
+                title="Voir la vidéo"
+              >
+                {draft.video.fileName}
+              </a>
+              <span className="text-muted-foreground">{formatSize(draft.video.sizeBytes)}</span>
+              {canDrop && (
+                <>
+                  <button
+                    type="button"
+                    className="text-muted-foreground hover:text-foreground"
+                    title="Remplacer la vidéo"
+                    onClick={() => inputRef.current?.click()}
+                  >
+                    <Upload className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    className="text-muted-foreground hover:text-destructive"
+                    title="Retirer la vidéo"
+                    disabled={removeVideo.isPending}
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          draft.instagramVideo
+                            ? `Retirer « ${draft.video!.fileName} » et la version Instagram ?`
+                            : `Retirer « ${draft.video!.fileName} » ?`,
+                        )
+                      ) {
+                        removeVideo.mutate({ id: draft.id });
+                      }
+                    }}
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </>
+              )}
+            </span>
+          ) : canDrop ? (
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              className="flex items-center gap-1.5 rounded-md border border-dashed border-border px-2 py-1 text-muted-foreground hover:border-primary hover:text-foreground"
+            >
+              <Upload className="h-3.5 w-3.5" />
+              {over ? 'Lâcher la vidéo' : 'Glisser la vidéo ici'}
+            </button>
+          ) : null}
+
+          {/* 1 bis. La version Instagram, facultative : sans elle, Instagram reçoit la vidéo
+          principale. Elle ne se dépose qu'une fois la principale arrivée. */}
+          {progress === null && draft.video && canDrop && draft.instagramVideo && (
+            <span className="flex min-w-0 items-center gap-1.5">
+              <Video className="h-3.5 w-3.5 shrink-0 text-[var(--positive)]" />
+              <span className="text-muted-foreground">Instagram :</span>
+              <a
+                href={draft.instagramVideo.url}
+                target="_blank"
+                rel="noreferrer"
+                className="max-w-40 truncate underline-offset-2 hover:underline"
+                title="Voir la version Instagram"
+              >
+                {draft.instagramVideo.fileName}
+              </a>
+              <span className="text-muted-foreground">
+                {formatSize(draft.instagramVideo.sizeBytes)}
+              </span>
               <button
                 type="button"
                 className="text-muted-foreground hover:text-foreground"
-                title="Remplacer la vidéo"
-                onClick={() => inputRef.current?.click()}
+                title="Remplacer la version Instagram"
+                onClick={() => instagramInputRef.current?.click()}
               >
                 <Upload className="h-3.5 w-3.5" />
               </button>
               <button
                 type="button"
                 className="text-muted-foreground hover:text-destructive"
-                title="Retirer la vidéo"
+                title="Retirer la version Instagram"
                 disabled={removeVideo.isPending}
                 onClick={() => {
-                  if (
-                    window.confirm(
-                      draft.instagramVideo
-                        ? `Retirer « ${draft.video!.fileName} » et la version Instagram ?`
-                        : `Retirer « ${draft.video!.fileName} » ?`,
-                    )
-                  ) {
-                    removeVideo.mutate({ id: draft.id });
+                  if (window.confirm(`Retirer « ${draft.instagramVideo!.fileName} » ?`)) {
+                    removeVideo.mutate({ id: draft.id, variant: 'instagram' });
                   }
                 }}
               >
                 <X className="h-3.5 w-3.5" />
               </button>
-            </>
+            </span>
           )}
-        </span>
-      ) : canDrop ? (
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          className="flex items-center gap-1.5 rounded-md border border-dashed border-border px-2 py-1 text-muted-foreground hover:border-primary hover:text-foreground"
-        >
-          <Upload className="h-3.5 w-3.5" />
-          {over ? 'Lâcher la vidéo' : 'Glisser la vidéo ici'}
-        </button>
-      ) : null}
-
-      {/* 1 bis. La version Instagram, facultative : sans elle, Instagram reçoit la vidéo
-          principale. Elle ne se dépose qu'une fois la principale arrivée. */}
-      {progress === null && draft.video && canDrop && draft.instagramVideo && (
-        <span className="flex min-w-0 items-center gap-1.5">
-          <Video className="h-3.5 w-3.5 shrink-0 text-[var(--positive)]" />
-          <span className="text-muted-foreground">Instagram :</span>
-          <a
-            href={draft.instagramVideo.url}
-            target="_blank"
-            rel="noreferrer"
-            className="max-w-40 truncate underline-offset-2 hover:underline"
-            title="Voir la version Instagram"
-          >
-            {draft.instagramVideo.fileName}
-          </a>
-          <span className="text-muted-foreground">
-            {formatSize(draft.instagramVideo.sizeBytes)}
-          </span>
-          <button
-            type="button"
-            className="text-muted-foreground hover:text-foreground"
-            title="Remplacer la version Instagram"
-            onClick={() => instagramInputRef.current?.click()}
-          >
-            <Upload className="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            className="text-muted-foreground hover:text-destructive"
-            title="Retirer la version Instagram"
-            disabled={removeVideo.isPending}
-            onClick={() => {
-              if (window.confirm(`Retirer « ${draft.instagramVideo!.fileName} » ?`)) {
-                removeVideo.mutate({ id: draft.id, variant: 'instagram' });
-              }
-            }}
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
-        </span>
-      )}
-      {progress === null && draft.video && canDrop && !draft.instagramVideo && (
-        <button
-          type="button"
-          onClick={() => instagramInputRef.current?.click()}
-          title="Instagram reçoit la vidéo principale ; ajoute une version différente si besoin (YouTube et TikTok gardent la principale)"
-          className="flex items-center gap-1.5 rounded-md border border-dashed border-border px-2 py-1 text-muted-foreground hover:border-primary hover:text-foreground"
-        >
-          <Upload className="h-3.5 w-3.5" />
-          Version Instagram (facultatif)
-        </button>
-      )}
-      {started && draft.instagramVideo && (
-        <span className="text-muted-foreground">
-          Instagram : <span title={draft.instagramVideo.fileName}>version dédiée</span>
-        </span>
+          {progress === null && draft.video && canDrop && !draft.instagramVideo && (
+            <button
+              type="button"
+              onClick={() => instagramInputRef.current?.click()}
+              title="Instagram reçoit la vidéo principale ; ajoute une version différente si besoin (YouTube et TikTok gardent la principale)"
+              className="flex items-center gap-1.5 rounded-md border border-dashed border-border px-2 py-1 text-muted-foreground hover:border-primary hover:text-foreground"
+            >
+              <Upload className="h-3.5 w-3.5" />
+              Version Instagram (facultatif)
+            </button>
+          )}
+          {started && draft.instagramVideo && (
+            <span className="text-muted-foreground">
+              Instagram : <span title={draft.instagramVideo.fileName}>version dédiée</span>
+            </span>
+          )}
+        </>
       )}
 
       {/* 2. L'heure, puis 3. les plateformes */}
