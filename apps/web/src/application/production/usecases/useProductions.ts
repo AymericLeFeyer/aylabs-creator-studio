@@ -5,6 +5,7 @@ import {
   productionStepApi,
   productionTimeApi,
   productionTodoApi,
+  type AutoTodoSignal,
   stepTodoApi,
   type ProductionListParams,
   type SlotListParams,
@@ -254,6 +255,13 @@ export const useToggleTodo = () =>
       todoId: string;
       checked: boolean;
     }) => productionTodoApi.toggle(productionId, todoId, checked),
+  );
+
+/** Coche d'office les tâches répondant aux champs qu'on vient de remplir. */
+export const useAutoTodos = () =>
+  useProductionMutation(
+    ({ productionId, signals }: { productionId: string; signals: AutoTodoSignal[] }) =>
+      productionTodoApi.auto(productionId, signals),
   );
 
 export const useAddProductionTodo = () =>

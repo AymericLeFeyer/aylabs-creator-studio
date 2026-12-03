@@ -204,7 +204,17 @@ export const productionTodoApi = {
 
   remove: (productionId: string, todoId: string) =>
     request<void>(`/api/productions/${productionId}/todos/${todoId}`, { method: 'DELETE' }),
+
+  /** Coche d'office ce que les signaux permettent de constater (titre écrit…). */
+  auto: (productionId: string, signals: AutoTodoSignal[]) =>
+    request<TodoItem[]>(`/api/productions/${productionId}/auto-todos`, {
+      method: 'POST',
+      body: { signals },
+    }),
 };
+
+/** Dupliqué de l'API (`autoTodos.ts`) : ce que l'écran peut signaler dès la saisie. */
+export type AutoTodoSignal = 'title' | 'description' | 'tags';
 
 export interface TimeListParams {
   productionIds?: string[];

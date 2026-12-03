@@ -10,6 +10,7 @@ import {
   saveThumbnailSchema,
   setWorkspaceImageSchema,
   updateThumbnailSettingsSchema,
+  uploadThumbnailSchema,
 } from '../validation.ts';
 import { WORKSPACE_SLOTS, type WorkspaceSlot } from '../../domain/thumbnail/entities/Thumbnail.ts';
 import { badRequest } from '../../shared/errors.ts';
@@ -113,6 +114,11 @@ export const thumbnailsRouter = (container: Container): Router => {
 
   router.post('/', async (req, res) => {
     res.status(201).json(await thumbnails.generate(generateThumbnailSchema.parse(req.body)));
+  });
+
+  /** Une miniature faite ailleurs, enregistrée d'office sur la vidéo (coche l'étape). */
+  router.post('/upload', (req, res) => {
+    res.status(201).json(thumbnails.upload(uploadThumbnailSchema.parse(req.body)));
   });
 
   router.post('/:id/save', (req, res) => {

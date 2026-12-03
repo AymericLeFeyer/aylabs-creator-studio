@@ -6,6 +6,7 @@ import type {
 } from '../../domain/production/entities/Production.ts';
 import {
   announceOnDiscordSchema,
+  autoTodosSchema,
   createProductionSchema,
   createProductionStepSchema,
   createSlotBodySchema,
@@ -109,6 +110,18 @@ export const productionsRouter = (container: Container): Router => {
   router.post('/:id/publish', (req, res) => {
     const { videoId } = publishProductionSchema.parse(req.body);
     res.json(container.manageProductions.publish(param(req, 'id'), videoId));
+  });
+
+  /**
+   * Coche d'office les tâches répondant aux signaux, dès la saisie : le formulaire de
+   * publication ne s'enregistre pas tout seul, mais on commence à écrire un titre avant de
+   * penser à enregistrer. Rend les tâches de la vidéo, comme un clic sur une case.
+   */
+  router.post('/:id/auto-todos', (req, res) => {
+    const { signals } = autoTodosSchema.parse(req.body);
+    const id = param(req, 'id');
+    container.autoCheckTodos.apply(id, signals);
+    res.json(container.todos.listForProduction(id));
   });
 
   /** `date` : le jour où la vidéo est visible par tous, relu dans la modale. */

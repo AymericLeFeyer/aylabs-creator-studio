@@ -97,6 +97,20 @@ export const useSaveThumbnail = () => {
   });
 };
 
+/** Importer sa propre miniature l'enregistre et coche l'étape, comme `useSaveThumbnail`. */
+export const useUploadThumbnail = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: thumbnailApi.upload,
+    onSuccess: () =>
+      Promise.all(
+        [LIST_ROOT, ...PRODUCTION_ROOTS.map((root) => [root])].map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      ),
+  });
+};
+
 /** Retirer l'enregistrement ne décoche rien : seule la liste bouge. */
 export const useUnsaveThumbnail = () => useListMutation((id: string) => thumbnailApi.unsave(id));
 

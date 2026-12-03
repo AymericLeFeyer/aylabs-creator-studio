@@ -653,6 +653,22 @@ posées qu'à la création de la base**, comme les étapes, les catégories et l
 légales : une tâche supprimée ne revient plus jamais. Voir « Les référentiels ne se sèment
 qu'une fois » dans les points d'attention.
 
+#### Les tâches qui se cochent seules (`autoTodos.ts`, `AutoCheckTodos`)
+
+Le studio coche d'office les tâches qu'il sait **constater**, reconnues par identifiant fixe
+ou par libellé (`matchesSignal`, minuscules sans accents) : titre public écrit (différent du
+titre de travail), description, tags/hashtags, case de partenariat tranchée (« Mentions
+sponsor »), sortie rattachée (« Programmation »), script au-delà de 250 mots (40 pour un
+vertical), un angle de vue posé (« Préparer les plans »), un gabarit d'appel à l'action
+(« CTAs »), et à la mise en ligne d'une publication tirée de la vidéo : teaser, insert
+produit / sponso, reel d'essai. **Un signal est une transition** (vide → rempli), jamais un
+état : une tâche décochée à la main ne se recoche pas au prochain enregistrement, et rien
+n'est jamais décoché tout seul. Déclenché par `ManageProductions.update` / `publish`, par
+`ManageShorts` (`onPublished`), et dès la saisie par `PublicationPanel`
+(`POST /api/productions/:id/auto-todos`, 800 ms après la frappe, une fois par signal).
+Passe par `ManageTodos.toggle` : l'étape, la pile et le statut suivent. Ce que rien ne
+prouve (AyLabs.fr, commentaire épinglé, story) reste à la main.
+
 ### `recurringExpense` — les dépenses qui reviennent
 
 `RecurringExpense { id, channelId, categoryId, label, amountCents, intervalMonths, dayOfMonth, startDate, endDate, notes, isActive }` — table `recurring_expenses`.
@@ -2773,6 +2789,10 @@ les listes ne lisent jamais.
   pas de SVG) et la rend en `data:` URL ; une adresse de **page** prend son `og:image`. Rien
   n'est stocké : l'écran la passe à `prepareDataUrl`, comme un fichier importé.
 - **Supprimer une miniature** de l'historique se fait sans confirmation.
+- **Importer sa propre miniature** (« Importer ma miniature », onglet Miniatures de la fiche,
+  `POST /api/thumbnails/upload` `{ productionId, format, image }`) : ramenée en JPEG ≤ 2 Mo par
+  le front (`prepareFinalThumbnail`, format lu à l'orientation), ajoutée à l'historique puis
+  **enregistrée d'office** — l'étape `miniature` se coche. Aucune clé OpenAI requise.
 - **OpenAI** (`OpenAiImageClient`, `fetch` sans SDK) : `/v1/images/edits` en multipart
   (`image[]`) avec des images, `/v1/images/generations` sans. Modèle par défaut
   `gpt-image-2.5-sunburst`. **Tailles `1536x864` / `864x1536`** : les deux côtés doivent être

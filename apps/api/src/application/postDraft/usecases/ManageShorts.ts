@@ -14,6 +14,12 @@ import { imageMimeType } from '../../../domain/thumbnail/services/imageType.ts';
 /** Une miniature générée (Production → Miniatures), lue par son identifiant. */
 export type ThumbnailImageReader = (id: string) => ThumbnailImage;
 
+/**
+ * Prévenu à chaque mise en ligne réussie : c'est ce qui coche « Teaser de la vidéo » sur la
+ * fiche dont la publication est tirée. Un échec y est avalé par l'appelant.
+ */
+export type PublishedListener = (draft: PostDraft, platform: PublishPlatform) => void;
+
 /** La limite de YouTube pour une miniature (Instagram en admet 8). */
 const MAX_COVER_BYTES = 2 * 1024 ** 2;
 
@@ -52,13 +58,16 @@ export class ManageShorts {
   private readonly productions: ProductionRepository;
   private readonly publishing: ManagePublishing;
   private readonly thumbnailImage: ThumbnailImageReader;
+  private readonly onPublished: PublishedListener;
 
   constructor(
     postDrafts: PostDraftRepository,
     productions: ProductionRepository,
     publishing: ManagePublishing,
     thumbnailImage: ThumbnailImageReader,
+    onPublished: PublishedListener = () => {},
   ) {
+    this.onPublished = onPublished;
     this.thumbnailImage = thumbnailImage;
     this.postDrafts = postDrafts;
     this.productions = productions;
@@ -231,10 +240,16 @@ export class ManageShorts {
       console.warn(`[shorts] ${attempt.platform} en échec : ${attempt.error ?? '?'}`);
       return;
     }
-    const step = STEP_OF[attempt.platform];
-    if (!step || attempt.status !== 'published') return;
+    if (attempt.status !== 'published') return;
     const draft = this.postDrafts.findById(draftId);
-    if (!draft || draft.steps.includes(step)) return;
+    if (!draft) return;
+    try {
+      this.onPublished(draft, attempt.platform);
+    } catch (error) {
+      console.warn(`[shorts] ${error instanceof Error ? error.message : error}`);
+    }
+    const step = STEP_OF[attempt.platform];
+    if (!step || draft.steps.includes(step)) return;
     this.postDrafts.update(draftId, { steps: [...draft.steps, step] });
   }
 }

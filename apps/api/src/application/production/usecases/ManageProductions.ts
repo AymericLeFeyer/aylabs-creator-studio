@@ -9,6 +9,8 @@ import type { SponsorshipRepository } from '../../../domain/sponsorship/reposito
 import type { ManageProducts } from '../../product/usecases/ManageProducts.ts';
 import type { ManageSponsorships } from '../../sponsorship/usecases/ManageSponsorships.ts';
 import { conflict, notFound } from '../../../shared/errors.ts';
+import { productionSignals } from '../../../domain/production/services/autoTodos.ts';
+import type { AutoCheckTodos } from './AutoCheckTodos.ts';
 
 /**
  * Écritures de productions.
@@ -24,6 +26,7 @@ export class ManageProductions {
   private readonly sponsorships: SponsorshipRepository;
   private readonly manageProducts: ManageProducts;
   private readonly manageSponsorships: ManageSponsorships;
+  private readonly autoTodos: AutoCheckTodos;
 
   constructor(
     productions: ProductionRepository,
@@ -31,7 +34,9 @@ export class ManageProductions {
     sponsorships: SponsorshipRepository,
     manageProducts: ManageProducts,
     manageSponsorships: ManageSponsorships,
+    autoTodos: AutoCheckTodos,
   ) {
+    this.autoTodos = autoTodos;
     this.productions = productions;
     this.products = products;
     this.sponsorships = sponsorships;
@@ -52,6 +57,9 @@ export class ManageProductions {
     if (before.channelId !== after.channelId || before.videoId !== after.videoId) {
       this.resync(id);
     }
+    // Un titre, une description, un script qui prend forme : les tâches qui y répondent
+    // se cochent d'elles-mêmes, à la transition seulement (voir `autoTodos.ts`).
+    this.autoTodos.apply(id, productionSignals(before, after));
     return after;
   }
 
@@ -75,7 +83,8 @@ export class ManageProductions {
    * vidéo quitte alors la file d'attente sans que rien ne soit perdu — script, créneaux
    * et argent restent consultables.
    *
-   * **Aucune étape n'est cochée**, pas même « publication » : on publie souvent avant que
+   * **Aucune étape n'est cochée d'office** (seule la tâche « Programmation », que la
+   * sortie rattachée prouve), pas même « publication » : on publie souvent avant que
    * tout soit fini (miniature à refaire, commentaire à épingler, tâches de l'étape de
    * publication elles-mêmes). Cocher à la place de l'utilisateur mentirait sur
    * l'avancement, et c'est ce reste à faire que l'alerte `production_incomplete` rappelle.
@@ -91,6 +100,9 @@ export class ManageProductions {
 
     const published = this.productions.update(id, { videoId, status: 'done' });
     this.resync(id);
+    // « Programmation » se constate : la sortie existe sur YouTube. C'est la seule tâche
+    // que la publication coche, le reste à faire n'en dit rien.
+    this.autoTodos.apply(id, productionSignals(existing, published));
 
     return published;
   }

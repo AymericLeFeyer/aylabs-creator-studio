@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Download, LoaderCircle, Megaphone, RefreshCw, Save, WandSparkles, X } from 'lucide-react';
 import type { AbTest, Production } from '../../../domain/production/entities/Production.ts';
 import { resolvePaidPromotion } from '../../../domain/production/entities/Production.ts';
 import {
+  useAutoTodos,
   usePreviousPublication,
   useUpdateProduction,
 } from '../../../application/production/usecases/useProductions.ts';
@@ -20,6 +21,10 @@ import { Input, Textarea } from '../ui/input.tsx';
 import { Label } from '../ui/label.tsx';
 import { cn } from '../../../shared/cn.ts';
 import { AbTestCard } from './AbTestCard.tsx';
+import type { AutoTodoSignal } from '../../../infrastructure/production/api/productionApi.ts';
+
+/** Le temps de laisser finir le mot avant de cocher : une lettre tapée par erreur ne coche rien. */
+const AUTO_TODO_DELAY_MS = 800;
 
 /** Limite YouTube d'un titre de vidéo. La dépasser fait rejeter la mise en ligne. */
 const TITLE_MAX = 100;
@@ -126,6 +131,47 @@ export const PublicationPanel = ({ production }: PublicationPanelProps) => {
       setter(value);
       setDirty(true);
     };
+
+  /**
+   * **Commencer à remplir un champ coche sa tâche** (« Titre définitif », « Description et
+   * liens », « Tags et chapitres »), sans attendre l'enregistrement : le formulaire ne
+   * s'enregistre pas tout seul, et c'est en écrivant qu'on avance. La règle vit côté API
+   * (`autoTodos.ts`), l'écran ne fait que signaler ; chaque signal part **une fois** par
+   * vidéo et par ouverture, et une tâche décochée à la main ne se recoche pas tant qu'on
+   * ne rouvre pas la fiche.
+   */
+  const autoTodos = useAutoTodos();
+  const sentSignals = useRef(new Set<string>());
+  const pendingSignals: AutoTodoSignal[] = [];
+  if (dirty) {
+    const storedTitle = production.publishTitle || production.title;
+    if (title.trim() && title.trim() !== storedTitle.trim()) pendingSignals.push('title');
+    if (!production.publishDescription.trim() && description.trim()) {
+      pendingSignals.push('description');
+    }
+    if (
+      !production.publishTags.trim() &&
+      !production.publishHashtags.trim() &&
+      (tags.trim() || hashtags.trim())
+    ) {
+      pendingSignals.push('tags');
+    }
+  }
+  const signalKey = pendingSignals.join(',');
+  const productionId = production.id;
+  const { mutate: sendSignals } = autoTodos;
+  useEffect(() => {
+    if (!signalKey) return;
+    const timer = window.setTimeout(() => {
+      const signals = (signalKey.split(',') as AutoTodoSignal[]).filter(
+        (signal) => !sentSignals.current.has(`${productionId}:${signal}`),
+      );
+      if (signals.length === 0) return;
+      for (const signal of signals) sentSignals.current.add(`${productionId}:${signal}`);
+      sendSignals({ productionId, signals });
+    }, AUTO_TODO_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [signalKey, productionId, sendSignals]);
 
   /** Le nom que portera la vidéo dans la file après enregistrement. */
   const trimmedTitle = title.trim();

@@ -14,6 +14,7 @@ import {
   type Thumbnail,
   type ThumbnailAsset,
   type ThumbnailCredentials,
+  type ThumbnailFormat,
   type ThumbnailImage,
   type ThumbnailKeySource,
   type ThumbnailSettingsInput,
@@ -216,6 +217,27 @@ export class ManageThumbnails {
       this.todos.toggleStep(production.id, step.id, true);
     }
     return saved;
+  }
+
+  /**
+   * Une miniature **faite ailleurs** (Photoshop, Canva…), importée telle quelle : elle entre
+   * dans l'historique comme une générée, puis est aussitôt enregistrée sur la vidéo — ce qui
+   * coche l'étape « miniature », exactement comme `save`. Aucune clé OpenAI n'est demandée.
+   * Le front l'a déjà ramenée en JPEG sous 2 Mo (limite de YouTube).
+   */
+  upload(input: { productionId: string; format: ThumbnailFormat; image: Uint8Array }): Thumbnail {
+    const production = this.productions.findById(input.productionId);
+    if (!production) throw notFound('Vidéo');
+    const added = this.thumbnails.add(
+      {
+        productionId: production.id,
+        title: production.publishTitle || production.title,
+        format: input.format,
+        prompt: 'Miniature importée',
+      },
+      toImage(input.image),
+    );
+    return this.save(added.id, production.id);
   }
 
   /** Retire l'enregistrement. L'étape reste cochée : on ne défait pas un travail fait. */

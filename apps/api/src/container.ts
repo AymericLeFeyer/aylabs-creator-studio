@@ -52,6 +52,8 @@ import { HomeAssistantClient } from './infrastructure/planning/api/HomeAssistant
 import { ManagePlanning } from './application/planning/usecases/ManagePlanning.ts';
 import { seedDefaultCategories } from './application/category/usecases/SeedDefaultCategories.ts';
 import { seedDefaultSteps } from './application/production/usecases/SeedDefaultSteps.ts';
+import { AutoCheckTodos } from './application/production/usecases/AutoCheckTodos.ts';
+import { postDraftSignals } from './domain/production/services/autoTodos.ts';
 import { seedDefaultStepTodos } from './application/production/usecases/SeedDefaultStepTodos.ts';
 import { seedLegalObligations } from './application/legal/usecases/SeedLegalObligations.ts';
 import { seedScriptReferentials } from './application/script/usecases/SeedScriptReferentials.ts';
@@ -214,6 +216,7 @@ export interface Container {
    * routes ne touchent jamais les coches directement.
    */
   manageTodos: ManageTodos;
+  autoCheckTodos: AutoCheckTodos;
   /** Démarrage, arrêt et correction des sessions de travail. */
   trackTime: TrackTime;
   /** Projette les échéances des dépenses récurrentes. Idempotent. */
@@ -344,6 +347,7 @@ export const buildContainer = (config: Config): Container => {
   // Construit en amont : `ManagePlanning` s'en sert pour fermer une ligne de pile, et la
   // règle « une étape est cochée quand toutes ses tâches le sont » ne doit exister qu'ici.
   const manageTodos = new ManageTodos(todos, productions, planningItems);
+  const autoCheckTodos = new AutoCheckTodos(todos, manageTodos);
 
   const manageProducts = new ManageProducts(products, productions, brands, revenues);
   const manageSponsorships = new ManageSponsorships(sponsorships, productions, brands, revenues);
@@ -492,8 +496,18 @@ export const buildContainer = (config: Config): Container => {
     mailVideoNotes,
     manageTikTokConnection,
     managePublishing,
-    manageShorts: new ManageShorts(postDrafts, productions, managePublishing, (id) =>
-      manageThumbnails.image(id),
+    manageShorts: new ManageShorts(
+      postDrafts,
+      productions,
+      managePublishing,
+      (id) => manageThumbnails.image(id),
+      (draft, platform) => {
+        if (!draft.productionId) return;
+        autoCheckTodos.apply(
+          draft.productionId,
+          postDraftSignals(draft.title, platform, draft.options.instagram.trial !== null),
+        );
+      },
     ),
     manageAutoDm: new ManageAutoDm(postDrafts, new SqliteAutoDmRepository(db), instagramAccounts),
     manageStorage: new ManageStorage(
@@ -555,6 +569,7 @@ export const buildContainer = (config: Config): Container => {
       sponsorships,
       manageProducts,
       manageSponsorships,
+      autoCheckTodos,
     ),
     getProductionOverview: new GetProductionOverview(
       productions,
@@ -565,6 +580,7 @@ export const buildContainer = (config: Config): Container => {
       timeEntries,
     ),
     manageTodos,
+    autoCheckTodos,
     trackTime,
     managePlanning: new ManagePlanning(
       planningItems,

@@ -3,6 +3,7 @@ import type {
   GenerateThumbnailInput,
   Thumbnail,
   ThumbnailAsset,
+  ThumbnailFormat,
   ThumbnailSettingsInput,
   ThumbnailSettingsView,
   ThumbnailWorkspace,
@@ -42,6 +43,9 @@ export const thumbnailApi = {
     }),
   save: (id: string, productionId: string | null) =>
     request<Thumbnail>(`/api/thumbnails/${id}/save`, { method: 'POST', body: { productionId } }),
+  /** Une miniature faite ailleurs, en base64 : enregistrée d'office sur la vidéo. */
+  upload: (input: { productionId: string; format: ThumbnailFormat; image: string }) =>
+    request<Thumbnail>('/api/thumbnails/upload', { method: 'POST', body: input }),
   unsave: (id: string) => request<Thumbnail>(`/api/thumbnails/${id}/save`, { method: 'DELETE' }),
   generate: (input: GenerateThumbnailInput) =>
     request<Thumbnail>('/api/thumbnails', { method: 'POST', body: input }),

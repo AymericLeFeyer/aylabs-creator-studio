@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { AI_PROVIDERS, AI_TASK_IDS } from '../domain/ai/entities/Ai.ts';
 import { addDays, today } from '../shared/dates.ts';
+import { AUTO_TODO_SIGNALS } from '../domain/production/services/autoTodos.ts';
 import {
   EXTERNAL_APP_ICONS,
   EXTERNAL_APP_SECTIONS,
@@ -352,6 +353,10 @@ export const productionOverviewQuerySchema = z.object({
  */
 export const reorderSchema = z.object({
   ids: z.array(z.string().min(1)).min(1, 'Rien à réordonner'),
+});
+
+export const autoTodosSchema = z.object({
+  signals: z.array(z.enum(AUTO_TODO_SIGNALS)).max(AUTO_TODO_SIGNALS.length),
 });
 
 export const publishProductionSchema = z.object({
@@ -1499,6 +1504,12 @@ export const generateThumbnailSchema = z.object({
   images: z.array(thumbnailImageSchema).max(16).default([]),
   useWorkspace: z.boolean().default(true),
   title: z.string().trim().max(200).nullable().default(null),
+});
+
+export const uploadThumbnailSchema = z.object({
+  productionId: z.string().min(1),
+  format: z.enum(['16:9', '9:16']),
+  image: thumbnailImageSchema,
 });
 
 export const setWorkspaceImageSchema = z.object({ image: thumbnailImageSchema });
