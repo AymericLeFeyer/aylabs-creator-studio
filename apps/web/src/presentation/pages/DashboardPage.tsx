@@ -10,8 +10,8 @@ import { isHeading, newHeadingId } from '../../domain/dashboard/entities/Dashboa
 import { SectionHeading } from '../dashboard/SectionHeading.tsx';
 import { cn } from '../../shared/cn.ts';
 import { AppBarActions, FilterBarActions } from '../hooks/useAppBar.tsx';
-import { Button } from '../components/ui/button.tsx';
-import { Card } from '../components/ui/card.tsx';
+import { Button } from '../components/vibe/button.tsx';
+import { Card } from '../components/vibe/card.tsx';
 import { resolveBlock } from '../dashboard/registry.tsx';
 import { WIDGET_ICONS } from '../dashboard/widgetIcons.ts';
 import { WidgetContext, type WidgetOverrides } from '../dashboard/widgetContext.ts';
@@ -196,19 +196,19 @@ export const DashboardPage = () => {
       {/* Sur mobile, les ajouts restent sous le pouce en défilant : collés sous la barre
           d'application, comme au large où ils vivent dans la barre de filtres collante. */}
       {editing && (
-        <div className="sticky top-[var(--app-header)] z-20 -mx-4 flex flex-wrap gap-2 border-b border-border bg-background px-4 py-2 lg:hidden">
+        <div className="sticky top-[var(--app-header)] z-20 -mx-4 flex flex-wrap gap-2 border-b border-line bg-bg px-4 py-2 lg:hidden">
           {addButtons}
         </div>
       )}
 
       {!isLoading && !shown.some((widget) => !isHeading(widget.blockId)) && (
         <Card className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-          <span className="rounded-full bg-muted p-3 text-muted-foreground">
+          <span className="rounded-full bg-panel-2 p-3 text-muted">
             <LayoutDashboard className="h-6 w-6" />
           </span>
           <div>
             <h2 className="font-semibold">Ton dashboard est vide</h2>
-            <p className="mt-1 max-w-md text-sm text-muted-foreground">
+            <p className="mt-1 max-w-md text-sm text-muted">
               Survole n'importe quel bloc de l'application — une carte, un graphique, un tableau,
               une ligne de Domadoo — et clique sur le « + » qui apparaît dans son coin. Il arrivera
               ici, et restera aussi sur sa page.
@@ -246,8 +246,8 @@ export const DashboardPage = () => {
                 )}
                 <div
                   className={cn(
-                    editing && 'rounded-b-xl px-2 pb-2 outline-dashed outline-1 outline-primary/50',
-                    dragId === widget.id && 'ring-2 ring-primary',
+                    editing && 'rounded-b-xl px-2 pb-2 outline-dashed outline-1 outline-hud/50',
+                    dragId === widget.id && 'ring-2 ring-hud',
                   )}
                 >
                   <SectionHeading
@@ -292,15 +292,15 @@ export const DashboardPage = () => {
                 className={cn(
                   'min-w-0 flex-1 [&>*:first-child]:h-full',
                   editing &&
-                    'pointer-events-none select-none rounded-b-xl outline-dashed outline-1 outline-primary/50',
-                  dragId === widget.id && 'ring-2 ring-primary',
+                    'pointer-events-none select-none rounded-b-xl outline-dashed outline-1 outline-hud/50',
+                  dragId === widget.id && 'ring-2 ring-hud',
                 )}
               >
                 <WidgetContext.Provider value={overrides}>
                   {block ? (
                     block.render()
                   ) : (
-                    <Card className="p-4 text-sm text-muted-foreground">
+                    <Card className="p-4 text-sm text-muted">
                       Ce bloc n'existe plus dans l'application ({widget.blockId}).
                     </Card>
                   )}

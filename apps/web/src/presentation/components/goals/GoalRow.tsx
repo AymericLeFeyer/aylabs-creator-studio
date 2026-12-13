@@ -27,14 +27,14 @@ export const GoalProgressBar = ({ goal }: { goal: GoalView }) => {
   const width = Math.min(1, Math.max(0, goal.progress ?? 0));
   const showElapsed = goal.status !== 'upcoming' && goal.status !== 'achieved' && goal.elapsed < 1;
   return (
-    <div className="relative h-2 rounded-full bg-muted">
+    <div className="relative h-2 rounded-full bg-panel-2">
       <div
         className="h-full rounded-full transition-[width]"
         style={{ width: `${width * 100}%`, backgroundColor: goal.color }}
       />
       {showElapsed && (
         <span
-          className="absolute -top-0.5 h-3 w-0.5 rounded-full bg-foreground/60"
+          className="absolute -top-0.5 h-3 w-0.5 rounded-full bg-text/60"
           style={{ left: `calc(${goal.elapsed * 100}% - 1px)` }}
           title={`${Math.round(goal.elapsed * 100)} % du temps écoulé`}
         />
@@ -63,8 +63,8 @@ export const GoalRow = ({
     <li
       className={cn(
         'group space-y-1.5 rounded-lg border border-transparent p-2 transition-colors',
-        onSelect && 'cursor-pointer hover:bg-muted/60',
-        selected && 'border-border bg-muted/60',
+        onSelect && 'cursor-pointer hover:bg-panel-2/60',
+        selected && 'border-line bg-panel-2/60',
       )}
       onClick={onSelect}
     >
@@ -82,7 +82,7 @@ export const GoalRow = ({
         {onEdit && (
           <button
             type="button"
-            className="shrink-0 rounded p-1 text-muted-foreground opacity-60 hover:bg-muted hover:text-foreground group-hover:opacity-100"
+            className="shrink-0 rounded p-1 text-muted opacity-60 hover:bg-panel-2 hover:text-text group-hover:opacity-100"
             onClick={(event) => {
               event.stopPropagation();
               onEdit();
@@ -94,7 +94,7 @@ export const GoalRow = ({
         )}
       </div>
       <GoalProgressBar goal={goal} />
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-[11px] text-muted-foreground">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-[11px] text-muted">
         <span className="min-w-0 truncate">{subtitle}</span>
         <span className="tabular">
           {value(goal.current)} / {value(goal.targetValue)}

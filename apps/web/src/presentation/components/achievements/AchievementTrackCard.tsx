@@ -19,7 +19,7 @@ import { formatDate } from '../../../shared/format.ts';
 import { cn } from '../../../shared/cn.ts';
 import { readableTextColor } from '../../../shared/contrast.ts';
 import { usePrivacy } from '../../hooks/usePrivacy.tsx';
-import { Card } from '../ui/card.tsx';
+import { Card } from '../vibe/card.tsx';
 import {
   formatAxis,
   formatValue,
@@ -52,7 +52,7 @@ export const MilestoneBadge = ({
     <div
       className={cn(
         'flex min-w-0 items-center gap-2 rounded-lg border p-2',
-        reached ? 'border-transparent' : 'border-dashed border-border',
+        reached ? 'border-transparent' : 'border-dashed border-line',
         milestone.before && 'opacity-70',
       )}
       style={
@@ -63,7 +63,7 @@ export const MilestoneBadge = ({
         className={cn(
           'flex shrink-0 items-center justify-center rounded-full',
           compact ? 'h-7 w-7' : 'h-8 w-8',
-          !reached && 'bg-muted text-muted-foreground',
+          !reached && 'bg-panel-2 text-muted',
         )}
         style={reached ? { backgroundColor: color, color: readableTextColor(color) } : undefined}
         aria-hidden
@@ -73,16 +73,14 @@ export const MilestoneBadge = ({
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium">{milestone.title}</span>
         {milestone.reachedAt ? (
-          <span className="block text-xs text-muted-foreground">
-            {formatDate(milestone.reachedAt)}
-          </span>
+          <span className="block text-xs text-muted">{formatDate(milestone.reachedAt)}</span>
         ) : milestone.before ? (
-          <span className="block text-xs text-muted-foreground">
+          <span className="block text-xs text-muted">
             {historyStart ? `avant le ${formatDate(historyStart)}` : 'déjà acquis'}
           </span>
         ) : next ? (
           <span className="mt-1 block">
-            <span className="block h-1.5 overflow-hidden rounded-full bg-muted">
+            <span className="block h-1.5 overflow-hidden rounded-full bg-panel-2">
               <span
                 className="block h-full rounded-full"
                 style={{ width: `${Math.round(next.progress * 100)}%`, backgroundColor: color }}
@@ -90,7 +88,7 @@ export const MilestoneBadge = ({
             </span>
           </span>
         ) : (
-          <span className="block text-xs text-muted-foreground">à venir</span>
+          <span className="block text-xs text-muted">à venir</span>
         )}
       </span>
     </div>
@@ -129,7 +127,7 @@ export const AchievementTrackCard = ({ track }: { track: AchievementTrack }) => 
             />
             {track.label}
           </h3>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted">
             {track.entityName}
             {track.historyStart &&
               ` · ${track.partialHistory ? 'historique depuis' : 'depuis'} le ${formatDate(track.historyStart)}`}
@@ -141,7 +139,7 @@ export const AchievementTrackCard = ({ track }: { track: AchievementTrack }) => 
               {formatValue(track.current, track.unit)}
             </p>
             {next && (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted">
                 encore {formatValue(next.remaining, track.unit)} avant « {next.milestone.title} »
               </p>
             )}
@@ -150,7 +148,7 @@ export const AchievementTrackCard = ({ track }: { track: AchievementTrack }) => 
       </div>
 
       {masked ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">
+        <p className="py-6 text-center text-sm text-muted">
           Masqué par la confidentialité : un palier révèle un ordre de grandeur.
         </p>
       ) : (
@@ -163,18 +161,18 @@ export const AchievementTrackCard = ({ track }: { track: AchievementTrack }) => 
                   <stop offset="100%" stopColor={track.entityColor} stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
               <XAxis
                 dataKey="date"
                 tickFormatter={(value: string) => formatDate(value)}
                 tick={{ fontSize: 11 }}
-                stroke="var(--muted-foreground)"
+                stroke="var(--muted)"
                 minTickGap={48}
               />
               <YAxis
                 tickFormatter={(value: number) => formatAxis(value * scale, track.unit)}
                 tick={{ fontSize: 11 }}
-                stroke="var(--muted-foreground)"
+                stroke="var(--muted)"
                 width={56}
               />
               <Tooltip
@@ -185,11 +183,9 @@ export const AchievementTrackCard = ({ track }: { track: AchievementTrack }) => 
                     (milestone) => milestone.reachedAt === label,
                   );
                   return (
-                    <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-md">
-                      <p className="mb-1 text-[11px] text-muted-foreground">
-                        {formatDate(String(label))}
-                      </p>
-                      <p className="font-semibold tabular text-popover-foreground">
+                    <div className="rounded-lg border border-line bg-overlay px-3 py-2 text-xs shadow-md">
+                      <p className="mb-1 text-[11px] text-muted">{formatDate(String(label))}</p>
+                      <p className="font-semibold tabular text-text">
                         {typeof value === 'number' ? formatValue(value * scale, track.unit) : '—'}
                       </p>
                       {reachedHere.map((milestone) => (
@@ -205,7 +201,7 @@ export const AchievementTrackCard = ({ track }: { track: AchievementTrack }) => 
               {next && (
                 <ReferenceLine
                   y={next.milestone.threshold / scale}
-                  stroke="var(--muted-foreground)"
+                  stroke="var(--muted)"
                   strokeDasharray="4 4"
                   ifOverflow="extendDomain"
                 />
@@ -227,7 +223,7 @@ export const AchievementTrackCard = ({ track }: { track: AchievementTrack }) => 
                     y={valueAt.get(milestone.reachedAt!) ?? milestone.threshold / scale}
                     r={4}
                     fill={track.entityColor}
-                    stroke="var(--card)"
+                    stroke="var(--panel)"
                     strokeWidth={2}
                   />
                 ))}

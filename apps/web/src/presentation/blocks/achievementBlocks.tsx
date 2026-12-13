@@ -4,7 +4,7 @@ import { useVisibleAchievements } from '../../application/achievement/usecases/u
 import type { AchievementTrack } from '../../domain/achievement/entities/Achievement.ts';
 import { formatDate } from '../../shared/format.ts';
 import { usePrivacy } from '../hooks/usePrivacy.tsx';
-import { Card } from '../components/ui/card.tsx';
+import { Card } from '../components/vibe/card.tsx';
 import { MilestoneBadge } from '../components/achievements/AchievementTrackCard.tsx';
 import {
   formatValue,
@@ -51,7 +51,7 @@ export const AchievementsRecentBlock = () => {
         description="Les plus récents d'abord, toutes plateformes confondues."
       />
       {recent.length === 0 ? (
-        <p className="py-4 text-center text-sm text-muted-foreground">
+        <p className="py-4 text-center text-sm text-muted">
           Aucun palier daté pour l'instant : ils apparaissent au fil des collectes.
         </p>
       ) : (
@@ -64,7 +64,7 @@ export const AchievementsRecentBlock = () => {
                 historyStart={track.historyStart}
                 compact
               />
-              <p className="truncate px-1 text-[11px] text-muted-foreground">{subtitle(track)}</p>
+              <p className="truncate px-1 text-[11px] text-muted">{subtitle(track)}</p>
             </div>
           ))}
         </div>
@@ -91,7 +91,7 @@ export const AchievementsNextBlock = () => {
         description="Le plus proche d'abord, depuis le palier précédent."
       />
       {upcoming.length === 0 ? (
-        <p className="py-4 text-center text-sm text-muted-foreground">
+        <p className="py-4 text-center text-sm text-muted">
           Rien à viser : aucune courbe connue, ou tous les paliers sont franchis.
         </p>
       ) : (
@@ -100,11 +100,11 @@ export const AchievementsNextBlock = () => {
             <li key={track.id} className="space-y-1">
               <div className="flex items-baseline justify-between gap-2 text-sm">
                 <span className="min-w-0 truncate font-medium">{next.milestone.title}</span>
-                <span className="shrink-0 text-xs tabular text-muted-foreground">
+                <span className="shrink-0 text-xs tabular text-muted">
                   {Math.round(next.progress * 100)} %
                 </span>
               </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+              <div className="h-1.5 overflow-hidden rounded-full bg-panel-2">
                 <div
                   className="h-full rounded-full"
                   style={{
@@ -113,7 +113,7 @@ export const AchievementsNextBlock = () => {
                   }}
                 />
               </div>
-              <p className="truncate text-[11px] text-muted-foreground">
+              <p className="truncate text-[11px] text-muted">
                 {subtitle(track)} · encore {formatValue(next.remaining, track.unit)}
               </p>
             </li>
@@ -139,15 +139,13 @@ export const AchievementsRecordsBlock = () => {
         description="Les meilleures journées et les meilleurs contenus."
       />
       {records.length === 0 ? (
-        <p className="py-4 text-center text-sm text-muted-foreground">
-          Aucun record pour l'instant.
-        </p>
+        <p className="py-4 text-center text-sm text-muted">Aucun record pour l'instant.</p>
       ) : (
         <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {records.map((record) => (
             <div
               key={record.id}
-              className="flex min-w-0 items-start gap-2 rounded-lg border border-border p-2.5"
+              className="flex min-w-0 items-start gap-2 rounded-lg border border-line p-2.5"
             >
               <Medal className="mt-0.5 h-4 w-4 shrink-0" style={{ color: record.entityColor }} />
               <div className="min-w-0 flex-1">
@@ -158,9 +156,9 @@ export const AchievementsRecordsBlock = () => {
                   </p>
                 )}
                 {record.detail && (
-                  <p className="line-clamp-2 text-xs text-muted-foreground">{record.detail}</p>
+                  <p className="line-clamp-2 text-xs text-muted">{record.detail}</p>
                 )}
-                <p className="truncate text-[11px] text-muted-foreground">
+                <p className="truncate text-[11px] text-muted">
                   {PLATFORM_LABELS[record.platform]} · {record.entityName}
                   {record.date && ` · ${formatDate(record.date)}`}
                 </p>

@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, Plus } from 'lucide-react';
 import { useBrands, useCreateBrand } from '../../../application/brand/usecases/useBrands.ts';
-import { Input } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
+import { Input } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
 import { cn } from '../../../shared/cn.ts';
 
 interface BrandComboboxProps {
@@ -119,7 +119,7 @@ export const BrandCombobox = ({ id, value, onChange }: BrandComboboxProps) => {
   const rowClass = (active: boolean) =>
     cn(
       'flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm transition-colors',
-      active ? 'bg-accent text-accent-foreground' : 'hover:bg-accent/60',
+      active ? 'bg-panel-2 text-text' : 'hover:bg-panel-2/60',
     );
 
   return (
@@ -160,7 +160,7 @@ export const BrandCombobox = ({ id, value, onChange }: BrandComboboxProps) => {
         {open && (
           <ul
             role="listbox"
-            className="absolute z-50 mt-1 max-h-64 w-full overflow-auto rounded-md border border-border bg-popover p-1 shadow-lg"
+            className="absolute z-50 mt-1 max-h-64 w-full overflow-auto rounded-md border border-line bg-overlay p-1 shadow-lg"
           >
             {canCreate && (
               <li>
@@ -195,10 +195,10 @@ export const BrandCombobox = ({ id, value, onChange }: BrandComboboxProps) => {
                 className={rowClass(highlight === NONE_INDEX)}
               >
                 <span
-                  className="h-2.5 w-2.5 shrink-0 rounded-full border border-border"
+                  className="h-2.5 w-2.5 shrink-0 rounded-full border border-line"
                   aria-hidden
                 />
-                <span className="text-muted-foreground">Sans marque</span>
+                <span className="text-muted">Sans marque</span>
                 {value === null && <Check className="ml-auto h-4 w-4" aria-hidden />}
               </button>
             </li>
@@ -226,13 +226,13 @@ export const BrandCombobox = ({ id, value, onChange }: BrandComboboxProps) => {
             ))}
 
             {matches.length === 0 && !canCreate && (
-              <li className="px-2 py-1.5 text-sm text-muted-foreground">Aucune marque.</li>
+              <li className="px-2 py-1.5 text-sm text-muted">Aucune marque.</li>
             )}
           </ul>
         )}
       </div>
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && <p className="text-sm text-bad">{error}</p>}
     </div>
   );
 };

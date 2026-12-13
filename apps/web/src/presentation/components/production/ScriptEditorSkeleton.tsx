@@ -15,7 +15,7 @@ import { cn } from '../../../shared/cn.ts';
 export const ScriptEditorSkeleton = ({ className }: { className?: string }) => (
   <div
     className={cn(
-      'flex min-h-[32rem] items-center justify-center rounded-md border border-border bg-card text-sm text-muted-foreground',
+      'flex min-h-[32rem] items-center justify-center rounded-md border border-line bg-panel text-sm text-muted',
       className,
     )}
   >

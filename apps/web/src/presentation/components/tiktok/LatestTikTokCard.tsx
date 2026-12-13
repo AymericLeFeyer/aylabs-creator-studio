@@ -53,7 +53,7 @@ export const LatestTikTokCard = ({
             )}
 
             <span className="min-w-0">
-              <span className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <span className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted">
                 <Music2 className="h-3.5 w-3.5" aria-hidden />
                 {RANK_LABELS[index] ?? `Vidéo n° ${index + 1}`}
               </span>
@@ -61,12 +61,12 @@ export const LatestTikTokCard = ({
                 {description}
                 {item.permalink && (
                   <ExternalLink
-                    className="ml-1.5 inline h-3.5 w-3.5 align-baseline text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+                    className="ml-1.5 inline h-3.5 w-3.5 align-baseline text-muted opacity-0 transition-opacity group-hover:opacity-100"
                     aria-hidden
                   />
                 )}
               </span>
-              <span className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
+              <span className="flex flex-wrap items-center gap-x-3 text-xs text-muted">
                 {account && <span>@{account.username}</span>}
                 <span className="tabular">{formatDate(item.date)}</span>
                 {measured ? (

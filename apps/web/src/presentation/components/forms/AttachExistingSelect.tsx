@@ -1,4 +1,4 @@
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select.tsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../vibe/select.tsx';
 import { NONE } from './selectNone.ts';
 
 export interface AttachOption {

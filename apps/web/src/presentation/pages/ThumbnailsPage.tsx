@@ -22,17 +22,17 @@ import { prepareDataUrl, prepareImage } from '../components/thumbnails/prepareIm
 import { WorkspaceCard } from '../components/thumbnails/WorkspaceCard.tsx';
 import { ThumbnailCard } from '../components/thumbnails/ThumbnailCard.tsx';
 import { THUMBNAIL_RATIO } from '../components/thumbnails/thumbnailRatio.ts';
-import { Button } from '../components/ui/button.tsx';
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card.tsx';
-import { Input, Textarea } from '../components/ui/input.tsx';
-import { Label } from '../components/ui/label.tsx';
+import { Button } from '../components/vibe/button.tsx';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/vibe/card.tsx';
+import { Input, Textarea } from '../components/vibe/input.tsx';
+import { Label } from '../components/vibe/label.tsx';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '../components/ui/select.tsx';
+} from '../components/vibe/select.tsx';
 
 /**
  * Production → Miniatures : une vidéo, un format, des images, un prompt, et le résultat dans
@@ -134,7 +134,7 @@ export const ThumbnailsPage = () => {
     <div className="flex flex-col gap-4">
       <div className="hidden lg:block">
         <h1 className="text-lg font-semibold">Miniatures</h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted">
           Le titre et le script de la vidéo, ta banque d’images et ton prompt général.
         </p>
       </div>
@@ -146,7 +146,7 @@ export const ThumbnailsPage = () => {
           </CardHeader>
           <CardContent className="space-y-4">
             {settings && !settings.configured && (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-muted">
                 Pour générer, ajoute ta clé dans{' '}
                 <Link to="/parametres?onglet=ia" className="underline underline-offset-2">
                   Paramètres → API → Assistant IA
@@ -205,8 +205,8 @@ export const ThumbnailsPage = () => {
                       aria-pressed={chosenTitle?.letter === choice.letter}
                       onClick={() => setVariant('ABC'.indexOf(choice.letter))}
                       className={cn(
-                        'flex w-full items-start gap-2 rounded-md border border-border px-3 py-2 text-left text-sm transition-colors hover:bg-accent/50',
-                        chosenTitle?.letter === choice.letter && 'border-primary bg-accent/50',
+                        'flex w-full items-start gap-2 rounded-md border border-line px-3 py-2 text-left text-sm transition-colors hover:bg-panel-2/50',
+                        chosenTitle?.letter === choice.letter && 'border-hud bg-panel-2/50',
                       )}
                     >
                       <span className="font-semibold">{choice.letter}</span>
@@ -238,11 +238,11 @@ export const ThumbnailsPage = () => {
                         alt=""
                         className={cn(
                           'h-full w-full rounded-md border object-cover',
-                          isSelected ? 'ring-2 ring-primary' : 'opacity-40',
+                          isSelected ? 'ring-2 ring-hud' : 'opacity-40',
                         )}
                       />
                       {isSelected && (
-                        <Check className="absolute right-0.5 top-0.5 h-4 w-4 rounded-full bg-primary p-0.5 text-primary-foreground" />
+                        <Check className="absolute right-0.5 top-0.5 h-4 w-4 rounded-full bg-hud p-0.5 text-bg" />
                       )}
                     </button>
                   );
@@ -257,7 +257,7 @@ export const ThumbnailsPage = () => {
                     <button
                       type="button"
                       aria-label="Retirer l’image"
-                      className="absolute right-0.5 top-0.5 rounded-full bg-background/90 p-0.5 shadow-sm"
+                      className="absolute right-0.5 top-0.5 rounded-full bg-bg/90 p-0.5 shadow-sm"
                       onClick={() =>
                         setImages((current) => current.filter((_, rank) => rank !== index))
                       }
@@ -270,7 +270,7 @@ export const ThumbnailsPage = () => {
                   type="button"
                   aria-label="Ajouter des images"
                   onClick={() => input.current?.click()}
-                  className="flex aspect-square items-center justify-center rounded-md border border-dashed text-muted-foreground hover:bg-muted"
+                  className="flex aspect-square items-center justify-center rounded-md border border-dashed text-muted hover:bg-panel-2"
                 >
                   <Plus className="h-4 w-4" />
                 </button>
@@ -307,7 +307,7 @@ export const ThumbnailsPage = () => {
                 </Button>
               </form>
               {assets.length === 0 && (
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-muted">
                   Ta banque est vide :{' '}
                   <Link to="/parametres?onglet=miniatures" className="underline underline-offset-2">
                     ajoute des photos de toi
@@ -316,12 +316,12 @@ export const ThumbnailsPage = () => {
                 </p>
               )}
               {tooMany && (
-                <p className="text-xs text-destructive">
+                <p className="text-xs text-bad">
                   OpenAI accepte {MAX_THUMBNAIL_IMAGES} images au maximum : retires-en
                   quelques-unes.
                 </p>
               )}
-              {fileError && <p className="text-xs text-destructive">{fileError}</p>}
+              {fileError && <p className="text-xs text-bad">{fileError}</p>}
             </div>
 
             <div className="space-y-1.5">
@@ -344,13 +344,13 @@ export const ThumbnailsPage = () => {
               )}
               {generate.isPending ? 'Génération…' : 'Générer'}
             </Button>
-            {generate.error && <p className="text-sm text-destructive">{generate.error.message}</p>}
+            {generate.error && <p className="text-sm text-bad">{generate.error.message}</p>}
           </CardContent>
         </Card>
 
         <div className="min-w-0">
           {thumbnails.length === 0 && !generate.isPending ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">
+            <p className="py-8 text-center text-sm text-muted">
               {productionId
                 ? 'Aucune miniature pour cette vidéo.'
                 : 'Aucune miniature pour l’instant.'}
@@ -360,7 +360,7 @@ export const ThumbnailsPage = () => {
               {generate.isPending && (
                 <div
                   className={cn(
-                    'flex items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground',
+                    'flex items-center justify-center rounded-md border border-dashed text-sm text-muted',
                     THUMBNAIL_RATIO[format],
                   )}
                 >

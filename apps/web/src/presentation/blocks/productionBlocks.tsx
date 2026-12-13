@@ -32,8 +32,8 @@ import { cn } from '../../shared/cn.ts';
 import { usePreferences } from '../hooks/usePreferences.ts';
 import { StatCard } from '../components/StatCard.tsx';
 import { StatDetails, type DetailRow } from '../components/StatDetails.tsx';
-import { Badge } from '../components/ui/badge.tsx';
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card.tsx';
+import { Badge } from '../components/vibe/badge.tsx';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/vibe/card.tsx';
 import { ProductionCard } from '../components/production/ProductionCard.tsx';
 import { ProductionGantt } from '../components/production/ProductionGantt.tsx';
 import { IdeaBox } from '../components/production/IdeaBox.tsx';
@@ -409,9 +409,7 @@ export const UpcomingSlotsBlock = ({ format }: FormatProps) => {
       </CardHeader>
       <CardContent className="space-y-2.5">
         {slots.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Aucun créneau posé sur les 14 prochains jours.
-          </p>
+          <p className="text-sm text-muted">Aucun créneau posé sur les 14 prochains jours.</p>
         ) : (
           slots.map((slot) => (
             <Link
@@ -422,13 +420,13 @@ export const UpcomingSlotsBlock = ({ format }: FormatProps) => {
               className={cn(
                 'flex items-start gap-2 rounded-md p-1.5 text-sm transition-colors',
                 slot.date === today
-                  ? 'border-l-2 border-[var(--negative)] bg-accent/60 pl-2 hover:bg-accent'
-                  : 'hover:bg-muted/60',
+                  ? 'border-l-2 border-[var(--negative)] bg-panel-2/60 pl-2 hover:bg-panel-2'
+                  : 'hover:bg-panel-2/60',
               )}
             >
               <span
                 className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
-                style={{ backgroundColor: slot.channelColor ?? 'var(--muted-foreground)' }}
+                style={{ backgroundColor: slot.channelColor ?? 'var(--muted)' }}
                 aria-hidden
               />
               <SlotSummary slot={slot} showProduction />
@@ -568,9 +566,7 @@ export const ProductionQueueBlock = ({ format }: FormatProps) => {
         />
       ))}
       {queue.length === 0 && (
-        <Card className="p-8 text-center text-sm text-muted-foreground">
-          Rien en cours. Tout est publié.
-        </Card>
+        <Card className="p-8 text-center text-sm text-muted">Rien en cours. Tout est publié.</Card>
       )}
 
       {openStep && (
@@ -615,7 +611,7 @@ export const ProductionDoneBlock = ({ format }: FormatProps) => {
   );
   if (done.length === 0) {
     return (
-      <Card className="p-8 text-center text-sm text-muted-foreground">
+      <Card className="p-8 text-center text-sm text-muted">
         {PRODUCTION_COPY[format].emptyDone}
       </Card>
     );
@@ -635,7 +631,7 @@ export const ProductionDoneBlock = ({ format }: FormatProps) => {
             <Link to={`/production/${production.id}`} className="block font-medium hover:underline">
               <span className="line-clamp-2">{production.videoTitle ?? production.title}</span>
             </Link>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
               <Badge variant="secondary">{production.channelName ?? 'Sans chaîne'}</Badge>
               {production.plannedDate && (
                 <span className="flex items-center gap-1">
@@ -654,7 +650,7 @@ export const ProductionDoneBlock = ({ format }: FormatProps) => {
                   href={`https://www.youtube.com/watch?v=${production.videoExternalId}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-1 hover:text-foreground"
+                  className="flex items-center gap-1 hover:text-text"
                 >
                   <ExternalLink className="h-3 w-3" aria-hidden />
                   YouTube

@@ -19,10 +19,10 @@ import { formatDate, toIsoDate } from '../../../shared/format.ts';
 import { cn } from '../../../shared/cn.ts';
 import { usePrivacy } from '../../hooks/usePrivacy.tsx';
 import { useFilters } from '../../hooks/useFilters.tsx';
-import { Badge } from '../ui/badge.tsx';
-import { Button } from '../ui/button.tsx';
-import { Card, CardHeader, CardTitle } from '../ui/card.tsx';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table.tsx';
+import { Badge } from '../vibe/badge.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card, CardHeader, CardTitle } from '../vibe/card.tsx';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../vibe/table.tsx';
 import { SponsorshipDialog } from '../forms/SponsorshipDialog.tsx';
 import { SponsorshipScriptDialog } from './SponsorshipScriptDialog.tsx';
 import { DeadlineCell, LinkedVideoCell, OutstandingToggle } from './PartnerCells.tsx';
@@ -73,13 +73,13 @@ export const SponsorshipsTable = () => {
         <p className="text-sm">
           {!outstandingOnly && (
             <>
-              <span className="text-muted-foreground">Encaissé sur la période : </span>
+              <span className="text-muted">Encaissé sur la période : </span>
               <span className="tabular font-semibold text-[var(--positive)]">
                 {privacy.money(stats.pipeline.sponsorshipsPaidCents, 'sponsorships')}
               </span>
             </>
           )}
-          <span className={cn('text-muted-foreground', !outstandingOnly && 'ml-3')}>
+          <span className={cn('text-muted', !outstandingOnly && 'ml-3')}>
             À encaisser (toutes périodes) :{' '}
           </span>
           <span className="tabular font-semibold">
@@ -129,7 +129,7 @@ export const SponsorshipsTable = () => {
                 <TableCell className="font-medium">
                   {sponsorship.label}
                   {sponsorship.productsCount > 0 && (
-                    <span className="flex items-center gap-1 text-xs font-normal text-muted-foreground">
+                    <span className="flex items-center gap-1 text-xs font-normal text-muted">
                       <Gift className="h-3 w-3" aria-hidden />
                       {sponsorship.productsCount} produit(s)
                       {sponsorship.productsValueCents > 0 &&
@@ -148,7 +148,7 @@ export const SponsorshipsTable = () => {
                       {sponsorship.brandName}
                     </span>
                   ) : (
-                    <span className="text-muted-foreground">—</span>
+                    <span className="text-muted">—</span>
                   )}
                 </TableCell>
                 <TableCell>
@@ -164,10 +164,10 @@ export const SponsorshipsTable = () => {
                     pending={PENDING_SPONSORSHIP_STATUSES.includes(sponsorship.status)}
                   />
                 </TableCell>
-                <TableCell className="tabular text-muted-foreground">
+                <TableCell className="tabular text-muted">
                   {sponsorship.paidAt ? formatDate(sponsorship.paidAt) : '—'}
                 </TableCell>
-                <TableCell className="max-w-[12rem] text-muted-foreground">
+                <TableCell className="max-w-[12rem] text-muted">
                   <LinkedVideoCell
                     productionId={sponsorship.productionId}
                     productionTitle={sponsorship.productionTitle}
@@ -178,9 +178,7 @@ export const SponsorshipsTable = () => {
                 <TableCell
                   className={cn(
                     'text-right tabular font-medium',
-                    sponsorship.status === 'paid'
-                      ? 'text-[var(--positive)]'
-                      : 'text-muted-foreground',
+                    sponsorship.status === 'paid' ? 'text-[var(--positive)]' : 'text-muted',
                   )}
                 >
                   {privacy.money(sponsorship.amountCents, 'sponsorships')}
@@ -227,7 +225,7 @@ export const SponsorshipsTable = () => {
                         }
                       }}
                     >
-                      <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                      <Trash2 className="h-3.5 w-3.5 text-bad" />
                       <span className="sr-only">Supprimer</span>
                     </Button>
                   </div>

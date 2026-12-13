@@ -8,7 +8,7 @@ import { useCategories } from '../../../application/category/usecases/useCategor
 import type { RevenueEntry } from '../../../domain/revenue/entities/Revenue.ts';
 import { NATURE_LABELS } from '../../../domain/category/entities/Category.ts';
 import { toIsoDate } from '../../../shared/format.ts';
-import { Button } from '../ui/button.tsx';
+import { Button } from '../vibe/button.tsx';
 import {
   Dialog,
   DialogContent,
@@ -16,10 +16,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
-import { Input, Textarea } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select.tsx';
+} from '../vibe/dialog.tsx';
+import { Input, Textarea } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../vibe/select.tsx';
 import { NO_VIDEO, VideoSelect } from './VideoSelect.tsx';
 import { usePlatforms } from '../../../application/affiliate/usecases/usePlatforms.ts';
 import { NONE, fromSelectValue, toSelectValue } from './selectNone.ts';
@@ -270,7 +270,7 @@ export const RevenueDialog = ({ open, onOpenChange, entry }: RevenueDialogProps)
             />
           </div>
 
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error && <p className="text-sm text-bad">{error}</p>}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

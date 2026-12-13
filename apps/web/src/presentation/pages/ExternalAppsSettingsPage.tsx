@@ -18,24 +18,24 @@ import {
 } from '../../domain/externalApp/entities/ExternalApp.ts';
 import { EXTERNAL_APP_ICONS } from '../externalAppIcons.ts';
 import { TodoConnectionCard } from '../components/settings/TodoConnectionCard.tsx';
-import { Button } from '../components/ui/button.tsx';
+import { Button } from '../components/vibe/button.tsx';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '../components/ui/card.tsx';
-import { Input } from '../components/ui/input.tsx';
-import { Label } from '../components/ui/label.tsx';
-import { Switch } from '../components/ui/switch.tsx';
+} from '../components/vibe/card.tsx';
+import { Input } from '../components/vibe/input.tsx';
+import { Label } from '../components/vibe/label.tsx';
+import { Switch } from '../components/vibe/switch.tsx';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '../components/ui/select.tsx';
+} from '../components/vibe/select.tsx';
 
 /**
  * Le schéma manquant est complété, comme pour Todo et Home Assistant : `https://` pour une
@@ -61,7 +61,7 @@ export const ExternalAppsSettingsPage = () => (
   <div className="space-y-4">
     <div>
       <h2 className="font-semibold">Applications externes</h2>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-muted">
         Des outils ouverts dans le studio depuis le menu. L’app tourne telle quelle dans un cadre :
         tout ce qu’elle permet d’habitude se fait sans quitter Creator Studio.
       </p>
@@ -95,11 +95,11 @@ const MenuAppsCard = () => {
 
       <CardContent className="space-y-4">
         {!hasTodo && (
-          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-border p-3">
-            <ListChecks className="h-5 w-5 shrink-0 text-muted-foreground" />
-            <p className="min-w-0 flex-1 text-sm text-muted-foreground">
-              Ton app <strong className="text-foreground">Todo</strong>, dans Production, avec le
-              nombre de tâches du jour en pastille.
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-line p-3">
+            <ListChecks className="h-5 w-5 shrink-0 text-muted" />
+            <p className="min-w-0 flex-1 text-sm text-muted">
+              Ton app <strong className="text-text">Todo</strong>, dans Production, avec le nombre
+              de tâches du jour en pastille.
             </p>
             <Button
               size="sm"
@@ -124,7 +124,7 @@ const MenuAppsCard = () => {
         ))}
 
         <form
-          className="space-y-2 border-t border-border pt-4"
+          className="space-y-2 border-t border-line pt-4"
           onSubmit={(event) => {
             event.preventDefault();
             const target = normalizeUrl(url);
@@ -173,9 +173,9 @@ const MenuAppsCard = () => {
           </div>
         </form>
 
-        {create.error && <p className="text-sm text-destructive">{create.error.message}</p>}
+        {create.error && <p className="text-sm text-bad">{create.error.message}</p>}
 
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           Un site peut refuser d’être affiché dans un cadre (en-têtes <code>X-Frame-Options</code>{' '}
           ou <code>frame-ancestors</code>), et un studio servi en <code>https</code> ne peut pas
           afficher une app en <code>http</code>. Dans ces deux cas, le cadre reste vide : « Nouvel
@@ -201,13 +201,13 @@ const AppRow = ({ app }: { app: ExternalApp }) => {
     update.mutate({ id: app.id, input });
 
   return (
-    <div className="space-y-3 rounded-lg border border-border p-3">
+    <div className="space-y-3 rounded-lg border border-line p-3">
       <div className="flex items-center gap-2">
         {/* Déstructurée dans un `map` plutôt que tirée d'un appel : un composant obtenu par
             une fonction pendant le rendu est refusé par `react-hooks/static-components`. */}
         {EXTERNAL_APP_ICONS.filter((entry) => entry.id === app.icon).map(
           ({ id, icon: RowIcon }) => (
-            <RowIcon key={id} className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <RowIcon key={id} className="h-4 w-4 shrink-0 text-muted" />
           ),
         )}
         <Input
@@ -243,7 +243,7 @@ const AppRow = ({ app }: { app: ExternalApp }) => {
             }
           }}
         >
-          <Trash2 className="h-4 w-4 text-destructive" />
+          <Trash2 className="h-4 w-4 text-bad" />
           <span className="sr-only">Supprimer {app.name}</span>
         </Button>
       </div>
@@ -312,7 +312,7 @@ const AppRow = ({ app }: { app: ExternalApp }) => {
             }}
           />
           {app.kind === 'todo' && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted">
               Vide : la même que la connexion ci-contre. Renseigne-la si l’API du studio joint Todo
               par une adresse interne (réseau Docker) que ton navigateur ne voit pas.
             </p>
@@ -331,7 +331,7 @@ const AppRow = ({ app }: { app: ExternalApp }) => {
               if (value !== app.localUrl) patch({ localUrl: value });
             }}
           />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted">
             Ouverte à la place de l’externe quand le studio l’est depuis ton réseau (192.168…,
             localhost). Depuis un nom de domaine, c’est l’externe.
           </p>
@@ -342,7 +342,7 @@ const AppRow = ({ app }: { app: ExternalApp }) => {
         {resolveFrameUrl(app) ? (
           <Link
             to={externalAppPath(app)}
-            className="inline-flex items-center gap-1 text-xs text-muted-foreground underline-offset-2 hover:underline"
+            className="inline-flex items-center gap-1 text-xs text-muted underline-offset-2 hover:underline"
           >
             <ExternalLink className="h-3 w-3" />
             Ouvrir dans le studio
@@ -352,7 +352,7 @@ const AppRow = ({ app }: { app: ExternalApp }) => {
             Aucune adresse : renseigne-la, ou connecte Todo.
           </p>
         )}
-        {update.error && <p className="text-xs text-destructive">{update.error.message}</p>}
+        {update.error && <p className="text-xs text-bad">{update.error.message}</p>}
       </div>
     </div>
   );

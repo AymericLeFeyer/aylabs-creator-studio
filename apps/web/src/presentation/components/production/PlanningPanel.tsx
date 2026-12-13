@@ -5,8 +5,8 @@ import {
 } from '../../../application/postDraft/usecases/usePostDrafts.ts';
 import type { Production } from '../../../domain/production/entities/Production.ts';
 import { localToday } from '../../../application/planning/usecases/usePlanning.ts';
-import { Button } from '../ui/button.tsx';
-import { Card } from '../ui/card.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card } from '../vibe/card.tsx';
 import { PostDraftForm } from '../publications/PostDraftDialog.tsx';
 import { ScheduleShortDialog } from '../publications/ScheduleShortDialog.tsx';
 
@@ -26,12 +26,12 @@ export const PlanningPanel = ({ production }: { production: Production }) => {
       .filter((item) => !item.archivedAt)
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0] ?? null;
 
-  if (!isSuccess) return <p className="text-sm text-muted-foreground">Chargement…</p>;
+  if (!isSuccess) return <p className="text-sm text-muted">Chargement…</p>;
 
   if (!draft) {
     return (
       <Card className="space-y-3 p-4">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted">
           Ce vertical n’a pas encore d’item dans le planning de Verticaux.
         </p>
         <Button
@@ -47,7 +47,7 @@ export const PlanningPanel = ({ production }: { production: Production }) => {
         >
           Créer l’item de planning
         </Button>
-        {create.error && <p className="text-sm text-destructive">{create.error.message}</p>}
+        {create.error && <p className="text-sm text-bad">{create.error.message}</p>}
       </Card>
     );
   }

@@ -5,7 +5,7 @@ import { youtubeUrl } from '../../../domain/video/entities/Video.ts';
 import { useSetVideoHidden } from '../../../application/video/usecases/useVideos.ts';
 import { formatDate, formatDateTime } from '../../../shared/format.ts';
 import { usePrivacy } from '../../hooks/usePrivacy.tsx';
-import { Card } from '../ui/card.tsx';
+import { Card } from '../vibe/card.tsx';
 import { CarouselStats, LatestCarousel } from './LatestCarousel.tsx';
 import { HiddenVideosDialog } from './HiddenVideosDialog.tsx';
 
@@ -32,7 +32,7 @@ import { HiddenVideosDialog } from './HiddenVideosDialog.tsx';
 const RANK_LABELS = ['Dernière sortie', 'Avant-dernière sortie'];
 
 const iconButton =
-  'rounded-md border border-border p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-40';
+  'rounded-md border border-line p-1.5 text-muted transition-colors hover:bg-panel-2 hover:text-text disabled:opacity-40';
 
 export const LatestVideoCard = ({
   videos,
@@ -50,7 +50,7 @@ export const LatestVideoCard = ({
     <button
       type="button"
       onClick={() => setHiddenOpen(true)}
-      className="rounded-md px-1.5 py-1 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+      className="rounded-md px-1.5 py-1 text-xs text-muted underline-offset-2 hover:text-text hover:underline"
       title="Voir les vidéos masquées de cette liste"
     >
       Masquées
@@ -63,7 +63,7 @@ export const LatestVideoCard = ({
   // Tout est masqué (ou rien n'est collecté) : on garde l'accès aux masquées.
   if (videos.length === 0) {
     return (
-      <Card className="flex items-center justify-between gap-3 p-4 text-sm text-muted-foreground">
+      <Card className="flex items-center justify-between gap-3 p-4 text-sm text-muted">
         Aucune sortie à afficher.
         {hiddenLink}
         {dialog}
@@ -129,18 +129,18 @@ export const LatestVideoCard = ({
                 )}
 
                 <span className="min-w-0">
-                  <span className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <span className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted">
                     <Radio className="h-3.5 w-3.5" aria-hidden />
                     {RANK_LABELS[index] ?? `Sortie n° ${index + 1}`}
                   </span>
                   <span className="mt-1 block truncate text-lg font-semibold group-hover:underline">
                     {video.title}
                     <ExternalLink
-                      className="ml-1.5 inline h-3.5 w-3.5 align-baseline text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+                      className="ml-1.5 inline h-3.5 w-3.5 align-baseline text-muted opacity-0 transition-opacity group-hover:opacity-100"
                       aria-hidden
                     />
                   </span>
-                  <span className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
+                  <span className="flex flex-wrap items-center gap-x-3 text-xs text-muted">
                     <span className="flex items-center gap-1.5">
                       <span
                         className="h-2 w-2 rounded-full"

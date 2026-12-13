@@ -10,11 +10,11 @@ import type { ExpenseEntry } from '../../../domain/expense/entities/Expense.ts';
 import { UPCOMING_MONTHS } from '../../../domain/expense/services/upcoming.ts';
 import { formatDate } from '../../../shared/format.ts';
 import { usePrivacy } from '../../hooks/usePrivacy.tsx';
-import { Button } from '../ui/button.tsx';
-import { Card, CardHeader, CardDescription, CardTitle } from '../ui/card.tsx';
-import { Checkbox } from '../ui/checkbox.tsx';
-import { Label } from '../ui/label.tsx';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card, CardHeader, CardDescription, CardTitle } from '../vibe/card.tsx';
+import { Checkbox } from '../vibe/checkbox.tsx';
+import { Label } from '../vibe/label.tsx';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../vibe/table.tsx';
 import { EmptyState } from '../EmptyState.tsx';
 import { ExpenseDialog } from '../forms/ExpenseDialog.tsx';
 import { cn } from '../../../shared/cn.ts';
@@ -40,8 +40,8 @@ const ExpenseRow = ({ expense, upcoming, onEdit, onDelete }: ExpenseRowProps) =>
   const privacy = usePrivacy();
 
   return (
-    <TableRow className={cn(upcoming && 'bg-muted/30 text-muted-foreground')}>
-      <TableCell className="whitespace-nowrap tabular text-muted-foreground">
+    <TableRow className={cn(upcoming && 'bg-panel-2/30 text-muted')}>
+      <TableCell className="whitespace-nowrap tabular text-muted">
         <span className="flex items-center gap-1.5">
           {upcoming && <CalendarClock className="h-3.5 w-3.5 shrink-0" aria-hidden />}
           {formatDate(expense.date)}
@@ -53,7 +53,7 @@ const ExpenseRow = ({ expense, upcoming, onEdit, onDelete }: ExpenseRowProps) =>
           la modifier ici serait réécrit à la prochaine projection. */}
         {expense.recurringId && (
           <span
-            className="ml-2 inline-flex items-center gap-1 align-middle text-xs font-normal text-muted-foreground"
+            className="ml-2 inline-flex items-center gap-1 align-middle text-xs font-normal text-muted"
             title="Engendrée par une dépense récurrente. Corrige-la dans les dépenses récurrentes, ci-dessous."
           >
             <Repeat className="h-3 w-3" aria-hidden />
@@ -61,7 +61,7 @@ const ExpenseRow = ({ expense, upcoming, onEdit, onDelete }: ExpenseRowProps) =>
           </span>
         )}
         {expense.notes && (
-          <span className="block text-xs font-normal text-muted-foreground">{expense.notes}</span>
+          <span className="block text-xs font-normal text-muted">{expense.notes}</span>
         )}
       </TableCell>
       <TableCell>
@@ -74,8 +74,8 @@ const ExpenseRow = ({ expense, upcoming, onEdit, onDelete }: ExpenseRowProps) =>
           {expense.categoryName}
         </span>
       </TableCell>
-      <TableCell className="text-muted-foreground">{expense.channelName ?? 'Global'}</TableCell>
-      <TableCell className="max-w-[14rem] text-muted-foreground">
+      <TableCell className="text-muted">{expense.channelName ?? 'Global'}</TableCell>
+      <TableCell className="max-w-[14rem] text-muted">
         <span className="line-clamp-1" title={expense.videoTitle ?? undefined}>
           {expense.videoTitle ?? '—'}
         </span>
@@ -83,7 +83,7 @@ const ExpenseRow = ({ expense, upcoming, onEdit, onDelete }: ExpenseRowProps) =>
       <TableCell
         className={cn(
           'text-right font-medium tabular',
-          upcoming ? 'text-muted-foreground' : 'text-[var(--expense)]',
+          upcoming ? 'text-muted' : 'text-[var(--expense)]',
         )}
       >
         {privacy.isMasked('expenses')
@@ -97,7 +97,7 @@ const ExpenseRow = ({ expense, upcoming, onEdit, onDelete }: ExpenseRowProps) =>
             <span className="sr-only">Modifier</span>
           </Button>
           <Button variant="ghost" size="icon" onClick={() => onDelete(expense)}>
-            <Trash2 className="h-3.5 w-3.5 text-destructive" />
+            <Trash2 className="h-3.5 w-3.5 text-bad" />
             <span className="sr-only">Supprimer</span>
           </Button>
         </div>
@@ -163,13 +163,11 @@ export const ExpensesPanel = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="text-sm">
-          <span className="text-muted-foreground">Total sur la période : </span>
+          <span className="text-muted">Total sur la période : </span>
           <span className="tabular font-semibold text-[var(--expense)]">
             {privacy.money(total, 'expenses')}
           </span>
-          <span className="ml-3 text-xs text-muted-foreground">
-            Déduit du CA en mode « Bénéfices »
-          </span>
+          <span className="ml-3 text-xs text-muted">Déduit du CA en mode « Bénéfices »</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -180,10 +178,7 @@ export const ExpensesPanel = () => {
                 checked={showUpcoming}
                 onCheckedChange={(checked) => setShowUpcoming(checked === true)}
               />
-              <Label
-                htmlFor="show-upcoming-expenses"
-                className="text-xs font-normal text-muted-foreground"
-              >
+              <Label htmlFor="show-upcoming-expenses" className="text-xs font-normal text-muted">
                 Afficher les {upcomingRows.length} dépense(s) à venir (
                 {privacy.money(upcoming.summary.totalCents, 'expenses')})
               </Label>
@@ -208,7 +203,7 @@ export const ExpensesPanel = () => {
           <CardHeader>
             <CardTitle>{expenses.length} dépense(s)</CardTitle>
             {showUpcoming && hasUpcoming && (
-              <CardDescription className="text-xs text-muted-foreground">
+              <CardDescription className="text-xs text-muted">
                 Les {visibleUpcoming.length} première(s) ligne(s), grisées, sont à venir d'ici{' '}
                 {UPCOMING_MONTHS} mois : déjà enregistrées, pas encore arrivées, et hors du total
                 ci-dessus.

@@ -2,14 +2,14 @@ import { ExternalLink } from 'lucide-react';
 import { useAylabsCardsProposal } from '../../../application/production/usecases/useProductions.ts';
 import { productCardUrl, videoCardUrl } from '../../../domain/aylabs/services/contentStudioUrl.ts';
 import type { Production } from '../../../domain/production/entities/Production.ts';
-import { Button } from '../ui/button.tsx';
+import { Button } from '../vibe/button.tsx';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
+} from '../vibe/dialog.tsx';
 
 const Row = ({
   title,
@@ -22,12 +22,10 @@ const Row = ({
   url: string;
   label: string;
 }) => (
-  <div className="flex items-center gap-3 rounded-lg border border-border p-3">
+  <div className="flex items-center gap-3 rounded-lg border border-line p-3">
     <div className="min-w-0 flex-1">
       <p className="truncate text-sm font-medium">{title}</p>
-      <p className="truncate text-xs text-muted-foreground">
-        {details.filter(Boolean).join(' · ')}
-      </p>
+      <p className="truncate text-xs text-muted">{details.filter(Boolean).join(' · ')}</p>
     </div>
     <Button size="sm" asChild>
       <a href={url} target="_blank" rel="noreferrer">
@@ -60,9 +58,9 @@ export const AylabsCardsDialog = ({ open, onOpenChange, production }: AylabsCard
             Chaque bouton ouvre l'Aylabs Content Studio avec la fiche préremplie, à terminer là-bas.
           </DialogDescription>
         </DialogHeader>
-        {isLoading && <p className="text-sm text-muted-foreground">Préparation des fiches…</p>}
+        {isLoading && <p className="text-sm text-muted">Préparation des fiches…</p>}
         {error && (
-          <p className="text-sm text-destructive">
+          <p className="text-sm text-bad">
             {error instanceof Error ? error.message : 'Préparation impossible'}
           </p>
         )}
@@ -75,9 +73,7 @@ export const AylabsCardsDialog = ({ open, onOpenChange, production }: AylabsCard
               label="Fiche vidéo"
             />
             {data.products.length === 0 && (
-              <p className="text-sm text-muted-foreground">
-                Aucun produit n'est rattaché à cette vidéo.
-              </p>
+              <p className="text-sm text-muted">Aucun produit n'est rattaché à cette vidéo.</p>
             )}
             {data.products.map((product) => (
               <Row

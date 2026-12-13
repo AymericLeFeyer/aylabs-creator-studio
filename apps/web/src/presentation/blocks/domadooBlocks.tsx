@@ -12,9 +12,9 @@ import { usePrivacy } from '../hooks/usePrivacy.tsx';
 import { StatCard } from '../components/StatCard.tsx';
 import { StatDetails, type DetailRow } from '../components/StatDetails.tsx';
 import { DomadooChart } from '../components/domadoo/DomadooChart.tsx';
-import { Badge } from '../components/ui/badge.tsx';
-import { Button } from '../components/ui/button.tsx';
-import { Card } from '../components/ui/card.tsx';
+import { Badge } from '../components/vibe/badge.tsx';
+import { Button } from '../components/vibe/button.tsx';
+import { Card } from '../components/vibe/card.tsx';
 import {
   Table,
   TableBody,
@@ -22,7 +22,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '../components/ui/table.tsx';
+} from '../components/vibe/table.tsx';
 import { AddToDashboardButton } from '../dashboard/AddToDashboard.tsx';
 import { BlockHeading } from '../dashboard/BlockHeading.tsx';
 import {
@@ -150,13 +150,13 @@ export const DomadooWindowCard = ({ window }: { window: DomadooWindow }) => {
   return (
     <Card className="p-4">
       <BlockHeading title={DOMADOO_WINDOWS[window]} className="mb-1" />
-      <dl className="divide-y divide-border/60">
+      <dl className="divide-y divide-line/60">
         {rows.map((row) => (
           <div
             key={row.id}
             className="group/row flex items-center justify-between gap-2 py-1.5 text-sm"
           >
-            <dt className="text-muted-foreground">{row.label}</dt>
+            <dt className="text-muted">{row.label}</dt>
             <dd className="flex items-center gap-2 font-medium tabular">
               {format(row, snapshot)}
               <AddToDashboardButton
@@ -215,7 +215,7 @@ export const DomadooSalesBlock = () => {
   if (loaded && !configured) {
     return (
       <Card className="space-y-3 p-6 text-center text-sm">
-        <p className="text-muted-foreground">Domadoo n'est pas configuré.</p>
+        <p className="text-muted">Domadoo n'est pas configuré.</p>
         <Button asChild size="sm">
           <Link to="/parametres?onglet=affiliation">Configurer Domadoo</Link>
         </Button>
@@ -228,9 +228,7 @@ export const DomadooSalesBlock = () => {
     <Card className="p-4">
       <BlockHeading title="Ventes récentes Domadoo" className="mb-3" />
       {sales.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">
-          Aucune vente relevée pour l'instant.
-        </p>
+        <p className="py-6 text-center text-sm text-muted">Aucune vente relevée pour l'instant.</p>
       ) : (
         <Table>
           <TableHeader>
@@ -246,7 +244,7 @@ export const DomadooSalesBlock = () => {
             {sales.map((sale) => (
               <TableRow key={sale.id}>
                 <TableCell className="font-medium">{sale.id}</TableCell>
-                <TableCell className="text-muted-foreground">{formatDateTime(sale.date)}</TableCell>
+                <TableCell className="text-muted">{formatDateTime(sale.date)}</TableCell>
                 <TableCell className="text-right tabular">{money(sale.order)}</TableCell>
                 <TableCell className="text-right tabular">{money(sale.commission)}</TableCell>
                 <TableCell>

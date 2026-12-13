@@ -4,7 +4,7 @@ import { Monitor, Moon, Settings, Sun, X, type LucideIcon } from 'lucide-react';
 import type { NavItem, NavSection } from '../navigation.ts';
 import type { NavBadge } from '../navBadges.ts';
 import { cn } from '../../shared/cn.ts';
-import { Button } from './ui/button.tsx';
+import { Button } from './vibe/button.tsx';
 import { NavBadgePill } from './NavBadgePill.tsx';
 import { useTheme, type ThemePreference } from '../hooks/useTheme.ts';
 
@@ -82,8 +82,8 @@ export const MobileMenu = ({
             'transition-[opacity,transform,background-color] duration-300 ease-out active:scale-95 motion-reduce:transition-none',
             open ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
             isItemActive(item.to, isActive)
-              ? 'border-primary/40 bg-secondary text-secondary-foreground'
-              : 'border-border bg-card text-foreground',
+              ? 'border-hud/40 bg-panel-2 text-text'
+              : 'border-line bg-panel text-text',
           )
         }
       >
@@ -102,13 +102,13 @@ export const MobileMenu = ({
       aria-hidden={!open}
       inert={!open}
       className={cn(
-        'fixed inset-0 z-50 flex flex-col bg-background lg:hidden',
+        'fixed inset-0 z-50 flex flex-col bg-bg lg:hidden',
         'transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none',
         open ? 'visible translate-x-0' : 'invisible -translate-x-full',
       )}
       style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
-      <div className="flex items-center gap-2 border-b border-border px-3 py-2">
+      <div className="flex items-center gap-2 border-b border-line px-3 py-2">
         <NavLink to="/" end onClick={onClose} className="flex min-w-0 flex-1 items-center gap-2">
           <img src={logoUrl} alt="" className="h-7 w-7 shrink-0 object-contain" />
           <span className="truncate text-base font-semibold">{appName}</span>
@@ -126,7 +126,7 @@ export const MobileMenu = ({
         {sections.map((section) => (
           <section key={section.label ?? 'top'} className="space-y-2">
             {section.label && (
-              <p className="px-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">
+              <p className="px-1 text-[0.7rem] font-semibold tracking-wide text-muted uppercase">
                 {section.label}
               </p>
             )}
@@ -134,7 +134,7 @@ export const MobileMenu = ({
           </section>
         ))}
 
-        <section className="grid grid-cols-3 gap-2 border-t border-border pt-4 sm:grid-cols-4">
+        <section className="grid grid-cols-3 gap-2 border-t border-line pt-4 sm:grid-cols-4">
           {tile({ to: '/parametres', label: 'Paramètres', icon: Settings, end: false })}
           {/* Le thème dans la grammaire des tuiles : une tuile large, trois choix. */}
           <div
@@ -142,7 +142,7 @@ export const MobileMenu = ({
             aria-label="Thème"
             style={{ transitionDelay: `${open ? 60 + (order.size + 1) * 18 : 0}ms` }}
             className={cn(
-              'col-span-2 grid grid-cols-3 gap-1 rounded-2xl border border-border bg-card p-1',
+              'col-span-2 grid grid-cols-3 gap-1 rounded-2xl border border-line bg-panel p-1',
               'transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none',
               open ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
             )}
@@ -155,9 +155,7 @@ export const MobileMenu = ({
                 aria-pressed={preference === value}
                 className={cn(
                   'flex flex-col items-center justify-center gap-1.5 rounded-xl text-xs font-medium transition-colors active:scale-95',
-                  preference === value
-                    ? 'bg-secondary text-secondary-foreground'
-                    : 'text-muted-foreground',
+                  preference === value ? 'bg-panel-2 text-text' : 'text-muted',
                 )}
               >
                 <Icon className="h-5 w-5" />

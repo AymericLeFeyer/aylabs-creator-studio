@@ -35,8 +35,8 @@ export const PartnerHoverList = ({ trigger, title, items }: PartnerHoverListProp
     </span>
 
     {items.length > 0 && (
-      <span className="pointer-events-none absolute bottom-full left-0 z-30 mb-1.5 w-64 max-w-[80vw] rounded-lg border border-border bg-popover p-2.5 text-xs opacity-0 shadow-lg transition-opacity group-focus-within/hover:opacity-100 group-hover/hover:opacity-100">
-        <span className="mb-1.5 block font-medium text-muted-foreground">{title}</span>
+      <span className="pointer-events-none absolute bottom-full left-0 z-30 mb-1.5 w-64 max-w-[80vw] rounded-lg border border-line bg-overlay p-2.5 text-xs opacity-0 shadow-lg transition-opacity group-focus-within/hover:opacity-100 group-hover/hover:opacity-100">
+        <span className="mb-1.5 block font-medium text-muted">{title}</span>
         <span className="block space-y-1">
           {items.map((item) => (
             <span key={item.id} className="flex items-baseline justify-between gap-2">
@@ -46,7 +46,7 @@ export const PartnerHoverList = ({ trigger, title, items }: PartnerHoverListProp
               <span
                 className={cn(
                   'shrink-0 tabular',
-                  item.pending ? 'text-[var(--expense)]' : 'text-muted-foreground',
+                  item.pending ? 'text-[var(--expense)]' : 'text-muted',
                 )}
               >
                 {item.meta}

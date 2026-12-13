@@ -32,10 +32,10 @@ import type { TimeEntry } from '../../../domain/production/entities/TimeEntry.ts
 import { entryMinutes, formatDuration } from '../../../domain/production/entities/TimeEntry.ts';
 import { todosOfStep } from '../../../domain/production/entities/StepTodo.ts';
 import { formatDate } from '../../../shared/format.ts';
-import { Button } from '../ui/button.tsx';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card.tsx';
-import { Input } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card, CardContent, CardHeader, CardTitle } from '../vibe/card.tsx';
+import { Input } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
 import {
   Dialog,
   DialogContent,
@@ -43,8 +43,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select.tsx';
+} from '../vibe/dialog.tsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../vibe/select.tsx';
 import { NONE, fromSelectValue, toSelectValue } from '../forms/selectNone.ts';
 import { ApproveSlotDialog } from '../planning/ApproveSlotDialog.tsx';
 import { cn } from '../../../shared/cn.ts';
@@ -336,13 +336,13 @@ export const TimeSpentPanel = ({ production, steps, onStartTimer }: TimeSpentPan
         style={
           dashed
             ? { borderColor: color ?? undefined, color: color ?? undefined }
-            : { backgroundColor: color ?? 'var(--muted-foreground)' }
+            : { backgroundColor: color ?? 'var(--muted)' }
         }
       >
         {name}
       </span>
     ) : (
-      <span className="shrink-0 text-[11px] text-muted-foreground">Sans étape</span>
+      <span className="shrink-0 text-[11px] text-muted">Sans étape</span>
     );
 
   return (
@@ -352,7 +352,7 @@ export const TimeSpentPanel = ({ production, steps, onStartTimer }: TimeSpentPan
           <CardTitle className="flex flex-wrap items-center gap-x-2 text-sm">
             <Timer className="h-4 w-4" />
             Temps passé
-            <span className="text-xs font-normal text-muted-foreground">
+            <span className="text-xs font-normal text-muted">
               · {formatDuration(realTotal)} réalisé
               {plannedTotal > 0 && ` · ${formatDuration(plannedTotal)} prévu`}
             </span>
@@ -382,9 +382,7 @@ export const TimeSpentPanel = ({ production, steps, onStartTimer }: TimeSpentPan
                     key={stepId}
                     className={cn(
                       'rounded-full px-2.5 py-1 text-xs font-medium',
-                      step
-                        ? 'text-white'
-                        : 'border border-dashed border-border text-muted-foreground',
+                      step ? 'text-white' : 'border border-dashed border-line text-muted',
                     )}
                     style={step ? { backgroundColor: step.color } : undefined}
                   >
@@ -399,7 +397,7 @@ export const TimeSpentPanel = ({ production, steps, onStartTimer }: TimeSpentPan
           )}
 
           {rows.length === 0 ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">
+            <p className="py-6 text-center text-sm text-muted">
               Aucun temps pour l'instant. Démarre le chronomètre, saisis une session passée, ou
               prévois un moment de travail.
             </p>
@@ -414,7 +412,7 @@ export const TimeSpentPanel = ({ production, steps, onStartTimer }: TimeSpentPan
                     <div
                       key={row.key}
                       className={cn(
-                        'flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-border px-3 py-2 text-sm',
+                        'flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-line px-3 py-2 text-sm',
                         running && 'border-[var(--positive)]/50 bg-[var(--positive)]/5',
                       )}
                     >
@@ -422,11 +420,11 @@ export const TimeSpentPanel = ({ production, steps, onStartTimer }: TimeSpentPan
                         className="h-4 w-4 shrink-0 text-[var(--positive)]"
                         aria-label="Réalisé"
                       />
-                      <span className="w-28 shrink-0 tabular text-muted-foreground">
+                      <span className="w-28 shrink-0 tabular text-muted">
                         {formatDate(row.date)} · {row.time}
                       </span>
                       {stepChip(entry.stepName, entry.stepColor)}
-                      <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                      <span className="min-w-0 flex-1 truncate text-xs text-muted">
                         {[entry.todoLabel, entry.notes].filter(Boolean).join(' · ')}
                       </span>
                       <span className="shrink-0 tabular font-medium">
@@ -472,7 +470,7 @@ export const TimeSpentPanel = ({ production, steps, onStartTimer }: TimeSpentPan
                           className="h-7 w-7"
                           onClick={() => removeEntry.mutate(entry.id)}
                         >
-                          <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                          <Trash2 className="h-3.5 w-3.5 text-bad" />
                           <span className="sr-only">Supprimer</span>
                         </Button>
                       </div>
@@ -491,7 +489,7 @@ export const TimeSpentPanel = ({ production, steps, onStartTimer }: TimeSpentPan
                     key={row.key}
                     className={cn(
                       'flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border px-3 py-2 text-sm',
-                      planned ? 'border-dashed border-border bg-muted/30' : 'border-border',
+                      planned ? 'border-dashed border-line bg-panel-2/30' : 'border-line',
                       overdue && 'border-[var(--expense)]/60',
                     )}
                   >
@@ -499,21 +497,18 @@ export const TimeSpentPanel = ({ production, steps, onStartTimer }: TimeSpentPan
                       <CircleDashed
                         className={cn(
                           'h-4 w-4 shrink-0',
-                          overdue ? 'text-[var(--expense)]' : 'text-muted-foreground',
+                          overdue ? 'text-[var(--expense)]' : 'text-muted',
                         )}
                         aria-label="Prévu"
                       />
                     ) : (
-                      <CheckCircle2
-                        className="h-4 w-4 shrink-0 text-muted-foreground"
-                        aria-label="Fait"
-                      />
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-muted" aria-label="Fait" />
                     )}
-                    <span className="w-28 shrink-0 tabular text-muted-foreground">
+                    <span className="w-28 shrink-0 tabular text-muted">
                       {formatDate(slot.date)} · {range}
                     </span>
                     {stepChip(slot.stepName, slot.stepColor, planned)}
-                    <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                    <span className="min-w-0 flex-1 truncate text-xs text-muted">
                       {planned
                         ? [overdue ? 'à valider' : 'prévu', slot.label, slot.notes]
                             .filter(Boolean)
@@ -521,10 +516,7 @@ export const TimeSpentPanel = ({ production, steps, onStartTimer }: TimeSpentPan
                         : [slot.label, 'fait, non chronométré'].filter(Boolean).join(' · ')}
                     </span>
                     <span
-                      className={cn(
-                        'shrink-0 tabular',
-                        planned ? 'text-muted-foreground' : 'font-medium',
-                      )}
+                      className={cn('shrink-0 tabular', planned ? 'text-muted' : 'font-medium')}
                     >
                       {slotMinutes(slot) > 0 ? formatDuration(slotMinutes(slot)) : '—'}
                     </span>
@@ -557,7 +549,7 @@ export const TimeSpentPanel = ({ production, steps, onStartTimer }: TimeSpentPan
                         className="h-7 w-7"
                         onClick={() => removeSlot.mutate(slot.id)}
                       >
-                        <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                        <Trash2 className="h-3.5 w-3.5 text-bad" />
                         <span className="sr-only">Supprimer</span>
                       </Button>
                     </div>
@@ -592,7 +584,7 @@ export const TimeSpentPanel = ({ production, steps, onStartTimer }: TimeSpentPan
             {/* Réalisé ou prévu : seulement à la création. Une session ne redevient pas
                 une prévision, et un prévu devient réel en le validant. */}
             {editing === null && (
-              <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1 text-sm">
+              <div className="grid grid-cols-2 gap-1 rounded-lg bg-panel-2 p-1 text-sm">
                 {(
                   [
                     ['real', 'Déjà fait'],
@@ -605,9 +597,7 @@ export const TimeSpentPanel = ({ production, steps, onStartTimer }: TimeSpentPan
                     onClick={() => setForm((current) => ({ ...current, mode }))}
                     className={cn(
                       'rounded-md px-2.5 py-1.5 font-medium transition-colors',
-                      form.mode === mode
-                        ? 'bg-background text-foreground shadow'
-                        : 'text-muted-foreground hover:text-foreground',
+                      form.mode === mode ? 'bg-bg text-text shadow' : 'text-muted hover:text-text',
                     )}
                   >
                     {label}
@@ -713,7 +703,7 @@ export const TimeSpentPanel = ({ production, steps, onStartTimer }: TimeSpentPan
               />
             </div>
 
-            {error && <p className="text-sm text-destructive">{error}</p>}
+            {error && <p className="text-sm text-bad">{error}</p>}
           </div>
 
           <DialogFooter>

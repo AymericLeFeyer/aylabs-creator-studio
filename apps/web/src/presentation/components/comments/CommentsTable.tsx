@@ -12,11 +12,11 @@ import {
   COMMENT_STATUS_LABELS,
 } from '../../../domain/comment/entities/Comment.ts';
 import { formatDate, formatNumber } from '../../../shared/format.ts';
-import { Badge } from '../ui/badge.tsx';
-import { Card, CardHeader, CardTitle } from '../ui/card.tsx';
-import { Input } from '../ui/input.tsx';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select.tsx';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table.tsx';
+import { Badge } from '../vibe/badge.tsx';
+import { Card, CardHeader, CardTitle } from '../vibe/card.tsx';
+import { Input } from '../vibe/input.tsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../vibe/select.tsx';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../vibe/table.tsx';
 import { EmptyState } from '../EmptyState.tsx';
 import { CommentAuthor } from './CommentAuthor.tsx';
 import { CommentVideoLink } from './CommentVideoLink.tsx';
@@ -118,7 +118,7 @@ export const CommentsTable = ({ counts }: { counts: CommentCounts | undefined })
         </Select>
 
         <div className="relative min-w-[220px] flex-1">
-          <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted" />
           <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -186,10 +186,10 @@ export const CommentsTable = ({ counts }: { counts: CommentCounts | undefined })
                       <TableCell className="max-w-[220px] text-sm">
                         <CommentVideoLink comment={comment} />
                       </TableCell>
-                      <TableCell className="tabular text-muted-foreground">
+                      <TableCell className="tabular text-muted">
                         {formatDate(comment.date)}
                       </TableCell>
-                      <TableCell className="tabular text-right text-muted-foreground">
+                      <TableCell className="tabular text-right text-muted">
                         {comment.likeCount > 0 ? (
                           <span className="inline-flex items-center gap-1">
                             <Heart className="h-3 w-3" />

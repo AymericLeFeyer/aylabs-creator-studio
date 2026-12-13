@@ -8,7 +8,7 @@ import { usePrivacy } from '../hooks/usePrivacy.tsx';
 import { StatCard } from '../components/StatCard.tsx';
 import { StatDetails } from '../components/StatDetails.tsx';
 import { LiveIdeasPanel } from '../components/live/LiveIdeasPanel.tsx';
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card.tsx';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/vibe/card.tsx';
 import {
   Table,
   TableBody,
@@ -16,7 +16,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '../components/ui/table.tsx';
+} from '../components/vibe/table.tsx';
 
 /**
  * Les blocs des directs. Tous lisent les directs de la période des filtres (le jour du
@@ -134,7 +134,7 @@ export const LivesHistoryTable = () => {
       </CardHeader>
       <CardContent>
         {lives.length === 0 ? (
-          <p className="py-2 text-sm text-muted-foreground">
+          <p className="py-2 text-sm text-muted">
             {loading
               ? 'Chargement…'
               : 'Aucun direct sur la période. Ils sont repérés à la collecte des vidéos.'}
@@ -168,7 +168,7 @@ export const LivesHistoryTable = () => {
                         className="inline-flex items-center gap-1 hover:underline"
                       >
                         <span className="truncate">{live.title}</span>
-                        <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground" />
+                        <ExternalLink className="h-3 w-3 shrink-0 text-muted" />
                       </a>
                     </TableCell>
                     <TableCell className="text-right tabular">
@@ -188,7 +188,7 @@ export const LivesHistoryTable = () => {
                         type="button"
                         title="Ce n’est pas un direct (une première, par exemple)"
                         disabled={notLive.isPending}
-                        className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                        className="rounded p-1 text-muted hover:bg-panel-2 hover:text-text"
                         onClick={() => {
                           if (
                             window.confirm(

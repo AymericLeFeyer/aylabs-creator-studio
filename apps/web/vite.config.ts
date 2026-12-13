@@ -1,10 +1,13 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { vibeDesign } from 'vibe-design/vite';
 import { fileURLToPath, URL } from 'node:url';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  // Vibe Design : thème posé avant le premier rendu. Le choix de thème garde sa clé
+  // historique (`acs.theme`) : les appareils retrouvent leur réglage.
+  plugins: [react(), tailwindcss(), vibeDesign({ app: 'acs', themeKey: 'acs.theme' })],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -16,7 +19,7 @@ export default defineConfig({
         // Recharts pèse plus que tout le reste de l'application : l'isoler évite de
         // retélécharger le socle React à chaque déploiement d'une correction d'écran.
         manualChunks: {
-          react: ['react', 'react-dom', 'react-router-dom'],
+          react: ['react', 'react-dom', 'react-router-dom', 'react-router'],
           charts: ['recharts'],
           query: ['@tanstack/react-query'],
           // L'éditeur de script (TipTap + ProseMirror) ne sert que sur une fiche de

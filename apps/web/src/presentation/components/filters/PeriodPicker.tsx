@@ -17,14 +17,14 @@ import {
   type CalendarPeriod,
 } from '../../../domain/analytics/services/calendarPeriods.ts';
 import { formatDate } from '../../../shared/format.ts';
-import { Input } from '../ui/input.tsx';
+import { Input } from '../vibe/input.tsx';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '../ui/dropdown-menu.tsx';
+} from '../vibe/dropdown-menu.tsx';
 import { cn } from '../../../shared/cn.ts';
 
 /**
@@ -107,7 +107,7 @@ export const PeriodPicker = () => {
       <DropdownMenuItem
         key={period.id}
         onSelect={() => selectPeriod(period)}
-        className={cn(isActivePeriod(period) && 'bg-secondary')}
+        className={cn(isActivePeriod(period) && 'bg-panel-2')}
       >
         {period.label}
       </DropdownMenuItem>
@@ -117,7 +117,7 @@ export const PeriodPicker = () => {
     <DropdownMenuItem
       key={preset}
       onSelect={() => selectPreset(preset)}
-      className={cn(filters.preset === preset && 'bg-secondary')}
+      className={cn(filters.preset === preset && 'bg-panel-2')}
     >
       {PERIOD_LABELS[preset]}
     </DropdownMenuItem>
@@ -158,7 +158,7 @@ export const PeriodPicker = () => {
     <div
       className={cn(
         'flex items-center rounded-md transition-colors',
-        active ? 'bg-background shadow' : 'hover:bg-background/60',
+        active ? 'bg-bg shadow' : 'hover:bg-bg/60',
       )}
     >
       <button
@@ -166,7 +166,7 @@ export const PeriodPicker = () => {
         onClick={onSelect}
         className={cn(
           'py-1 pl-2.5 pr-1 text-xs font-medium',
-          active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
+          active ? 'text-text' : 'text-muted hover:text-text',
         )}
       >
         {label}
@@ -178,7 +178,7 @@ export const PeriodPicker = () => {
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className="rounded-r-md py-1 pl-0.5 pr-1.5 text-muted-foreground hover:text-foreground"
+            className="rounded-r-md py-1 pl-0.5 pr-1.5 text-muted hover:text-text"
             aria-label={menuLabel}
           >
             <ChevronDown className="h-3.5 w-3.5" />
@@ -195,7 +195,7 @@ export const PeriodPicker = () => {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="flex items-center gap-0.5 rounded-lg bg-muted p-1">
+      <div className="flex items-center gap-0.5 rounded-lg bg-panel-2 p-1">
         {button(
           PERIOD_LABELS[rolling],
           filters.preset === rolling,
@@ -224,7 +224,7 @@ export const PeriodPicker = () => {
             className="h-8 w-auto text-xs"
             autoFocus
           />
-          <span className="text-xs text-muted-foreground">au</span>
+          <span className="text-xs text-muted">au</span>
           <Input
             type="date"
             value={filters.customTo}
@@ -234,7 +234,7 @@ export const PeriodPicker = () => {
           <button
             type="button"
             onClick={() => setEditing(false)}
-            className="text-xs text-muted-foreground underline hover:text-foreground"
+            className="text-xs text-muted underline hover:text-text"
           >
             OK
           </button>
@@ -245,10 +245,8 @@ export const PeriodPicker = () => {
           onClick={openCustom}
           title="Cliquer pour saisir des dates précises"
           className={cn(
-            'rounded-md px-1.5 py-1 text-xs tabular transition-colors hover:bg-muted',
-            filters.preset === 'custom'
-              ? 'font-medium text-foreground'
-              : 'text-muted-foreground hover:text-foreground',
+            'rounded-md px-1.5 py-1 text-xs tabular transition-colors hover:bg-panel-2',
+            filters.preset === 'custom' ? 'font-medium text-text' : 'text-muted hover:text-text',
           )}
         >
           {formatDate(filters.from)} – {formatDate(filters.to)}

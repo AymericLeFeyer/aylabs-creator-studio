@@ -39,7 +39,7 @@ export const StepChips = ({
   const steps = stepsOf(production, referential);
   if (steps.length === 0) {
     return (
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted">
         Aucune étape configurée. Ajoute-les dans Paramètres → Étapes.
       </p>
     );
@@ -70,10 +70,10 @@ export const StepChips = ({
               size === 'sm' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs',
               checked
                 ? 'border-transparent text-white'
-                : 'border-dashed border-border text-muted-foreground hover:border-solid hover:text-foreground',
+                : 'border-dashed border-line text-muted hover:border-solid hover:text-text',
               // Commencée mais pas finie : le trait plein la distingue de ce qui n'a
               // pas été touché, sans la faire passer pour terminée.
-              partial && 'border-solid border-border text-foreground',
+              partial && 'border-solid border-line text-text',
             )}
             style={checked ? { backgroundColor: step.color } : undefined}
             title={
@@ -113,15 +113,13 @@ export const StepProgress = ({ production }: { production: Production }) => {
     // exact ne sert qu'à savoir *combien il en reste*, ce qu'on ne demande que sur la
     // vidéo qu'on s'apprête à attaquer. D'où l'un affiché, l'autre au survol.
     <div className="flex items-center gap-2" title={detail}>
-      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-panel-2">
         <div
           className="h-full rounded-full bg-[var(--positive)] transition-[width]"
           style={{ width: `${Math.round(ratio * 100)}%` }}
         />
       </div>
-      <span className="shrink-0 text-[11px] tabular text-muted-foreground">
-        {Math.round(ratio * 100)} %
-      </span>
+      <span className="shrink-0 text-[11px] tabular text-muted">{Math.round(ratio * 100)} %</span>
       <span className="sr-only">{detail}</span>
     </div>
   );

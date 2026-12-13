@@ -9,10 +9,10 @@ import {
 } from '../../../application/tiktok/usecases/useTikTok.ts';
 import { tiktokConnectionName } from '../../../domain/tiktok/entities/TikTok.ts';
 import { formatDate } from '../../../shared/format.ts';
-import { Badge } from '../ui/badge.tsx';
-import { Button } from '../ui/button.tsx';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card.tsx';
-import { Input } from '../ui/input.tsx';
+import { Badge } from '../vibe/badge.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../vibe/card.tsx';
+import { Input } from '../vibe/input.tsx';
 
 /**
  * La connexion OAuth à TikTok, pour publier depuis Production → Publish.
@@ -61,23 +61,23 @@ export const TikTokConnectionCard = () => {
         )}
 
         {!status.configured ? (
-          <p className="text-muted-foreground">
+          <p className="text-muted">
             Renseigne TIKTOK_CLIENT_KEY et TIKTOK_CLIENT_SECRET (Client key / Client secret du
             sandbox) dans les variables de la stack, puis redéploie.
           </p>
         ) : !status.secretsKeyConfigured ? (
-          <p className="text-muted-foreground">
+          <p className="text-muted">
             SECRETS_KEY absente : les jetons TikTok ne peuvent pas être enregistrés.
           </p>
         ) : (
           <>
             {status.redirectUri ? (
               <div className="space-y-1">
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-muted">
                   Redirect URI à déclarer dans Login Kit, au caractère près :
                 </p>
                 <div className="flex items-center gap-2">
-                  <code className="min-w-0 truncate rounded bg-muted px-2 py-1 text-xs">
+                  <code className="min-w-0 truncate rounded bg-panel-2 px-2 py-1 text-xs">
                     {status.redirectUri}
                   </code>
                   <Button
@@ -110,7 +110,7 @@ export const TikTokConnectionCard = () => {
                     )}
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">{tiktokConnectionName(connection)}</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-xs text-muted">
                         {connection.scopes.join(', ') || 'aucun scope'} · à reconnecter avant le{' '}
                         {formatDate(connection.refreshExpiresAt.slice(0, 10))}
                       </p>
@@ -160,7 +160,7 @@ export const TikTokConnectionCard = () => {
                   });
                 }}
               >
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-muted">
                   Si la page de retour ne revient pas au studio, colle ici son adresse complète
                   (elle contient <code>code=</code> et <code>state=</code>), dans les minutes qui
                   suivent.

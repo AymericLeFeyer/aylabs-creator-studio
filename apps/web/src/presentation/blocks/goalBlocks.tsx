@@ -11,8 +11,8 @@ import {
 import { useGoals } from '../../application/goal/usecases/useGoals.ts';
 import { goalTitle } from '../../domain/goal/entities/Goal.ts';
 import { cn } from '../../shared/cn.ts';
-import { Button } from '../components/ui/button.tsx';
-import { Card } from '../components/ui/card.tsx';
+import { Button } from '../components/vibe/button.tsx';
+import { Card } from '../components/vibe/card.tsx';
 import { GoalDialog } from '../components/goals/GoalDialog.tsx';
 import {
   GoalsBarChart,
@@ -63,8 +63,8 @@ export const GoalsListBlock = () => {
       />
       {goals.length === 0 ? (
         <div className="flex flex-col items-center gap-2 py-6 text-center">
-          <Target className="h-6 w-6 text-muted-foreground" />
-          <p className="text-sm text-muted-foreground">
+          <Target className="h-6 w-6 text-muted" />
+          <p className="text-sm text-muted">
             {onDashboard
               ? 'Aucun objectif pour l’instant : ils se créent depuis Audience → Succès.'
               : 'Aucun objectif pour l’instant : choisis une propriété, une échéance, une cible.'}
@@ -128,7 +128,7 @@ export const GoalsChartBlock = () => {
         description={DESCRIPTIONS[mode]}
         aside={
           <div
-            className="flex rounded-md border border-border p-0.5"
+            className="flex rounded-md border border-line p-0.5"
             role="group"
             aria-label="Affichage"
           >
@@ -142,9 +142,7 @@ export const GoalsChartBlock = () => {
                 onClick={() => setMode(id)}
                 className={cn(
                   'rounded p-1.5 transition-colors',
-                  mode === id
-                    ? 'bg-secondary text-secondary-foreground'
-                    : 'text-muted-foreground hover:text-foreground',
+                  mode === id ? 'bg-panel-2 text-text' : 'text-muted hover:text-text',
                 )}
               >
                 <Icon className="h-4 w-4" />
@@ -154,7 +152,7 @@ export const GoalsChartBlock = () => {
         }
       />
       {goals.length === 0 ? (
-        <p className="py-10 text-center text-sm text-muted-foreground">
+        <p className="py-10 text-center text-sm text-muted">
           Ajoute un objectif pour suivre sa progression ici.
         </p>
       ) : mode === 'bars' ? (
@@ -166,7 +164,7 @@ export const GoalsChartBlock = () => {
       ) : (
         <>
           <GoalsProgressChart goals={started} />
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
             {started.map((goal) => (
               <span key={goal.id} className="flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: goal.color }} />

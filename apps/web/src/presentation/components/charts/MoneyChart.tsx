@@ -20,7 +20,7 @@ import { useFilters } from '../../hooks/useFilters.tsx';
 import { usePrivacy } from '../../hooks/usePrivacy.tsx';
 import { formatBucketLabel, formatMoney, formatMoneyCompact } from '../../../shared/format.ts';
 import { cn } from '../../../shared/cn.ts';
-import { Card, CardContent, CardHeader, CardDescription, CardTitle } from '../ui/card.tsx';
+import { Card, CardContent, CardHeader, CardDescription, CardTitle } from '../vibe/card.tsx';
 import {
   groupVideosByBucket,
   videoMarkerLines,
@@ -200,7 +200,7 @@ export const MoneyChart = ({ data }: MoneyChartProps) => {
           <p className="mt-1 text-2xl font-semibold tabular">
             {privacy.money(displayedTotal, 'totals')}
           </p>
-          <CardDescription className="text-xs text-muted-foreground">
+          <CardDescription className="text-xs text-muted">
             {privacyHiddenCount > 0 ? (
               <>
                 {privacyHiddenCount} catégorie{privacyHiddenCount > 1 ? 's' : ''} masquée
@@ -214,7 +214,7 @@ export const MoneyChart = ({ data }: MoneyChartProps) => {
                 <button
                   type="button"
                   onClick={() => setHidden(new Set())}
-                  className="underline underline-offset-2 hover:text-foreground"
+                  className="underline underline-offset-2 hover:text-text"
                 >
                   tout afficher
                 </button>
@@ -242,16 +242,16 @@ export const MoneyChart = ({ data }: MoneyChartProps) => {
             syncId={SYNC_ID}
             margin={{ top: 8, right: 8, bottom: 0, left: 8 }}
           >
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--color-line)" vertical={false} />
             <XAxis
               dataKey="label"
-              tick={{ fontSize: 11, fill: 'var(--color-muted-foreground)' }}
+              tick={{ fontSize: 11, fill: 'var(--color-muted)' }}
               tickLine={false}
               axisLine={false}
               minTickGap={16}
             />
             <YAxis
-              tick={{ fontSize: 11, fill: 'var(--color-muted-foreground)' }}
+              tick={{ fontSize: 11, fill: 'var(--color-muted)' }}
               tickLine={false}
               axisLine={false}
               width={56}
@@ -261,7 +261,7 @@ export const MoneyChart = ({ data }: MoneyChartProps) => {
               content={<MoneyTooltip title={isProfit ? 'Bénéfice' : "Chiffre d'affaires"} />}
             />
             {/* Repère du zéro : indispensable dès que les dépenses creusent sous l'axe. */}
-            <ReferenceLine y={0} stroke="var(--color-border)" />
+            <ReferenceLine y={0} stroke="var(--color-line)" />
 
             {visibleRevenue.map((serie, index) => (
               <Bar
@@ -293,7 +293,7 @@ export const MoneyChart = ({ data }: MoneyChartProps) => {
               type="monotone"
               dataKey="net"
               name={isProfit ? 'Bénéfice' : "Chiffre d'affaires"}
-              stroke="var(--color-foreground)"
+              stroke="var(--color-text)"
               strokeWidth={2}
               dot={false}
               activeDot={{ r: 4 }}
@@ -340,9 +340,7 @@ const ChartLegend = ({
             title={isHidden ? `Afficher ${serie.name}` : `Masquer ${serie.name}`}
             className={cn(
               'flex items-center gap-1.5 rounded px-1 py-0.5 text-xs transition-colors',
-              isHidden
-                ? 'text-muted-foreground/50 line-through'
-                : 'text-muted-foreground hover:text-foreground',
+              isHidden ? 'text-muted/50 line-through' : 'text-muted hover:text-text',
             )}
           >
             <span
@@ -387,11 +385,11 @@ const MoneyTooltip = ({
   const videos = row?.videos ?? [];
 
   return (
-    <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-md">
-      <p className="text-[11px] text-muted-foreground">{label}</p>
-      <p className="mb-1.5 text-base font-semibold tabular leading-tight text-popover-foreground">
+    <div className="rounded-lg border border-line bg-overlay px-3 py-2 text-xs shadow-md">
+      <p className="text-[11px] text-muted">{label}</p>
+      <p className="mb-1.5 text-base font-semibold tabular leading-tight text-text">
         {privacy.money((row?.net ?? 0) * 100, 'totals')}
-        <span className="ml-1.5 text-[11px] font-normal text-muted-foreground">{title}</span>
+        <span className="ml-1.5 text-[11px] font-normal text-muted">{title}</span>
       </p>
 
       {payload
@@ -400,7 +398,7 @@ const MoneyTooltip = ({
         )
         .map((entry) => (
           <div key={entry.dataKey} className="flex items-center justify-between gap-4">
-            <span className="flex items-center gap-1.5 text-muted-foreground">
+            <span className="flex items-center gap-1.5 text-muted">
               <span
                 className="h-2 w-2 rounded-full"
                 style={{ backgroundColor: entry.color }}
@@ -408,9 +406,7 @@ const MoneyTooltip = ({
               />
               {entry.name}
             </span>
-            <span className="tabular text-popover-foreground">
-              {formatMoney((entry.value ?? 0) * 100)}
-            </span>
+            <span className="tabular text-text">{formatMoney((entry.value ?? 0) * 100)}</span>
           </div>
         ))}
 

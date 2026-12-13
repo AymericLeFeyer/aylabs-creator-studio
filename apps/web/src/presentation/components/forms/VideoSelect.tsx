@@ -2,8 +2,8 @@ import { useMemo } from 'react';
 import { useVideos } from '../../../application/video/usecases/useVideos.ts';
 import type { Video } from '../../../domain/video/entities/Video.ts';
 import { formatDate } from '../../../shared/format.ts';
-import { Label } from '../ui/label.tsx';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select.tsx';
+import { Label } from '../vibe/label.tsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../vibe/select.tsx';
 
 /** Valeur du Select pour « aucune vidéo » : Radix refuse une valeur vide. */
 export const NO_VIDEO = '__none__';
@@ -62,7 +62,7 @@ export const VideoSelect = ({ id, value, onChange, channelId }: VideoSelectProps
           ))}
         </SelectContent>
       </Select>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted">
         {isLoading
           ? 'Chargement des sorties…'
           : withSelected.length === 0

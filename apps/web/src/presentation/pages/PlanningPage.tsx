@@ -49,15 +49,15 @@ import { TodayTodos } from '../components/planning/TodayTodos.tsx';
 import { AddToPlanDialog } from '../components/planning/AddToPlanDialog.tsx';
 import { ApproveSlotDialog } from '../components/planning/ApproveSlotDialog.tsx';
 import { SlotTimeDialog } from '../components/planning/SlotTimeDialog.tsx';
-import { Button } from '../components/ui/button.tsx';
-import { Card } from '../components/ui/card.tsx';
+import { Button } from '../components/vibe/button.tsx';
+import { Card } from '../components/vibe/card.tsx';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '../components/ui/dropdown-menu.tsx';
+} from '../components/vibe/dropdown-menu.tsx';
 import { Fab } from '../components/Fab.tsx';
 import { AppBarActions } from '../hooks/useAppBar.tsx';
 import { usePreferences } from '../hooks/usePreferences.ts';
@@ -293,7 +293,7 @@ export const PlanningPage = () => {
    */
   const viewControls = (
     <>
-      <div className="flex items-center rounded-md border border-border">
+      <div className="flex items-center rounded-md border border-line">
         <Button
           variant="ghost"
           size="icon"
@@ -307,7 +307,7 @@ export const PlanningPage = () => {
         <button
           type="button"
           onClick={() => setAnchor(today)}
-          className="h-8 border-x border-border px-3 text-xs font-medium hover:bg-accent"
+          className="h-8 border-x border-line px-3 text-xs font-medium hover:bg-panel-2"
         >
           Aujourd’hui
         </button>
@@ -323,7 +323,7 @@ export const PlanningPage = () => {
         </Button>
       </div>
 
-      <div className="flex items-center rounded-md border border-border p-0.5">
+      <div className="flex items-center rounded-md border border-line p-0.5">
         {(['day', 'week'] as Span[]).map((value) => (
           <button
             key={value}
@@ -331,9 +331,7 @@ export const PlanningPage = () => {
             onClick={() => setSpan(value)}
             className={cn(
               'flex-1 rounded px-2.5 py-1 text-xs font-medium transition-colors',
-              span === value
-                ? 'bg-secondary text-secondary-foreground'
-                : 'text-muted-foreground hover:text-foreground',
+              span === value ? 'bg-panel-2 text-text' : 'text-muted hover:text-text',
             )}
           >
             {value === 'day' ? 'Jour' : '7 jours'}
@@ -343,7 +341,7 @@ export const PlanningPage = () => {
 
       {/* Le zoom : la hauteur d'une heure. Dézoomé, la journée entière tient à l'écran ;
           zoomé, on cale un quart d'heure. Le pourcentage ramène au cran par défaut. */}
-      <div className="flex items-center rounded-md border border-border">
+      <div className="flex items-center rounded-md border border-line">
         <Button
           variant="ghost"
           size="icon"
@@ -358,7 +356,7 @@ export const PlanningPage = () => {
         <button
           type="button"
           onClick={() => setZoom(DEFAULT_ZOOM)}
-          className="h-8 min-w-14 border-x border-border px-2 text-xs font-medium tabular-nums hover:bg-accent"
+          className="h-8 min-w-14 border-x border-line px-2 text-xs font-medium tabular-nums hover:bg-panel-2"
           title="Revenir au zoom par défaut"
         >
           {Math.round((hourHeight / (ZOOM_LEVELS[DEFAULT_ZOOM] ?? 56)) * 100)} %
@@ -431,7 +429,7 @@ export const PlanningPage = () => {
           <h1 className="text-lg font-semibold">Planning</h1>
           {/* La fenêtre est glissante : sans elle écrite noir sur blanc, « Semaine » ne
               dirait plus laquelle, et deux clics de flèche perdraient le lecteur. */}
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted">
             {formatRange(from, to)} · {formatMinutes(totals.suggested)} encore à faire,{' '}
             {formatMinutes(totals.approved)} déjà passées.
           </p>
@@ -504,9 +502,7 @@ export const PlanningPage = () => {
             `px` de `CONTAINER`, et les bords perdent leur arrondi et leur trait
             vertical — un cadre qui touche les bords de l'écran n'en est plus un. */}
         <Card className="-mx-3 overflow-hidden rounded-none border-x-0 sm:-mx-5 lg:mx-0 lg:rounded-xl lg:border-x">
-          {isLoading && (
-            <p className="p-8 text-center text-sm text-muted-foreground">Chargement…</p>
-          )}
+          {isLoading && <p className="p-8 text-center text-sm text-muted">Chargement…</p>}
           {board && (
             <PlanningGrid
               days={board.days}
@@ -603,7 +599,7 @@ export const PlanningPage = () => {
           {board && !board.calendarConnected && (
             <Card className="p-4">
               <p className="text-sm font-medium">Agenda non connecté</p>
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="mt-1 text-xs text-muted">
                 Le planning fonctionne sans, mais il ne connaît pas tes rendez-vous et posera des
                 créneaux par-dessus.
               </p>

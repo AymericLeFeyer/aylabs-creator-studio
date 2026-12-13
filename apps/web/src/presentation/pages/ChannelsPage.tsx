@@ -8,9 +8,9 @@ import {
 import type { Channel } from '../../domain/channel/entities/Channel.ts';
 import { CHANNEL_MODE_LABELS } from '../../domain/channel/entities/Channel.ts';
 import { formatDate, formatNumber } from '../../shared/format.ts';
-import { Button } from '../components/ui/button.tsx';
-import { Badge } from '../components/ui/badge.tsx';
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card.tsx';
+import { Button } from '../components/vibe/button.tsx';
+import { Badge } from '../components/vibe/badge.tsx';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/vibe/card.tsx';
 import { ChannelDialog } from '../components/forms/ChannelDialog.tsx';
 import { ManualEntryDialog } from '../components/forms/ManualEntryDialog.tsx';
 import { EmptyState } from '../components/EmptyState.tsx';
@@ -49,7 +49,7 @@ export const ChannelsPage = () => {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="font-semibold">Chaînes YouTube</h2>
-          <p className="text-sm text-muted-foreground">{channels.length} chaîne(s) suivie(s)</p>
+          <p className="text-sm text-muted">{channels.length} chaîne(s) suivie(s)</p>
         </div>
         <Button size="sm" onClick={openCreate}>
           <Plus className="h-4 w-4" />
@@ -75,13 +75,13 @@ export const ChannelsPage = () => {
                   {channel.isArchived && <Badge variant="outline">Archivée</Badge>}
                 </div>
               </div>
-              {channel.handle && <p className="text-xs text-muted-foreground">{channel.handle}</p>}
+              {channel.handle && <p className="text-xs text-muted">{channel.handle}</p>}
             </CardHeader>
 
             <CardContent className="space-y-3">
               <div className="grid grid-cols-2 gap-2 text-sm">
                 <div>
-                  <p className="text-xs text-muted-foreground">Abonnés</p>
+                  <p className="text-xs text-muted">Abonnés</p>
                   <p className="tabular font-semibold">
                     {channel.latestSnapshot
                       ? formatNumber(channel.latestSnapshot.subscribers)
@@ -89,19 +89,19 @@ export const ChannelsPage = () => {
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">Vues totales</p>
+                  <p className="text-xs text-muted">Vues totales</p>
                   <p className="tabular font-semibold">
                     {channel.latestSnapshot ? formatNumber(channel.latestSnapshot.totalViews) : '—'}
                   </p>
                 </div>
               </div>
 
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted">
                 {channel.lastMetricDate
                   ? `Données jusqu'au ${formatDate(channel.lastMetricDate)}`
                   : 'Aucune donnée collectée'}
                 {channel.mode === 'oauth' && !channel.hasCredentials && (
-                  <span className="block text-destructive">Refresh token manquant</span>
+                  <span className="block text-bad">Refresh token manquant</span>
                 )}
               </p>
 
@@ -156,7 +156,7 @@ export const ChannelsPage = () => {
                     }
                   }}
                 >
-                  <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                  <Trash2 className="h-3.5 w-3.5 text-bad" />
                   <span className="sr-only">Supprimer</span>
                 </Button>
               </div>
@@ -165,7 +165,7 @@ export const ChannelsPage = () => {
                 <p
                   className={cn(
                     'text-xs',
-                    collect.data.status === 'error' ? 'text-destructive' : 'text-muted-foreground',
+                    collect.data.status === 'error' ? 'text-bad' : 'text-muted',
                   )}
                 >
                   {collect.data.message ??

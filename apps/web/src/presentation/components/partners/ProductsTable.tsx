@@ -24,10 +24,10 @@ import { cn } from '../../../shared/cn.ts';
 import { formatDate, toIsoDate } from '../../../shared/format.ts';
 import { usePrivacy } from '../../hooks/usePrivacy.tsx';
 import { useFilters } from '../../hooks/useFilters.tsx';
-import { Badge } from '../ui/badge.tsx';
-import { Button } from '../ui/button.tsx';
-import { Card, CardHeader, CardTitle } from '../ui/card.tsx';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table.tsx';
+import { Badge } from '../vibe/badge.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card, CardHeader, CardTitle } from '../vibe/card.tsx';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../vibe/table.tsx';
 import { ProductDialog } from '../forms/ProductDialog.tsx';
 import { DeadlineCell, LinkedVideoCell, OutstandingToggle } from './PartnerCells.tsx';
 
@@ -73,9 +73,9 @@ export const ProductsTable = () => {
           onClick={() => setSort((current) => nextProductSort(current, key))}
           aria-sort={active ? (sort.desc ? 'descending' : 'ascending') : 'none'}
           className={cn(
-            'inline-flex items-center gap-1 whitespace-nowrap rounded transition-colors hover:text-foreground',
+            'inline-flex items-center gap-1 whitespace-nowrap rounded transition-colors hover:text-text',
             className?.includes('text-right') && 'flex-row-reverse',
-            active && 'text-foreground',
+            active && 'text-text',
           )}
         >
           {label}
@@ -109,7 +109,7 @@ export const ProductsTable = () => {
             parle plus de ce qui est arrivé, mais de ce qui n'est pas encore intégré. */}
         {outstandingOnly ? (
           <p className="text-sm">
-            <span className="text-muted-foreground">Valeur restant à intégrer : </span>
+            <span className="text-muted">Valeur restant à intégrer : </span>
             <span className="tabular font-semibold text-[var(--in-kind)]">
               {privacy.money(
                 visible.reduce((total, product) => total + product.valueCents, 0),
@@ -119,7 +119,7 @@ export const ProductsTable = () => {
           </p>
         ) : (
           <p className="text-sm">
-            <span className="text-muted-foreground">Valeur reçue sur la période : </span>
+            <span className="text-muted">Valeur reçue sur la période : </span>
             <span className="tabular font-semibold text-[var(--in-kind)]">
               {privacy.money(stats.pipeline.productsReceivedCents, 'inKind')}
             </span>
@@ -175,7 +175,7 @@ export const ProductsTable = () => {
                     product.name
                   )}
                   {product.sponsorshipLabel && (
-                    <span className="flex items-center gap-1 text-xs font-normal text-muted-foreground">
+                    <span className="flex items-center gap-1 text-xs font-normal text-muted">
                       <Handshake className="h-3 w-3" aria-hidden />
                       {product.sponsorshipLabel}
                     </span>
@@ -192,7 +192,7 @@ export const ProductsTable = () => {
                       {product.brandName}
                     </span>
                   ) : (
-                    <span className="text-muted-foreground">—</span>
+                    <span className="text-muted">—</span>
                   )}
                 </TableCell>
                 <TableCell>
@@ -206,10 +206,10 @@ export const ProductsTable = () => {
                     pending={PENDING_PRODUCT_STATUSES.includes(product.status)}
                   />
                 </TableCell>
-                <TableCell className="tabular text-muted-foreground">
+                <TableCell className="tabular text-muted">
                   {product.receivedAt ? formatDate(product.receivedAt) : '—'}
                 </TableCell>
-                <TableCell className="max-w-[12rem] text-muted-foreground">
+                <TableCell className="max-w-[12rem] text-muted">
                   <LinkedVideoCell
                     productionId={product.productionId}
                     productionTitle={product.productionTitle}
@@ -242,7 +242,7 @@ export const ProductsTable = () => {
                         }
                       }}
                     >
-                      <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                      <Trash2 className="h-3.5 w-3.5 text-bad" />
                       <span className="sr-only">Supprimer</span>
                     </Button>
                   </div>

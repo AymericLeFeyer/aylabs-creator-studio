@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Copy,
   Hash,
-  Instagram,
   KeyRound,
   Music2,
   PackageSearch,
@@ -16,9 +15,9 @@ import {
   RefreshCw,
   ShoppingCart,
   Trash2,
-  Youtube,
   type LucideIcon,
 } from 'lucide-react';
+import { Instagram, Youtube } from '../components/icons/BrandIcons.ts';
 import {
   useCollectIntegration,
   useCreateExportKey,
@@ -45,15 +44,15 @@ import {
   type IntegrationView,
 } from '../../domain/integration/entities/Integration.ts';
 import { usePrivacy, type PrivacyTarget } from '../hooks/usePrivacy.tsx';
-import { Badge, type BadgeProps } from '../components/ui/badge.tsx';
-import { Button } from '../components/ui/button.tsx';
+import { Badge, type BadgeProps } from '../components/vibe/badge.tsx';
+import { Button } from '../components/vibe/button.tsx';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '../components/ui/card.tsx';
+} from '../components/vibe/card.tsx';
 import {
   Dialog,
   DialogContent,
@@ -61,17 +60,17 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../components/ui/dialog.tsx';
-import { Input } from '../components/ui/input.tsx';
-import { Label } from '../components/ui/label.tsx';
+} from '../components/vibe/dialog.tsx';
+import { Input } from '../components/vibe/input.tsx';
+import { Label } from '../components/vibe/label.tsx';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '../components/ui/select.tsx';
-import { Switch } from '../components/ui/switch.tsx';
+} from '../components/vibe/select.tsx';
+import { Switch } from '../components/vibe/switch.tsx';
 import { cn } from '../../shared/cn.ts';
 
 const relative = (iso: string): string =>
@@ -145,7 +144,7 @@ export const ApiSettingsPage = () => {
     <div className="space-y-4">
       <div>
         <h2 className="font-semibold">API</h2>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted">
           Ce que le studio publie pour Home Assistant ou un widget. Les sources distantes sont
           collectées toutes les heures.
         </p>
@@ -154,16 +153,16 @@ export const ApiSettingsPage = () => {
       <ApiKeysCard />
 
       {data && !data.secretsKeyConfigured && (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           <code>SECRETS_KEY</code> n’est pas définie côté serveur : les identifiants secrets
           (Amazon, Domadoo, SearchAPI…) ne peuvent pas être enregistrés depuis les écrans de
           réglages tant qu’elle manque.
         </p>
       )}
 
-      {isLoading && <p className="text-sm text-muted-foreground">Chargement…</p>}
+      {isLoading && <p className="text-sm text-muted">Chargement…</p>}
       {error && (
-        <p className="text-sm text-destructive">
+        <p className="text-sm text-bad">
           {error instanceof Error ? error.message : 'Lecture impossible'}
         </p>
       )}
@@ -232,7 +231,7 @@ const ApiKeysCard = () => {
         <div className="space-y-1.5">
           <Label>Adresse</Label>
           <CopyField value={endpoint} label="l’adresse de l’export" />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted">
             Une source seule : <code>/api/export/amazon</code>, <code>/api/export/youtube</code>… La
             clé passe dans l’en-tête <code>Authorization: Bearer …</code>.
           </p>
@@ -241,7 +240,7 @@ const ApiKeysCard = () => {
         <div className="space-y-1.5">
           <Label>Serveur MCP</Label>
           <CopyField value={mcpEndpoint} label="l’adresse du serveur MCP" />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted">
             Pour un assistant comme Claude : planning, mails, chiffres, chronomètre. Il faut une clé
             de type MCP, une clé d’export n’y donne pas accès. Aucun mail ne part sans ton clic.
           </p>
@@ -250,14 +249,14 @@ const ApiKeysCard = () => {
         <div className="space-y-2">
           <Label>Clés</Label>
           {keys.length === 0 ? (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted">
               Aucune clé : l’export refuse toute requête tant qu’il n’en existe pas.
             </p>
           ) : (
-            <ul className="divide-y divide-border rounded-md border border-border">
+            <ul className="divide-y divide-line rounded-md border border-line">
               {keys.map((key) => (
                 <li key={key.id} className="flex items-center gap-3 px-3 py-2">
-                  <KeyRound className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  <KeyRound className="h-4 w-4 shrink-0 text-muted" />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="truncate text-sm font-medium">{key.label}</span>
@@ -265,7 +264,7 @@ const ApiKeysCard = () => {
                         {key.scope === 'mcp' ? 'MCP' : 'Export'}
                       </Badge>
                     </div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="text-xs text-muted">
                       <code>{key.prefix}…</code> · créée {relative(key.createdAt)} ·{' '}
                       {key.lastUsedAt ? `utilisée ${relative(key.lastUsedAt)}` : 'jamais utilisée'}
                     </div>
@@ -286,7 +285,7 @@ const ApiKeysCard = () => {
                       }
                     }}
                   >
-                    <Trash2 className="h-4 w-4 text-destructive" />
+                    <Trash2 className="h-4 w-4 text-bad" />
                     <span className="sr-only">Révoquer {key.label}</span>
                   </Button>
                 </li>
@@ -329,7 +328,7 @@ const ApiKeysCard = () => {
               Créer
             </Button>
           </form>
-          {create.error && <p className="text-sm text-destructive">{create.error.message}</p>}
+          {create.error && <p className="text-sm text-bad">{create.error.message}</p>}
         </div>
       </CardContent>
 
@@ -381,8 +380,10 @@ const CreatedKeyDialog = ({
             {isMcp ? (
               <div className="space-y-1.5">
                 <Label>Pour Claude Code</Label>
-                <pre className="overflow-x-auto rounded-md bg-muted p-3 text-xs">{mcpCommand}</pre>
-                <p className="text-xs text-muted-foreground">
+                <pre className="overflow-x-auto rounded-md bg-panel-2 p-3 text-xs">
+                  {mcpCommand}
+                </pre>
+                <p className="text-xs text-muted">
                   Un connecteur Claude demande une adresse publique en https et n’accepte que
                   l’adresse seule : ajoute-lui <code>?key=…</code>.
                 </p>
@@ -390,8 +391,8 @@ const CreatedKeyDialog = ({
             ) : (
               <div className="space-y-1.5">
                 <Label>Pour Home Assistant (configuration.yaml)</Label>
-                <pre className="overflow-x-auto rounded-md bg-muted p-3 text-xs">{snippet}</pre>
-                <p className="text-xs text-muted-foreground">
+                <pre className="overflow-x-auto rounded-md bg-panel-2 p-3 text-xs">{snippet}</pre>
+                <p className="text-xs text-muted">
                   Mieux encore : range la ligne <code>Bearer …</code> dans <code>secrets.yaml</code>{' '}
                   et écris <code>Authorization: !secret creator_studio</code>. Les capteurs
                   existants (<code>value_json.youtube.thisMonth.views</code>…) restent valables.
@@ -417,7 +418,7 @@ const ChannelExportList = () => {
 
   if (channels.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-muted">
         Aucune chaîne configurée : ajoute-en une dans{' '}
         <Link to="/parametres?onglet=youtube" className="underline underline-offset-2">
           Paramètres → Audience → YouTube
@@ -429,8 +430,8 @@ const ChannelExportList = () => {
 
   return (
     <div className="space-y-1.5">
-      <p className="text-sm text-muted-foreground">Chaînes incluses dans l’export :</p>
-      <ul className="divide-y divide-border rounded-md border border-border">
+      <p className="text-sm text-muted">Chaînes incluses dans l’export :</p>
+      <ul className="divide-y divide-line rounded-md border border-line">
         {channels.map((channel) => (
           <li key={channel.id} className="flex items-center gap-3 px-3 py-2">
             <span
@@ -466,7 +467,7 @@ const TikTokExportList = () => {
 
   if (accounts.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-muted">
         Aucun profil suivi : renseigne-le dans{' '}
         <Link to="/parametres?onglet=tiktok" className="underline underline-offset-2">
           Paramètres → Audience → TikTok
@@ -478,8 +479,8 @@ const TikTokExportList = () => {
 
   return (
     <div className="space-y-1.5">
-      <p className="text-sm text-muted-foreground">Comptes inclus dans l’export :</p>
-      <ul className="divide-y divide-border rounded-md border border-border">
+      <p className="text-sm text-muted">Comptes inclus dans l’export :</p>
+      <ul className="divide-y divide-line rounded-md border border-line">
         {accounts.map((account) => (
           <li key={account.id} className="flex items-center gap-3 px-3 py-2">
             <span
@@ -515,7 +516,7 @@ const InstagramExportList = () => {
 
   if (accounts.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-muted">
         Aucun compte suivi : renseigne un profil dans{' '}
         <Link to="/parametres?onglet=instagram" className="underline underline-offset-2">
           Paramètres → Audience → Instagram
@@ -527,8 +528,8 @@ const InstagramExportList = () => {
 
   return (
     <div className="space-y-1.5">
-      <p className="text-sm text-muted-foreground">Comptes inclus dans l’export :</p>
-      <ul className="divide-y divide-border rounded-md border border-border">
+      <p className="text-sm text-muted">Comptes inclus dans l’export :</p>
+      <ul className="divide-y divide-line rounded-md border border-line">
         {accounts.map((account) => (
           <li key={account.id} className="flex items-center gap-3 px-3 py-2">
             <span
@@ -584,7 +585,7 @@ const ProviderRow = ({ integration }: { integration: IntegrationView }) => {
   const Icon = PROVIDER_ICONS[integration.id];
 
   return (
-    <div className={cn('rounded-lg border border-border', !integration.enabled && 'opacity-70')}>
+    <div className={cn('rounded-lg border border-line', !integration.enabled && 'opacity-70')}>
       <div className="flex items-center gap-3 px-3 py-2.5 sm:px-4">
         <button
           type="button"
@@ -593,12 +594,9 @@ const ProviderRow = ({ integration }: { integration: IntegrationView }) => {
           aria-expanded={open}
         >
           <ChevronRight
-            className={cn(
-              'h-4 w-4 shrink-0 text-muted-foreground transition-transform',
-              open && 'rotate-90',
-            )}
+            className={cn('h-4 w-4 shrink-0 text-muted transition-transform', open && 'rotate-90')}
           />
-          <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <Icon className="h-4 w-4 shrink-0 text-muted" />
           <span className="flex min-w-0 flex-wrap items-center gap-2">
             <span className="font-medium">{integration.label}</span>
             <Badge variant={badge.variant}>{badge.label}</Badge>
@@ -609,10 +607,7 @@ const ProviderRow = ({ integration }: { integration: IntegrationView }) => {
           className="flex shrink-0 items-center gap-2"
           onClick={(event) => event.stopPropagation()}
         >
-          <Label
-            htmlFor={`enabled-${integration.id}`}
-            className="text-xs font-normal text-muted-foreground"
-          >
+          <Label htmlFor={`enabled-${integration.id}`} className="text-xs font-normal text-muted">
             Publier
           </Label>
           <Switch
@@ -626,11 +621,11 @@ const ProviderRow = ({ integration }: { integration: IntegrationView }) => {
       </div>
 
       {open && (
-        <div className="space-y-4 border-t border-border px-3 py-3 sm:px-4 sm:py-4">
-          <p className="text-sm text-muted-foreground">{integration.description}</p>
+        <div className="space-y-4 border-t border-line px-3 py-3 sm:px-4 sm:py-4">
+          <p className="text-sm text-muted">{integration.description}</p>
 
           {integration.kind === 'local' && localHint && (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-muted">
               {integration.configured ? localHint.ok : localHint.empty}
               {integration.lastUpdate && <> Dernier relevé {relative(integration.lastUpdate)}.</>}
             </p>
@@ -641,7 +636,7 @@ const ProviderRow = ({ integration }: { integration: IntegrationView }) => {
           {integration.id === 'tiktok' && <TikTokExportList />}
 
           {pointer && (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-muted">
               Identifiants gérés dans{' '}
               <Link to={pointer.to} className="underline underline-offset-2">
                 {pointer.label}
@@ -651,7 +646,7 @@ const ProviderRow = ({ integration }: { integration: IntegrationView }) => {
           )}
 
           {integration.requiresBrowser && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted">
               Lu dans un navigateur sans interface côté serveur : une vingtaine de secondes par
               collecte, et sensible à tout changement du site.
             </p>
@@ -660,7 +655,7 @@ const ProviderRow = ({ integration }: { integration: IntegrationView }) => {
           {integration.collectable && (
             <div className="space-y-1 text-sm">
               {integration.kind === 'remote' && integration.lastUpdate && (
-                <p className="text-muted-foreground">
+                <p className="text-muted">
                   Dernière collecte réussie {relative(integration.lastUpdate)}
                   {integration.durationMs !== null && status === 'ok' && (
                     <> ({Math.max(1, Math.round(integration.durationMs / 1000))} s)</>
@@ -669,7 +664,7 @@ const ProviderRow = ({ integration }: { integration: IntegrationView }) => {
                 </p>
               )}
               {status === 'error' && integration.lastAttemptAt && (
-                <p className="text-destructive">
+                <p className="text-bad">
                   Échec {relative(integration.lastAttemptAt)} : {integration.lastError}
                   {integration.lastUpdate && ' — la dernière valeur reste publiée.'}
                 </p>
@@ -678,7 +673,7 @@ const ProviderRow = ({ integration }: { integration: IntegrationView }) => {
           )}
 
           {(update.error || collect.error) && (
-            <p className="text-sm text-destructive">{(update.error ?? collect.error)?.message}</p>
+            <p className="text-sm text-bad">{(update.error ?? collect.error)?.message}</p>
           )}
 
           {integration.collectable && (
@@ -698,14 +693,14 @@ const ProviderRow = ({ integration }: { integration: IntegrationView }) => {
           )}
 
           {integration.data !== null && (
-            <details className="rounded-md border border-border">
+            <details className="rounded-md border border-line">
               <summary className="cursor-pointer px-3 py-2 text-sm">Données publiées</summary>
               {previewMasked ? (
-                <p className="border-t border-border px-3 py-2 text-xs text-muted-foreground">
+                <p className="border-t border-line px-3 py-2 text-xs text-muted">
                   Masquées par la confidentialité (Paramètres → Application).
                 </p>
               ) : (
-                <pre className="max-h-72 overflow-auto border-t border-border bg-muted/40 p-3 text-xs">
+                <pre className="max-h-72 overflow-auto border-t border-line bg-panel-2/40 p-3 text-xs">
                   {JSON.stringify(integration.data, null, 2)}
                 </pre>
               )}

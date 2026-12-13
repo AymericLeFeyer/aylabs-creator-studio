@@ -7,23 +7,31 @@ export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
+/**
+ * La fenêtre : une fenêtre HUD de Vibe Design (`.hud-pop`, coins coupés, crochets, ouverture
+ * façon projection) posée sur un voile. Radix n'apporte que le comportement (focus, Échap,
+ * clic en dehors, portail). `hud-dialog` coupe le balayage, qui ferait défiler le contenu.
+ */
 export const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
 >(({ className, children, ...props }, ref) => (
   <DialogPrimitive.Portal>
-    <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/60" />
+    <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px]" />
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed left-1/2 top-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2',
-        'max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-lg',
+        'hud-pop hud-dialog fixed left-1/2 top-1/2 z-50 w-[calc(100vw-1.5rem)] max-w-lg -translate-x-1/2 -translate-y-1/2',
+        'max-h-[90dvh] overflow-y-auto p-5 text-text sm:p-6',
         className,
       )}
+      style={{ ['--origin' as string]: 'center' }}
       {...props}
     >
+      <span className="hud-corner right-1 top-1 border-r-[1.5px] border-t-[1.5px]" aria-hidden />
+      <span className="hud-corner bottom-1 left-1 border-b-[1.5px] border-l-[1.5px]" aria-hidden />
       {children}
-      <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring">
+      <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm text-faint transition-colors hover:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-hud/40">
         <X className="h-4 w-4" />
         <span className="sr-only">Fermer</span>
       </DialogPrimitive.Close>
@@ -33,11 +41,17 @@ export const DialogContent = React.forwardRef<
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 
 export const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn('mb-4 flex flex-col gap-1.5', className)} {...props} />
+  <div
+    className={cn(
+      'relative mb-4 flex flex-col gap-1.5 border-b border-hud/20 pb-3 pr-6',
+      className,
+    )}
+    {...props}
+  />
 );
 
 export const DialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn('mt-6 flex justify-end gap-2', className)} {...props} />
+  <div className={cn('relative mt-6 flex flex-wrap justify-end gap-2', className)} {...props} />
 );
 
 export const DialogTitle = React.forwardRef<
@@ -46,7 +60,7 @@ export const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn('text-lg font-semibold leading-none tracking-tight', className)}
+    className={cn('font-display text-lg font-semibold leading-tight text-text', className)}
     {...props}
   />
 ));
@@ -58,7 +72,7 @@ export const DialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
-    className={cn('text-sm text-muted-foreground', className)}
+    className={cn('text-sm text-muted', className)}
     {...props}
   />
 ));

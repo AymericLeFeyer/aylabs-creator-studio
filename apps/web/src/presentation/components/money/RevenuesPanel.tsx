@@ -17,16 +17,16 @@ import { usePlatforms } from '../../../application/affiliate/usecases/usePlatfor
 import { formatDate } from '../../../shared/format.ts';
 import { revenueMaskKey } from '../../../domain/privacy/services/privacy.ts';
 import { usePrivacy } from '../../hooks/usePrivacy.tsx';
-import { Button } from '../ui/button.tsx';
-import { Badge } from '../ui/badge.tsx';
-import { Card, CardHeader, CardDescription, CardTitle } from '../ui/card.tsx';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Badge } from '../vibe/badge.tsx';
+import { Card, CardHeader, CardDescription, CardTitle } from '../vibe/card.tsx';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../vibe/table.tsx';
 import { RevenueDialog } from '../forms/RevenueDialog.tsx';
 import { ProductDialog } from '../forms/ProductDialog.tsx';
 import { EmptyState } from '../EmptyState.tsx';
 import { UPCOMING_MONTHS } from '../../../domain/expense/services/upcoming.ts';
-import { Checkbox } from '../ui/checkbox.tsx';
-import { Label } from '../ui/label.tsx';
+import { Checkbox } from '../vibe/checkbox.tsx';
+import { Label } from '../vibe/label.tsx';
 import { cn } from '../../../shared/cn.ts';
 
 /**
@@ -88,11 +88,8 @@ const RevenueTable = ({
           ...upcoming.map((entry) => ({ entry, isUpcoming: true })),
           ...entries.map((entry) => ({ entry, isUpcoming: false })),
         ].map(({ entry, isUpcoming }) => (
-          <TableRow
-            key={entry.id}
-            className={cn(isUpcoming && 'bg-muted/30 text-muted-foreground')}
-          >
-            <TableCell className="whitespace-nowrap text-muted-foreground tabular">
+          <TableRow key={entry.id} className={cn(isUpcoming && 'bg-panel-2/30 text-muted')}>
+            <TableCell className="whitespace-nowrap text-muted tabular">
               <span className="flex items-center gap-1.5">
                 {isUpcoming && <CalendarClock className="h-3.5 w-3.5 shrink-0" aria-hidden />}
                 {formatDate(entry.date)}
@@ -105,7 +102,7 @@ const RevenueTable = ({
               {entry.origin !== 'manual' && (
                 <Link
                   to={ORIGIN_TARGET[entry.origin]}
-                  className="ml-2 inline-flex items-center gap-1 align-middle text-xs font-normal text-muted-foreground hover:text-foreground hover:underline"
+                  className="ml-2 inline-flex items-center gap-1 align-middle text-xs font-normal text-muted hover:text-text hover:underline"
                   title="Cette entrée est générée : elle se modifie depuis sa fiche."
                 >
                   <Lock className="h-3 w-3" aria-hidden />
@@ -113,9 +110,7 @@ const RevenueTable = ({
                 </Link>
               )}
               {entry.notes && (
-                <span className="block text-xs font-normal text-muted-foreground">
-                  {entry.notes}
-                </span>
+                <span className="block text-xs font-normal text-muted">{entry.notes}</span>
               )}
             </TableCell>
             <TableCell>
@@ -145,12 +140,12 @@ const RevenueTable = ({
                     <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden />À renseigner
                   </span>
                 ) : (
-                  <span className="text-muted-foreground">—</span>
+                  <span className="text-muted">—</span>
                 )}
               </TableCell>
             )}
-            <TableCell className="text-muted-foreground">{entry.channelName ?? 'Global'}</TableCell>
-            <TableCell className="max-w-[14rem] text-muted-foreground">
+            <TableCell className="text-muted">{entry.channelName ?? 'Global'}</TableCell>
+            <TableCell className="max-w-[14rem] text-muted">
               <span className="line-clamp-1" title={entry.videoTitle ?? undefined}>
                 {entry.videoTitle ?? '—'}
               </span>
@@ -158,7 +153,7 @@ const RevenueTable = ({
             <TableCell
               className={cn(
                 'text-right tabular font-medium',
-                isUpcoming && 'font-normal text-muted-foreground',
+                isUpcoming && 'font-normal text-muted',
               )}
             >
               {privacy.money(
@@ -202,7 +197,7 @@ const RevenueTable = ({
                   disabled={entry.origin !== 'manual'}
                   onClick={() => onDelete(entry)}
                 >
-                  <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                  <Trash2 className="h-3.5 w-3.5 text-bad" />
                   <span className="sr-only">Supprimer</span>
                 </Button>
               </div>
@@ -282,16 +277,16 @@ export const RevenuesPanel = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-4 text-sm">
           <span>
-            <span className="text-muted-foreground">Encaissé : </span>
+            <span className="text-muted">Encaissé : </span>
             <span className="tabular font-semibold">{privacy.money(totals.cash, 'cash')}</span>
           </span>
           <span>
-            <span className="text-muted-foreground">{NATURE_LABELS.in_kind} : </span>
+            <span className="text-muted">{NATURE_LABELS.in_kind} : </span>
             <span className="tabular font-semibold text-[var(--in-kind)]">
               {privacy.money(totals.inKind, 'inKind')}
             </span>
           </span>
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs text-muted">
             AdSense non listé ici : collecté automatiquement
           </span>
           {showPlatform && missingPlatform > 0 && (
@@ -313,10 +308,7 @@ export const RevenuesPanel = () => {
                 checked={showUpcoming}
                 onCheckedChange={(checked) => setShowUpcoming(checked === true)}
               />
-              <Label
-                htmlFor="show-upcoming-revenues"
-                className="text-xs font-normal text-muted-foreground"
-              >
+              <Label htmlFor="show-upcoming-revenues" className="text-xs font-normal text-muted">
                 Afficher les {upcomingRows.length} revenu(s) à venir (
                 {privacy.money(upcoming.totalCents, 'totals')})
               </Label>
@@ -341,7 +333,7 @@ export const RevenuesPanel = () => {
           <CardHeader>
             <CardTitle>{entries.length} revenu(s)</CardTitle>
             {visibleUpcoming.length > 0 && (
-              <CardDescription className="text-xs text-muted-foreground">
+              <CardDescription className="text-xs text-muted">
                 Les {visibleUpcoming.length} première(s) ligne(s), grisées, sont à venir d'ici{' '}
                 {UPCOMING_MONTHS} mois : déjà enregistrées, pas encore arrivées, et hors des totaux
                 ci-dessus.

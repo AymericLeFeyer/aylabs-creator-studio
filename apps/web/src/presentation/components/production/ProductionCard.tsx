@@ -27,8 +27,8 @@ import type { ProductionStep } from '../../../domain/production/entities/Product
 import { formatDuration } from '../../../domain/production/entities/TimeEntry.ts';
 import { formatDate } from '../../../shared/format.ts';
 import { usePrivacy } from '../../hooks/usePrivacy.tsx';
-import { Button } from '../ui/button.tsx';
-import { Card } from '../ui/card.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card } from '../vibe/card.tsx';
 import { StepChips, StepProgress } from './StepChips.tsx';
 import { ProductionStatusMenu } from './ProductionStatusMenu.tsx';
 import { PartnerHoverList } from './PartnerHoverList.tsx';
@@ -236,10 +236,10 @@ export const ProductionCard = ({
           {production.title}
         </Link>
 
-        <span className="hidden shrink-0 items-center gap-1 text-xs text-muted-foreground sm:flex">
+        <span className="hidden shrink-0 items-center gap-1 text-xs text-muted sm:flex">
           <span
             className="h-2 w-2 rounded-full"
-            style={{ backgroundColor: production.channelColor ?? 'var(--muted-foreground)' }}
+            style={{ backgroundColor: production.channelColor ?? 'var(--muted)' }}
             aria-hidden
           />
           {production.channelName ?? 'Chaîne à décider'}
@@ -248,7 +248,7 @@ export const ProductionCard = ({
         {/* L'enveloppe est conditionnée comme son contenu : une vidéo sans aucune date
             laisserait sinon un `gap` de la carte pour un élément vide. */}
         {(production.startDate || production.plannedDate) && (
-          <span className="hidden shrink-0 text-xs text-muted-foreground md:flex">
+          <span className="hidden shrink-0 text-xs text-muted md:flex">
             <DateRange
               startDate={production.startDate}
               plannedDate={production.plannedDate}
@@ -257,13 +257,11 @@ export const ProductionCard = ({
           </span>
         )}
 
-        {counts.products > 0 && <Gift className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
-        {counts.sponsorships > 0 && (
-          <Handshake className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-        )}
+        {counts.products > 0 && <Gift className="h-3.5 w-3.5 shrink-0 text-muted" />}
+        {counts.sponsorships > 0 && <Handshake className="h-3.5 w-3.5 shrink-0 text-muted" />}
 
         <span
-          className="shrink-0 text-xs tabular text-muted-foreground"
+          className="shrink-0 text-xs tabular text-muted"
           title={`${progress.done} sur ${progress.total} (étapes et tâches)`}
         >
           {progress.total === 0 ? '—' : `${Math.round((progress.done / progress.total) * 100)} %`}
@@ -308,7 +306,7 @@ export const ProductionCard = ({
               {urgentIcon}
               <span className="line-clamp-1">{production.title}</span>
             </Link>
-            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
               <span className="flex items-center gap-1">
                 <Radio className="h-3 w-3" aria-hidden />
                 {production.channelName ?? 'Chaîne à décider'}
@@ -352,7 +350,7 @@ export const ProductionCard = ({
         </div>
 
         {production.status === 'paused' && (
-          <p className="flex items-start gap-1.5 rounded-md bg-muted px-2 py-1.5 text-xs text-muted-foreground">
+          <p className="flex items-start gap-1.5 rounded-md bg-panel-2 px-2 py-1.5 text-xs text-muted">
             <Pause className="mt-0.5 h-3 w-3 shrink-0" aria-hidden />
             {production.pausedReason ?? 'En pause, sans raison notée'}
           </p>
@@ -362,7 +360,7 @@ export const ProductionCard = ({
         <StepProgress production={production} />
 
         {(counts.products > 0 || counts.sponsorships > 0) && (
-          <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
             {counts.products > 0 && (
               <PartnerHoverList
                 title="Produits rattachés"

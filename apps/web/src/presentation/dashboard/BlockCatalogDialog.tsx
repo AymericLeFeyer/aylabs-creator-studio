@@ -7,8 +7,8 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '../components/ui/dialog.tsx';
-import { Input } from '../components/ui/input.tsx';
+} from '../components/vibe/dialog.tsx';
+import { Input } from '../components/vibe/input.tsx';
 import { AddToDashboardButton } from './AddToDashboard.tsx';
 import { useChannels } from '../../application/channel/usecases/useChannels.ts';
 import { BLOCKS, channelBlocks } from './registry.tsx';
@@ -52,7 +52,7 @@ export const BlockCatalogDialog = ({
         </DialogHeader>
 
         <div className="relative">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted" />
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -64,14 +64,12 @@ export const BlockCatalogDialog = ({
         <div className="space-y-4">
           {groups.map(([group, entries]) => (
             <section key={group} className="space-y-1">
-              <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                {group}
-              </h3>
+              <h3 className="text-xs font-medium uppercase tracking-wide text-muted">{group}</h3>
               <ul className="grid gap-1 sm:grid-cols-2">
                 {entries.map(([id, block]) => (
                   <li
                     key={id}
-                    className="flex items-center justify-between gap-2 rounded-md px-2 py-1 text-sm hover:bg-muted/60"
+                    className="flex items-center justify-between gap-2 rounded-md px-2 py-1 text-sm hover:bg-panel-2/60"
                   >
                     <span className="min-w-0 truncate">{block.label}</span>
                     <AddToDashboardButton
@@ -86,7 +84,7 @@ export const BlockCatalogDialog = ({
             </section>
           ))}
           {groups.length === 0 && (
-            <p className="py-6 text-center text-sm text-muted-foreground">Aucun bloc trouvé.</p>
+            <p className="py-6 text-center text-sm text-muted">Aucun bloc trouvé.</p>
           )}
         </div>
       </DialogContent>

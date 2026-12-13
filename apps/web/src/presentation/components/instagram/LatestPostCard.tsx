@@ -1,4 +1,5 @@
-import { ExternalLink, Instagram } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
+import { Instagram } from '../icons/BrandIcons.ts';
 import type {
   InstagramAccount,
   InstagramMedia,
@@ -58,7 +59,7 @@ export const LatestPostCard = ({
             )}
 
             <span className="min-w-0">
-              <span className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <span className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted">
                 <Instagram className="h-3.5 w-3.5" aria-hidden />
                 {RANK_LABELS[index] ?? `Publication n° ${index + 1}`}
               </span>
@@ -66,12 +67,12 @@ export const LatestPostCard = ({
                 {caption}
                 {item.permalink && (
                   <ExternalLink
-                    className="ml-1.5 inline h-3.5 w-3.5 align-baseline text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+                    className="ml-1.5 inline h-3.5 w-3.5 align-baseline text-muted opacity-0 transition-opacity group-hover:opacity-100"
                     aria-hidden
                   />
                 )}
               </span>
-              <span className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
+              <span className="flex flex-wrap items-center gap-x-3 text-xs text-muted">
                 {account && <span>@{account.username}</span>}
                 <span className="tabular">{formatDate(item.date)}</span>
                 {item.mediaType && <span>{MEDIA_TYPE_LABELS[item.mediaType] ?? ''}</span>}

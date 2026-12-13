@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardDescription, CardTitle } from '../ui/card.tsx';
+import { Card, CardContent, CardHeader, CardDescription, CardTitle } from '../vibe/card.tsx';
 import { MASKED_BREAKDOWN_LABEL } from './maskedLabel.ts';
 
 export interface RankingRow {
@@ -59,7 +59,7 @@ export const RankingBars = ({
 
       <CardContent className="flex-1">
         {visible.length === 0 ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">
+          <p className="py-8 text-center text-sm text-muted">
             {masked ? MASKED_BREAKDOWN_LABEL : emptyLabel}
           </p>
         ) : (
@@ -68,19 +68,15 @@ export const RankingBars = ({
               <li key={row.id} className="space-y-1">
                 <div className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="flex min-w-0 items-baseline gap-2">
-                    <span className="w-4 shrink-0 tabular text-xs text-muted-foreground">
-                      {index + 1}
-                    </span>
+                    <span className="w-4 shrink-0 tabular text-xs text-muted">{index + 1}</span>
                     <span className="truncate font-medium" title={row.label}>
                       {row.label}
                     </span>
-                    {row.hint && (
-                      <span className="shrink-0 text-xs text-muted-foreground">{row.hint}</span>
-                    )}
+                    {row.hint && <span className="shrink-0 text-xs text-muted">{row.hint}</span>}
                   </span>
                   <span className="shrink-0 tabular font-semibold">{row.formatted}</span>
                 </div>
-                <div className="ml-6 h-2 overflow-hidden rounded-full bg-muted">
+                <div className="ml-6 h-2 overflow-hidden rounded-full bg-panel-2">
                   <div
                     className="h-full rounded-full"
                     style={{

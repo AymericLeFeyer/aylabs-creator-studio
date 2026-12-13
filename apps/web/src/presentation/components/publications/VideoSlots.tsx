@@ -74,14 +74,14 @@ const Slot = ({ draft, variant, title, hint, video, blocked, locked }: SlotProps
       {...dropProps}
       className={cn(
         'space-y-2 rounded-lg border p-3',
-        video ? 'border-[var(--positive)]/50' : 'border-dashed border-border',
-        over && 'bg-primary/10 ring-2 ring-primary',
+        video ? 'border-[var(--positive)]/50' : 'border-dashed border-line',
+        over && 'bg-hud/10 ring-2 ring-hud',
         disabled && !video && 'opacity-60',
       )}
     >
       <div>
         <p className="text-sm font-medium">{title}</p>
-        <p className="text-xs text-muted-foreground">{hint}</p>
+        <p className="text-xs text-muted">{hint}</p>
       </div>
 
       <input
@@ -97,14 +97,14 @@ const Slot = ({ draft, variant, title, hint, video, blocked, locked }: SlotProps
       />
 
       {progress !== null ? (
-        <div className="space-y-1 text-xs text-muted-foreground">
+        <div className="space-y-1 text-xs text-muted">
           <span className="flex items-center gap-2">
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
             Envoi {Math.round(progress * 100)} %
           </span>
-          <span className="block h-1.5 overflow-hidden rounded-full bg-muted">
+          <span className="block h-1.5 overflow-hidden rounded-full bg-panel-2">
             <span
-              className="block h-full bg-primary transition-[width]"
+              className="block h-full bg-hud transition-[width]"
               style={{ width: `${progress * 100}%` }}
             />
           </span>
@@ -121,12 +121,12 @@ const Slot = ({ draft, variant, title, hint, video, blocked, locked }: SlotProps
           >
             {video.fileName}
           </a>
-          <span className="shrink-0 text-muted-foreground">{formatSize(video.sizeBytes)}</span>
+          <span className="shrink-0 text-muted">{formatSize(video.sizeBytes)}</span>
           {!locked && (
             <span className="ml-auto flex shrink-0 items-center gap-2">
               <button
                 type="button"
-                className="flex items-center gap-1 text-muted-foreground hover:text-foreground"
+                className="flex items-center gap-1 text-muted hover:text-text"
                 onClick={() => inputRef.current?.click()}
               >
                 <Upload className="h-3.5 w-3.5" />
@@ -134,7 +134,7 @@ const Slot = ({ draft, variant, title, hint, video, blocked, locked }: SlotProps
               </button>
               <button
                 type="button"
-                className="text-muted-foreground hover:text-destructive"
+                className="text-muted hover:text-bad"
                 title="Retirer"
                 disabled={remove.isPending}
                 onClick={() => {
@@ -151,20 +151,20 @@ const Slot = ({ draft, variant, title, hint, video, blocked, locked }: SlotProps
           )}
         </div>
       ) : blocked ? (
-        <p className="text-xs text-muted-foreground">{blocked}</p>
+        <p className="text-xs text-muted">{blocked}</p>
       ) : (
         <button
           type="button"
           disabled={disabled}
           onClick={() => inputRef.current?.click()}
-          className="flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-border px-3 py-4 text-xs text-muted-foreground hover:border-primary hover:text-foreground"
+          className="flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-line px-3 py-4 text-xs text-muted hover:border-hud hover:text-text"
         >
           <Upload className="h-4 w-4" />
           {over ? 'Lâcher la vidéo' : 'Choisir ou glisser une vidéo'}
         </button>
       )}
 
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      {error && <p className="text-xs text-bad">{error}</p>}
     </div>
   );
 };

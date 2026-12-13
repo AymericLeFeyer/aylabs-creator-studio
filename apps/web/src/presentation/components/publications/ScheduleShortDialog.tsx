@@ -22,8 +22,8 @@ import {
   type PublishPlatform,
 } from '../../../domain/publish/entities/Publish.ts';
 import { cn } from '../../../shared/cn.ts';
-import { Button } from '../ui/button.tsx';
-import { Checkbox } from '../ui/checkbox.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Checkbox } from '../vibe/checkbox.tsx';
 import {
   Dialog,
   DialogContent,
@@ -31,9 +31,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
-import { Input } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
+} from '../vibe/dialog.tsx';
+import { Input } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
 
 /** Ce que la fiche du short a réglé, rappelé sous chaque plateforme. */
 const platformDetail = (draft: PostDraft, platform: PublishPlatform): string | null => {
@@ -163,9 +163,7 @@ export const ScheduleShortDialog = ({ draft, onOpenChange }: ScheduleShortDialog
           <div className="space-y-2">
             <div className="flex items-baseline justify-between gap-2">
               <Label>Plateformes</Label>
-              <span className="text-xs text-muted-foreground">
-                Se changent dans la fiche du short
-              </span>
+              <span className="text-xs text-muted">Se changent dans la fiche du short</span>
             </div>
             {SHORT_PLATFORMS.map((platform) => {
               const blocker = platformBlocker(platform, targets);
@@ -176,20 +174,15 @@ export const ScheduleShortDialog = ({ draft, onOpenChange }: ScheduleShortDialog
               return (
                 <div
                   key={platform}
-                  className={cn(
-                    'flex items-start gap-2 text-sm',
-                    !checked && 'text-muted-foreground',
-                  )}
+                  className={cn('flex items-start gap-2 text-sm', !checked && 'text-muted')}
                 >
                   <Checkbox id={id} checked={checked} disabled className="mt-0.5" />
                   <span>
                     {PLATFORM_LABELS[platform]}
-                    {checked && target && (
-                      <span className="text-muted-foreground"> · {target}</span>
-                    )}
+                    {checked && target && <span className="text-muted"> · {target}</span>}
                     {!checked && <span> · n’y part pas</span>}
                     {checked && detail && (
-                      <span className="block text-xs text-muted-foreground">{detail}</span>
+                      <span className="block text-xs text-muted">{detail}</span>
                     )}
                     {checked && blocker && (
                       <span className="block text-xs text-[var(--expense)]">{blocker}</span>
@@ -206,12 +199,12 @@ export const ScheduleShortDialog = ({ draft, onOpenChange }: ScheduleShortDialog
             </p>
           )}
           {!draft?.video && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted">
               La vidéo n’est pas encore arrivée : la programmation l’attendra. Si l’heure est passée
               à son arrivée, elle partira aussitôt.
             </p>
           )}
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error && <p className="text-sm text-bad">{error}</p>}
         </div>
 
         <DialogFooter className="flex-wrap gap-2">

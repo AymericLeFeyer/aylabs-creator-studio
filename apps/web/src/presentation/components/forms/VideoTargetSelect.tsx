@@ -3,7 +3,7 @@ import type { Production } from '../../../domain/production/entities/Production.
 import { STATUS_LABELS } from '../../../domain/production/entities/Production.ts';
 import type { Video } from '../../../domain/video/entities/Video.ts';
 import { formatDate } from '../../../shared/format.ts';
-import { Label } from '../ui/label.tsx';
+import { Label } from '../vibe/label.tsx';
 import {
   Select,
   SelectContent,
@@ -13,7 +13,7 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from '../ui/select.tsx';
+} from '../vibe/select.tsx';
 import { NONE } from './selectNone.ts';
 import { PRODUCTION_PREFIX, VIDEO_PREFIX, type VideoTarget } from './videoTarget.ts';
 
@@ -139,7 +139,7 @@ export const VideoTargetSelect = ({
           )}
         </SelectContent>
       </Select>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted">
         Les vidéos en préparation et les sorties collectées sur YouTube, les plus récentes d'abord.
         C'est elle qui porte la chaîne : le revenu généré la reprendra.
       </p>

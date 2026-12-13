@@ -9,7 +9,7 @@ import { formatStopwatch } from '../../../domain/production/entities/TimeEntry.t
 import { localToday } from '../../../application/planning/usecases/usePlanning.ts';
 import type { CompletableWork } from '../../../domain/production/entities/TimeEntry.ts';
 import { FinishWorkDialog } from './FinishWorkDialog.tsx';
-import { Button } from '../ui/button.tsx';
+import { Button } from '../vibe/button.tsx';
 import { cn } from '../../../shared/cn.ts';
 
 /**
@@ -73,7 +73,7 @@ export const RunningTimerBar = () => {
         {running.stepName && (
           <span
             className={cn('shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium text-white')}
-            style={{ backgroundColor: running.stepColor ?? 'var(--muted-foreground)' }}
+            style={{ backgroundColor: running.stepColor ?? 'var(--muted)' }}
           >
             {running.stepName}
           </span>

@@ -1,5 +1,5 @@
 import { useProductionOverview } from '../../application/production/usecases/useProductions.ts';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs.tsx';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/vibe/tabs.tsx';
 import { Block } from '../dashboard/Block.tsx';
 import { channelBlockId } from '../dashboard/registry.tsx';
 import { useAnalyticsData, useLifetimeChannels } from '../blocks/blockData.ts';
@@ -29,7 +29,7 @@ export const ContentPage = () => {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="hidden lg:block">
           <h1 className="text-lg font-semibold">YouTube</h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted">
             {periodCount} sortie(s) sur la période · {catalogCount} vidéo(s) au catalogue ·{' '}
             {overview?.queue.length ?? 0} en production
           </p>
@@ -62,7 +62,7 @@ export const ContentPage = () => {
       </div>
 
       {isLoading && !data && (
-        <div className="h-80 animate-pulse rounded-xl border border-border bg-card" />
+        <div className="h-80 animate-pulse rounded-xl border border-line bg-panel" />
       )}
 
       {/* La dernière sortie avant les courbes : c'est la question qui suit les totaux. Ses

@@ -40,10 +40,10 @@ import { PRODUCT_STATUS_LABELS } from '../../domain/product/entities/Product.ts'
 import { SPONSORSHIP_STATUS_LABELS } from '../../domain/sponsorship/entities/Sponsorship.ts';
 import { formatDate } from '../../shared/format.ts';
 import { usePrivacy } from '../hooks/usePrivacy.tsx';
-import { Badge } from '../components/ui/badge.tsx';
-import { Button } from '../components/ui/button.tsx';
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card.tsx';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs.tsx';
+import { Badge } from '../components/vibe/badge.tsx';
+import { Button } from '../components/vibe/button.tsx';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/vibe/card.tsx';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/vibe/tabs.tsx';
 import { StepChips, StepProgress } from '../components/production/StepChips.tsx';
 import { StepTodosDialog } from '../components/production/StepTodosDialog.tsx';
 import { StartTimerDialog } from '../components/production/StartTimerDialog.tsx';
@@ -146,11 +146,11 @@ export const ProductionDetailPage = () => {
   );
 
   if (isLoading) {
-    return <div className="h-64 animate-pulse rounded-xl border border-border bg-card" />;
+    return <div className="h-64 animate-pulse rounded-xl border border-line bg-panel" />;
   }
   if (!production || !id) {
     return (
-      <Card className="p-8 text-center text-sm text-muted-foreground">
+      <Card className="p-8 text-center text-sm text-muted">
         Cette vidéo n'existe plus.{' '}
         <Link to="/production" className="underline">
           Retour à la production
@@ -179,7 +179,7 @@ export const ProductionDetailPage = () => {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-xl font-semibold">{production.title}</h1>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-muted">
               <Badge variant="outline" style={{ color: STATUS_COLORS[production.status] }}>
                 {STATUS_LABELS[production.status]}
               </Badge>
@@ -196,7 +196,7 @@ export const ProductionDetailPage = () => {
                   href={`https://www.youtube.com/watch?v=${production.videoExternalId}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-1 hover:text-foreground"
+                  className="flex items-center gap-1 hover:text-text"
                 >
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden />
                   Voir la vidéo
@@ -229,7 +229,7 @@ export const ProductionDetailPage = () => {
                 }
               }}
             >
-              <Trash2 className="h-4 w-4 text-destructive" />
+              <Trash2 className="h-4 w-4 text-bad" />
               <span className="sr-only">Supprimer</span>
             </Button>
           </div>
@@ -273,7 +273,7 @@ export const ProductionDetailPage = () => {
         )}
 
         {production.status === 'paused' && production.pausedReason && (
-          <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
+          <p className="rounded-md bg-panel-2 px-3 py-2 text-sm text-muted">
             En pause : {production.pausedReason}
           </p>
         )}
@@ -367,18 +367,16 @@ export const ProductionDetailPage = () => {
               </CardHeader>
               <CardContent className="space-y-2">
                 {products.length === 0 ? (
-                  <p className="py-6 text-center text-sm text-muted-foreground">
-                    Aucun produit rattaché.
-                  </p>
+                  <p className="py-6 text-center text-sm text-muted">Aucun produit rattaché.</p>
                 ) : (
                   products.map((product) => (
                     <div
                       key={product.id}
-                      className="flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm"
+                      className="flex items-center gap-2 rounded-md border border-line px-3 py-2 text-sm"
                     >
                       <Link to="/produits" className="min-w-0 flex-1 hover:underline">
                         <span className="block truncate font-medium">{product.name}</span>
-                        <span className="block truncate text-xs text-muted-foreground">
+                        <span className="block truncate text-xs text-muted">
                           {product.brandName ?? 'Sans marque'} ·{' '}
                           {PRODUCT_STATUS_LABELS[product.status]}
                           {product.sponsorshipLabel && ` · avec « ${product.sponsorshipLabel} »`}
@@ -413,7 +411,7 @@ export const ProductionDetailPage = () => {
                   <Handshake className="h-4 w-4" />
                   Sponsos
                   {pendingSponsorships > 0 && (
-                    <span className="text-xs font-normal text-muted-foreground">
+                    <span className="text-xs font-normal text-muted">
                       · {privacy.money(pendingSponsorships, 'sponsorships')} à encaisser
                     </span>
                   )}
@@ -438,16 +436,14 @@ export const ProductionDetailPage = () => {
               </CardHeader>
               <CardContent className="space-y-2">
                 {sponsorships.length === 0 ? (
-                  <p className="py-6 text-center text-sm text-muted-foreground">
-                    Aucune sponso rattachée.
-                  </p>
+                  <p className="py-6 text-center text-sm text-muted">Aucune sponso rattachée.</p>
                 ) : (
                   sponsorships.map((sponsorship) => (
-                    <div key={sponsorship.id} className="rounded-md border border-border px-3 py-2">
+                    <div key={sponsorship.id} className="rounded-md border border-line px-3 py-2">
                       <div className="flex items-center gap-2 text-sm">
                         <Link to="/sponsors" className="min-w-0 flex-1 hover:underline">
                           <span className="block truncate font-medium">{sponsorship.label}</span>
-                          <span className="block truncate text-xs text-muted-foreground">
+                          <span className="block truncate text-xs text-muted">
                             {sponsorship.brandName ?? 'Sans marque'} ·{' '}
                             {SPONSORSHIP_STATUS_LABELS[sponsorship.status]}
                             {sponsorship.productsCount > 0 &&
@@ -457,9 +453,7 @@ export const ProductionDetailPage = () => {
                         <span
                           className={cn(
                             'shrink-0 tabular',
-                            sponsorship.status === 'paid'
-                              ? 'text-[var(--positive)]'
-                              : 'text-muted-foreground',
+                            sponsorship.status === 'paid' ? 'text-[var(--positive)]' : 'text-muted',
                           )}
                         >
                           {privacy.money(sponsorship.amountCents, 'sponsorships')}

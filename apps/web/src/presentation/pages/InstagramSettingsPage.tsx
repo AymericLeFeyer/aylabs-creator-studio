@@ -14,9 +14,9 @@ import {
   type InstagramAccount,
   type InstagramAccountInput,
 } from '../../domain/instagram/entities/Instagram.ts';
-import { Badge } from '../components/ui/badge.tsx';
-import { Button } from '../components/ui/button.tsx';
-import { Card } from '../components/ui/card.tsx';
+import { Badge } from '../components/vibe/badge.tsx';
+import { Button } from '../components/vibe/button.tsx';
+import { Card } from '../components/vibe/card.tsx';
 import {
   Dialog,
   DialogContent,
@@ -24,9 +24,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../components/ui/dialog.tsx';
-import { Input } from '../components/ui/input.tsx';
-import { Label } from '../components/ui/label.tsx';
+} from '../components/vibe/dialog.tsx';
+import { Input } from '../components/vibe/input.tsx';
+import { Label } from '../components/vibe/label.tsx';
 import { cn } from '../../shared/cn.ts';
 
 /**
@@ -53,7 +53,7 @@ export const InstagramSettingsPage = () => {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-semibold">Instagram</h2>
-          <p className="max-w-2xl text-sm text-muted-foreground">
+          <p className="max-w-2xl text-sm text-muted">
             Un compte Business ou Creator, connecté par l’API Graph : abonnés, stories, portée et
             publications, relevés chaque heure.
           </p>
@@ -65,9 +65,7 @@ export const InstagramSettingsPage = () => {
       </div>
 
       {accounts.length === 0 && (
-        <Card className="p-4 text-sm text-muted-foreground">
-          Aucun compte connecté pour l’instant.
-        </Card>
+        <Card className="p-4 text-sm text-muted">Aucun compte connecté pour l’instant.</Card>
       )}
 
       <div className="grid gap-3 lg:grid-cols-2">
@@ -96,7 +94,7 @@ export const InstagramSettingsPage = () => {
 
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">@{account.username}</p>
-                  <p className="truncate text-xs text-muted-foreground">
+                  <p className="truncate text-xs text-muted">
                     {account.latestSnapshot?.followersCount != null
                       ? `${formatCount(account.latestSnapshot.followersCount)} abonnés`
                       : 'Aucun relevé'}
@@ -113,7 +111,7 @@ export const InstagramSettingsPage = () => {
                 )}
               </div>
 
-              <div className="flex flex-wrap gap-2 border-t border-border pt-3">
+              <div className="flex flex-wrap gap-2 border-t border-line pt-3">
                 <Button
                   variant="ghost"
                   size="sm"
@@ -172,7 +170,7 @@ export const InstagramSettingsPage = () => {
                     }
                   }}
                 >
-                  <Trash2 className="h-4 w-4 text-destructive" />
+                  <Trash2 className="h-4 w-4 text-bad" />
                 </Button>
               </div>
             </Card>
@@ -303,7 +301,7 @@ const InstagramAccountDialog = ({
               }
             />
           </div>
-          {mutation.error && <p className="text-sm text-destructive">{mutation.error.message}</p>}
+          {mutation.error && <p className="text-sm text-bad">{mutation.error.message}</p>}
         </div>
 
         <DialogFooter>

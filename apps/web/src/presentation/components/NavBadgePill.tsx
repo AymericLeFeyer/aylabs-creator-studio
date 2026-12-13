@@ -2,7 +2,7 @@ import type { BadgeTone, NavBadge } from '../navBadges.ts';
 import { cn } from '../../shared/cn.ts';
 
 const TONES: Record<BadgeTone, string> = {
-  neutral: 'bg-muted-foreground/15 text-muted-foreground',
+  neutral: 'bg-muted/15 text-muted',
   warning: 'bg-[var(--expense)] text-white',
   danger: 'bg-[var(--negative)] text-white',
 };
@@ -75,7 +75,7 @@ const MainPill = ({
       <span
         className={cn(
           'h-2 w-2 shrink-0 rounded-full',
-          badge.tone === 'neutral' ? 'bg-muted-foreground/60' : TONES[badge.tone],
+          badge.tone === 'neutral' ? 'bg-muted/60' : TONES[badge.tone],
           className,
         )}
         title={label}

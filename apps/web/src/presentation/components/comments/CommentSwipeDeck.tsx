@@ -4,8 +4,8 @@ import type { LucideIcon } from 'lucide-react';
 import { useSetCommentStatus } from '../../../application/comment/usecases/useComments.ts';
 import type { Comment, CommentStatus } from '../../../domain/comment/entities/Comment.ts';
 import { formatDate, formatNumber } from '../../../shared/format.ts';
-import { Button } from '../ui/button.tsx';
-import { Card } from '../ui/card.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card } from '../vibe/card.tsx';
 import { CommentAuthor } from './CommentAuthor.tsx';
 import { CommentVideoLink } from './CommentVideoLink.tsx';
 import { cn } from '../../../shared/cn.ts';
@@ -60,7 +60,7 @@ const DECISIONS: Record<Decision, DecisionStyle> = {
   ignored: {
     label: 'Ignoré',
     icon: EyeOff,
-    color: 'var(--muted-foreground)',
+    color: 'var(--muted)',
     hint: 'vers la gauche',
   },
 };
@@ -211,7 +211,7 @@ export const CommentSwipeDeck = ({ comments }: { comments: Comment[] }) => {
         </span>
         <div>
           <p className="font-semibold">Tout est trié</p>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-muted">
             La file est vide. Les prochains commentaires arriveront avec la collecte.
           </p>
         </div>
@@ -236,9 +236,8 @@ export const CommentSwipeDeck = ({ comments }: { comments: Comment[] }) => {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">
-          <span className="font-semibold text-foreground">{formatNumber(queue.length)}</span> à
-          trier
+        <p className="text-sm text-muted">
+          <span className="font-semibold text-text">{formatNumber(queue.length)}</span> à trier
         </p>
         {/* Un geste rate plus souvent qu'un clic : sans retour arrière, une carte partie
             de travers se retrouve classée sans qu'on puisse rien y faire depuis ici. */}
@@ -299,7 +298,7 @@ export const CommentSwipeDeck = ({ comments }: { comments: Comment[] }) => {
             <CommentAuthor comment={current} size={40} />
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">{current.authorName}</p>
-              <p className="tabular text-xs text-muted-foreground">
+              <p className="tabular text-xs text-muted">
                 {formatDate(current.date)}
                 {current.likeCount > 0 && ` · ${formatNumber(current.likeCount)} ❤`}
               </p>
@@ -314,7 +313,7 @@ export const CommentSwipeDeck = ({ comments }: { comments: Comment[] }) => {
             {current.text}
           </p>
 
-          <div className="mt-3 border-t border-border pt-3 text-xs">
+          <div className="mt-3 border-t border-line pt-3 text-xs">
             <CommentVideoLink comment={current} className="text-xs" />
           </div>
         </Card>
@@ -331,12 +330,12 @@ export const CommentSwipeDeck = ({ comments }: { comments: Comment[] }) => {
               type="button"
               disabled={flying !== null}
               onClick={() => fly(decision, current.id)}
-              className="flex flex-col items-center gap-1 rounded-lg border border-border py-2.5 transition-colors active:bg-accent disabled:opacity-50"
+              className="flex flex-col items-center gap-1 rounded-lg border border-line py-2.5 transition-colors active:bg-panel-2 disabled:opacity-50"
               style={{ color }}
             >
               <Icon className="h-5 w-5" />
               <span className="text-xs font-medium">{label}</span>
-              <span className="text-[0.65rem] text-muted-foreground">{hint}</span>
+              <span className="text-[0.65rem] text-muted">{hint}</span>
             </button>
           );
         })}

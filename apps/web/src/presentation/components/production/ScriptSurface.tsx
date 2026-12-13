@@ -11,7 +11,7 @@ import { Eye } from 'lucide-react';
 import { ScriptToolbar } from './ScriptToolbar.tsx';
 import { ScriptReader } from './ScriptReader.tsx';
 import { ScriptAiPanel } from './ScriptAiPanel.tsx';
-import { Checkbox } from '../ui/checkbox.tsx';
+import { Checkbox } from '../vibe/checkbox.tsx';
 import { ScriptEditorSkeleton } from './ScriptEditorSkeleton.tsx';
 import { ScriptPresetNode } from './extensions/ScriptPresetNode.ts';
 import { ShotAngleMark, hasShotAngles } from './extensions/ShotAngleMark.ts';
@@ -143,7 +143,7 @@ export const ScriptSurface = ({
   const editorProps = useMemo(
     () => ({
       attributes: {
-        class: cn('prose-script px-4 py-3 focus:outline-none', minHeight),
+        class: cn('prose-script prose-hud px-4 py-3 focus:outline-none', minHeight),
         spellcheck: 'true',
       },
     }),
@@ -212,7 +212,7 @@ export const ScriptSurface = ({
         ayant un en-tête collant que la modale n'a pas.
       */}
       <div
-        className="sticky z-20 -mx-1 bg-background/95 px-1 py-1 backdrop-blur"
+        className="sticky z-20 -mx-1 bg-bg/95 px-1 py-1 backdrop-blur"
         style={{ top: stickyOffset }}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -224,7 +224,7 @@ export const ScriptSurface = ({
             onToggleAi={ai && productionId ? () => setAiOpen((open) => !open) : undefined}
           />
 
-          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+          <div className="flex items-center gap-3 text-xs text-muted">
             {/*
               La case n'apparaît que si le script porte au moins un angle : sur un script
               pas encore annoté — l'écrasante majorité au moment où on l'écrit — elle ne
@@ -251,7 +251,7 @@ export const ScriptSurface = ({
                 type="button"
                 // Relu sur l'éditeur au clic, pas sur le compteur : c'est ce qu'on va lire.
                 onClick={() => setReaderHtml(editor.isEmpty ? '' : editor.getHTML())}
-                className="flex items-center gap-1 rounded-md border border-border px-2 py-1 font-medium text-foreground transition-colors hover:bg-muted"
+                className="flex items-center gap-1 rounded-md border border-line px-2 py-1 font-medium text-text transition-colors hover:bg-panel-2"
                 title="Lire en plein écran"
               >
                 <Eye className="h-3.5 w-3.5" />
@@ -285,8 +285,8 @@ export const ScriptSurface = ({
       */}
       <div
         className={cn(
-          'overflow-hidden rounded-md border border-border bg-card text-sm leading-relaxed',
-          'focus-within:ring-2 focus-within:ring-ring',
+          'overflow-hidden rounded-md border border-line bg-panel text-sm leading-relaxed',
+          'focus-within:ring-2 focus-within:ring-hud',
           anglesHidden && 'script-angles-hidden',
         )}
       >

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useIntegrations } from '../../../application/integration/usecases/useIntegrations.ts';
 import { useAnnounceOnDiscord } from '../../../application/production/usecases/useProductions.ts';
 import type { Production } from '../../../domain/production/entities/Production.ts';
-import { Button } from '../ui/button.tsx';
+import { Button } from '../vibe/button.tsx';
 import {
   Dialog,
   DialogContent,
@@ -11,9 +11,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
-import { Input } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
+} from '../vibe/dialog.tsx';
+import { Input } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
 
 const ANNOUNCE_FIELDS = ['botToken', 'announceChannelId', 'announceRoleId'];
 
@@ -91,9 +91,9 @@ export const DiscordAnnounceDialog = ({
             />
           </div>
 
-          <div className="space-y-2 rounded-md border border-border p-3 text-sm">
+          <div className="space-y-2 rounded-md border border-line p-3 text-sm">
             <p className="font-medium">{production.videoTitle ?? production.title}</p>
-            <p className="text-muted-foreground">
+            <p className="text-muted">
               Disponible dès maintenant pour les membres, et le{' '}
               <strong>{date ? longDate(date) : '…'}</strong> pour tous !
             </p>
@@ -107,7 +107,7 @@ export const DiscordAnnounceDialog = ({
           </div>
 
           {integrations && !configured && (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-muted">
               Il manque le jeton du bot, le salon ou le rôle :{' '}
               <Link to="/parametres?onglet=discord" className="underline underline-offset-2">
                 Paramètres → Audience → Discord
@@ -115,7 +115,7 @@ export const DiscordAnnounceDialog = ({
               .
             </p>
           )}
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error && <p className="text-sm text-bad">{error}</p>}
         </div>
 
         <DialogFooter>

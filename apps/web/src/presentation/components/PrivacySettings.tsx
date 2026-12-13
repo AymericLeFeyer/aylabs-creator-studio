@@ -7,9 +7,9 @@ import {
   type PrivacyKey,
 } from '../../domain/privacy/entities/Privacy.ts';
 import { usePrivacy } from '../hooks/usePrivacy.tsx';
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card.tsx';
-import { Checkbox } from './ui/checkbox.tsx';
-import { Label } from './ui/label.tsx';
+import { Card, CardContent, CardHeader, CardTitle } from './vibe/card.tsx';
+import { Checkbox } from './vibe/checkbox.tsx';
+import { Label } from './vibe/label.tsx';
 import { cn } from '../../shared/cn.ts';
 
 /**
@@ -37,7 +37,7 @@ export const PrivacySettings = () => {
           {privacy.anyMasked ? (
             <EyeOff className="h-4 w-4 text-[var(--negative)]" aria-hidden />
           ) : (
-            <Eye className="h-4 w-4 text-muted-foreground" aria-hidden />
+            <Eye className="h-4 w-4 text-muted" aria-hidden />
           )}
           Confidentialité
         </CardTitle>
@@ -55,7 +55,7 @@ export const PrivacySettings = () => {
             <Label htmlFor="privacy-enabled" className="font-normal">
               Masquer les informations sensibles
             </Label>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted">
               Pour un partage d'écran, une capture ou un direct. Les montants masqués deviennent
               «&nbsp;•••&nbsp;» et tombent à zéro dans les graphiques — un trou dans une pile se
               devinerait aussi bien qu'un chiffre.
@@ -65,13 +65,13 @@ export const PrivacySettings = () => {
 
         <div
           className={cn(
-            'space-y-4 border-t border-border pt-4 transition-opacity',
+            'space-y-4 border-t border-line pt-4 transition-opacity',
             !privacy.enabled && 'opacity-50',
           )}
         >
           {PRIVACY_GROUPS.map((group) => (
             <fieldset key={group.title} disabled={!privacy.enabled} className="space-y-2.5">
-              <legend className="mb-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <legend className="mb-1.5 text-xs font-medium uppercase tracking-wide text-muted">
                 {group.title}
               </legend>
               {group.keys.map((key) => (
@@ -81,7 +81,7 @@ export const PrivacySettings = () => {
           ))}
         </div>
 
-        <p className="border-t border-border pt-3 text-xs text-muted-foreground">
+        <p className="border-t border-line pt-3 text-xs text-muted">
           {privacy.enabled ? (
             maskedCount === 0 ? (
               'Rien de coché : tout reste visible. Choisis au moins une ligne ci-dessus.'
@@ -91,7 +91,7 @@ export const PrivacySettings = () => {
                 <button
                   type="button"
                   onClick={privacy.clear}
-                  className="underline underline-offset-2 hover:text-foreground"
+                  className="underline underline-offset-2 hover:text-text"
                 >
                   tout réafficher
                 </button>
@@ -133,7 +133,7 @@ const MaskRow = ({ maskKey }: { maskKey: PrivacyKey }) => {
         <Label htmlFor={`privacy-${maskKey}`} className="font-normal">
           {PRIVACY_LABELS[maskKey]}
         </Label>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           {forced
             ? 'Masqué d’office : un total affiché à côté de ses composantes visibles livrerait celle qui manque.'
             : PRIVACY_HINTS[maskKey]}

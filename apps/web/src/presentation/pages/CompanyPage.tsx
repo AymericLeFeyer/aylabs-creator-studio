@@ -8,11 +8,11 @@ import {
   useUpdateCompany,
   useUpdateObligation,
 } from '../../application/legal/usecases/useLegal.ts';
-import { Badge } from '../components/ui/badge.tsx';
-import { Button } from '../components/ui/button.tsx';
-import { Card, CardHeader, CardTitle } from '../components/ui/card.tsx';
-import { Input } from '../components/ui/input.tsx';
-import { Label } from '../components/ui/label.tsx';
+import { Badge } from '../components/vibe/badge.tsx';
+import { Button } from '../components/vibe/button.tsx';
+import { Card, CardHeader, CardTitle } from '../components/vibe/card.tsx';
+import { Input } from '../components/vibe/input.tsx';
+import { Label } from '../components/vibe/label.tsx';
 import {
   Dialog,
   DialogContent,
@@ -20,7 +20,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../components/ui/dialog.tsx';
+} from '../components/vibe/dialog.tsx';
 import {
   Table,
   TableBody,
@@ -28,7 +28,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '../components/ui/table.tsx';
+} from '../components/vibe/table.tsx';
 import { BookmarksSettings } from '../components/legal/BookmarksSettings.tsx';
 import { cn } from '../../shared/cn.ts';
 
@@ -95,7 +95,7 @@ export const CompanyPage = () => {
     <div className="space-y-4">
       <div>
         <h2 className="font-semibold">Société &amp; obligations</h2>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted">
           Les informations de la société, et les démarches qui reviennent chaque mois. Chacune
           devient une case à cocher dans l'onglet Légal.
         </p>
@@ -139,9 +139,7 @@ export const CompanyPage = () => {
                 }
               }}
             />
-            <p className="text-xs text-muted-foreground">
-              Le tableau des obligations démarre à ce mois-là.
-            </p>
+            <p className="text-xs text-muted">Le tableau des obligations démarre à ce mois-là.</p>
           </div>
 
           <div className="space-y-1.5 sm:col-span-2 xl:col-span-1">
@@ -169,7 +167,7 @@ export const CompanyPage = () => {
             defaultValue={company?.notes ?? ''}
             rows={3}
             placeholder="Numéro de compte, cabinet comptable, échéances particulières…"
-            className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="flex w-full rounded-md border border-line bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-hud"
             onBlur={(event) => {
               const value = event.target.value.trim();
               if (value !== (company?.notes ?? '')) {
@@ -187,7 +185,7 @@ export const CompanyPage = () => {
       <div className="flex items-center justify-between gap-3">
         <div>
           <h2 className="font-semibold">Obligations mensuelles</h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted">
             L'ordre ci-dessous est celui des colonnes du tableau légal.
           </p>
         </div>
@@ -307,7 +305,7 @@ export const CompanyPage = () => {
                         }
                       }}
                     >
-                      <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                      <Trash2 className="h-3.5 w-3.5 text-bad" />
                       <span className="sr-only">Supprimer</span>
                     </Button>
                   </div>
@@ -355,12 +353,12 @@ export const CompanyPage = () => {
               </div>
             </div>
 
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted">
               Sans date max, c'est le mois entier qui fait foi : rien n'est en retard tant qu'il
               n'est pas terminé.
             </p>
 
-            {error && <p className="text-sm text-destructive">{error}</p>}
+            {error && <p className="text-sm text-bad">{error}</p>}
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>

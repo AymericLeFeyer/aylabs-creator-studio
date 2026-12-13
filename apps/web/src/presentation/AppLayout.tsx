@@ -4,7 +4,7 @@ import { ChevronDown, Menu, PanelLeftClose, PanelLeftOpen, Settings } from 'luci
 import { DEFAULT_MOBILE_NAV, resolveMobileNav, pageTitle, type NavItem } from './navigation.ts';
 import { usePreferences } from './hooks/usePreferences.ts';
 import { useNavSections } from './hooks/useNavSections.ts';
-import { Button } from './components/ui/button.tsx';
+import { Button } from './components/vibe/button.tsx';
 import { ThemeToggle } from './components/ThemeToggle.tsx';
 import { CompactTooltip } from './components/CompactTooltip.tsx';
 import { FiltersBar } from './components/FiltersBar.tsx';
@@ -223,8 +223,8 @@ export const AppLayout = () => {
           'group relative flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors',
           compact && 'justify-center px-0',
           isItemActive(to, isActive)
-            ? 'bg-secondary text-secondary-foreground'
-            : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+            ? 'bg-panel-2 text-text'
+            : 'text-muted hover:bg-panel-2 hover:text-text',
         )
       }
     >
@@ -252,7 +252,7 @@ export const AppLayout = () => {
         aria-label={compact ? `${appName} — Dashboard` : undefined}
         title="Dashboard"
         className={cn(
-          'flex items-center gap-2 rounded-md px-1 py-2 hover:bg-muted',
+          'flex items-center gap-2 rounded-md px-1 py-2 hover:bg-panel-2',
           compact && 'justify-center px-0',
         )}
       >
@@ -279,13 +279,13 @@ export const AppLayout = () => {
                   devient un simple filet, qui suffit à dire « on change de sujet ». */}
               {section.label &&
                 (compact ? (
-                  <hr className="mx-2 my-1.5 border-border" />
+                  <hr className="mx-2 my-1.5 border-line" />
                 ) : (
                   <button
                     type="button"
                     onClick={() => toggleSection(section.label!)}
                     aria-expanded={!folded}
-                    className="group/section flex items-center gap-1.5 rounded-md px-2.5 pt-3 pb-1 text-[0.68rem] font-semibold tracking-wide text-muted-foreground uppercase hover:text-foreground"
+                    className="group/section flex items-center gap-1.5 rounded-md px-2.5 pt-3 pb-1 text-[0.68rem] font-semibold tracking-wide text-muted uppercase hover:text-text"
                   >
                     <span>{section.label}</span>
                     {folded && (
@@ -313,7 +313,7 @@ export const AppLayout = () => {
       {/* Le pied : ce qui se règle une fois, hors du fil du travail. Le thème avant
           Paramètres : c'est le réglage qu'on retouche le plus souvent des deux. Le repli
           n'y est plus — il flotte désormais sur le filet qui sépare le menu du contenu. */}
-      <div className="flex flex-col gap-0.5 border-t border-border pt-2">
+      <div className="flex flex-col gap-0.5 border-t border-line pt-2">
         <ThemeToggle compact={compact} />
 
         <NavLink
@@ -323,9 +323,7 @@ export const AppLayout = () => {
             cn(
               'group relative flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors',
               compact && 'justify-center px-0',
-              isActive
-                ? 'bg-secondary text-secondary-foreground'
-                : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+              isActive ? 'bg-panel-2 text-text' : 'text-muted hover:bg-panel-2 hover:text-text',
             )
           }
         >
@@ -350,7 +348,7 @@ export const AppLayout = () => {
   return (
     <div
       ref={rootRef}
-      className="min-h-screen bg-background"
+      className="min-h-screen bg-bg"
       style={{ ['--bottom-nav' as string]: BOTTOM_NAV, ['--app-header' as string]: '0px' }}
     >
       {/* Colonne fixe, à partir de `lg` seulement. `group` porte le survol dont dépend
@@ -358,7 +356,7 @@ export const AppLayout = () => {
           seul, est ce qui le fait apparaître dès qu'on entre dans la barre, pas
           seulement en arrivant pile sur lui. */}
       <aside
-        className="group fixed inset-y-0 left-0 z-40 hidden border-r border-border bg-card transition-[width] lg:block"
+        className="group fixed inset-y-0 left-0 z-40 hidden border-r border-line bg-panel transition-[width] lg:block"
         style={{ width: collapsed ? SIDEBAR_CLOSED : SIDEBAR_OPEN }}
       >
         {sidebarContent({ compact: collapsed })}
@@ -378,7 +376,7 @@ export const AppLayout = () => {
           title={collapsed ? 'Déplier le menu' : 'Replier le menu'}
           aria-label={collapsed ? 'Déplier le menu' : 'Replier le menu'}
           className={cn(
-            'absolute top-4 left-full z-50 hidden h-6 w-6 -translate-x-1/2 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm transition-opacity duration-150 hover:text-foreground lg:flex',
+            'absolute top-4 left-full z-50 hidden h-6 w-6 -translate-x-1/2 items-center justify-center rounded-full border border-line bg-panel text-muted shadow-sm transition-opacity duration-150 hover:text-text lg:flex',
             collapsed && 'opacity-0 group-hover:opacity-100',
           )}
         >
@@ -412,11 +410,11 @@ export const AppLayout = () => {
           // s'en écarte de lui-même. Nul ailleurs (grand écran, appareil sans encoche).
           style={{ paddingTop: 'env(safe-area-inset-top)' }}
           className={cn(
-            'sticky top-0 z-30 bg-background/85 backdrop-blur',
+            'sticky top-0 z-30 bg-bg/85 backdrop-blur',
             // Sur mobile l'en-tête porte toujours la barre d'application, donc toujours
             // son trait. Sur grand écran, sans filtres, il n'a plus rien à porter : ni
             // trait ni hauteur, le contenu démarre tout en haut.
-            'border-b border-border',
+            'border-b border-line',
             !showFilters && 'lg:border-b-0',
           )}
         >
@@ -501,7 +499,7 @@ export const AppLayout = () => {
           En `z-30`, sous le voile du tiroir (`z-40`) : à z-index égal, c'est l'ordre du
           DOM qui tranche, et la barre serait passée par-dessus le voile. */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-panel lg:hidden"
         style={{ paddingBottom: BOTTOM_SAFE_AREA }}
         aria-label="Accès rapide"
       >
@@ -520,7 +518,7 @@ export const AppLayout = () => {
               className={({ isActive }) =>
                 cn(
                   'relative flex flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium transition-colors',
-                  isItemActive(to, isActive) ? 'text-primary' : 'text-muted-foreground',
+                  isItemActive(to, isActive) ? 'text-hud' : 'text-muted',
                 )
               }
             >
@@ -532,7 +530,7 @@ export const AppLayout = () => {
                         c'est le repère le plus lisible, et il ne mange aucune hauteur. */}
                     {isActive && (
                       <span
-                        className="absolute inset-x-6 top-0 h-0.5 rounded-b bg-primary"
+                        className="absolute inset-x-6 top-0 h-0.5 rounded-b bg-hud"
                         aria-hidden
                       />
                     )}

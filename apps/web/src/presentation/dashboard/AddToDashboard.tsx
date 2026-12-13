@@ -67,8 +67,8 @@ export const AddToDashboardButton = ({
       className={cn(
         'flex h-6 w-6 items-center justify-center rounded-full border shadow-sm transition-colors',
         present
-          ? 'border-primary bg-primary text-primary-foreground'
-          : 'border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground',
+          ? 'border-hud bg-hud text-bg'
+          : 'border-line bg-panel text-muted hover:bg-panel-2 hover:text-text',
         className,
       )}
     >

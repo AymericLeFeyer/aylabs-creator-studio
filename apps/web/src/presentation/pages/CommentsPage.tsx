@@ -62,7 +62,7 @@ export const CommentsPage = () => {
       <div className="hidden flex-wrap items-start justify-between gap-3 lg:flex">
         <div>
           <h1 className="text-lg font-semibold">Commentaires</h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted">
             Archivés au fil de l'eau, triés à la main. YouTube ne les rend que par pages
             antéchronologiques : ce qui n'est pas collecté ne se retrouve pas.
           </p>

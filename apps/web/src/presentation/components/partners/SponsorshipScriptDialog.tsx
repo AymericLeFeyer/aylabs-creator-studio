@@ -8,7 +8,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
+} from '../vibe/dialog.tsx';
 import { ScriptEditor } from '../production/ScriptEditor.tsx';
 import { RequirementsChecklist } from './RequirementsChecklist.tsx';
 import { ContractBriefCard } from './ContractBriefCard.tsx';

@@ -28,7 +28,7 @@ const BookmarkThumb = ({ bookmark }: { bookmark: LegalBookmark }) => {
         alt=""
         loading="lazy"
         onError={() => setFailed(true)}
-        className="h-10 w-10 shrink-0 rounded-lg border border-border object-contain bg-background p-1"
+        className="h-10 w-10 shrink-0 rounded-lg border border-line object-contain bg-bg p-1"
       />
     );
   }
@@ -68,13 +68,13 @@ export const LegalBookmarks = ({ bookmarks }: { bookmarks: LegalBookmark[] }) =>
   return (
     <section className="space-y-2">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <h2 className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted">
           <Star className="h-4 w-4" />
           Liens utiles
         </h2>
         <Link
           to="/parametres?onglet=societe"
-          className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+          className="text-xs text-muted underline-offset-2 hover:text-text hover:underline"
         >
           Gérer
         </Link>
@@ -91,8 +91,8 @@ export const LegalBookmarks = ({ bookmarks }: { bookmarks: LegalBookmark[] }) =>
             target="_blank"
             rel="noreferrer noopener"
             className={cn(
-              'group flex items-start gap-3 rounded-xl border border-border bg-card p-3',
-              'text-card-foreground transition-colors hover:border-foreground/25 hover:bg-muted/50',
+              'group flex items-start gap-3 rounded-xl border border-line bg-panel p-3',
+              'text-text transition-colors hover:border-text/25 hover:bg-panel-2/50',
             )}
           >
             <BookmarkThumb bookmark={bookmark} />
@@ -101,22 +101,18 @@ export const LegalBookmarks = ({ bookmarks }: { bookmarks: LegalBookmark[] }) =>
               <p className="flex items-center gap-1.5 font-medium">
                 <span className="truncate">{bookmark.label}</span>
                 <ExternalLink
-                  className="h-3 w-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+                  className="h-3 w-3 shrink-0 text-muted opacity-0 transition-opacity group-hover:opacity-100"
                   aria-hidden
                 />
               </p>
 
               {bookmark.description && (
-                <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-                  {bookmark.description}
-                </p>
+                <p className="mt-0.5 line-clamp-2 text-xs text-muted">{bookmark.description}</p>
               )}
 
               {/* Le domaine plutôt que l'URL entière : il dit où l'on va sans manger
                   deux lignes de carte. */}
-              <p className="mt-1 truncate text-[11px] text-muted-foreground/70">
-                {hostOf(bookmark.url)}
-              </p>
+              <p className="mt-1 truncate text-[11px] text-muted/70">{hostOf(bookmark.url)}</p>
             </div>
           </a>
         ))}

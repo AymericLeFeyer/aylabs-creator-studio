@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Check, ChevronDown, Minus, Plus, X } from 'lucide-react';
-import { Dialog, DialogClose, DialogContent, DialogTitle } from '../ui/dialog.tsx';
+import { Dialog, DialogClose, DialogContent, DialogTitle } from '../vibe/dialog.tsx';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '../ui/dropdown-menu.tsx';
+} from '../vibe/dropdown-menu.tsx';
 import { cn } from '../../../shared/cn.ts';
 
 /** Les tailles proposées, du plus petit au plus grand. La deuxième est le défaut. */
@@ -114,11 +114,11 @@ export const ScriptReader = ({ open, onOpenChange, html, hasAngles }: ScriptRead
         // gabarit de modale. Le bouton de fermeture intégré est masqué — il défilerait
         // avec le texte ; celui de la barre collante reste à portée.
         className={cn(
-          'h-[100dvh] max-h-none w-screen max-w-none rounded-none border-0 bg-background p-0',
+          'h-[100dvh] max-h-none w-screen max-w-none rounded-none border-0 bg-bg p-0',
           '[&>button:last-child]:hidden',
         )}
       >
-        <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-border bg-background/95 px-4 py-2 backdrop-blur">
+        <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-line bg-bg/95 px-4 py-2 backdrop-blur">
           <DialogTitle className="min-w-0 flex-1 truncate text-base">Lecture du script</DialogTitle>
 
           {hasAngles && angles.length > 0 && (
@@ -127,15 +127,15 @@ export const ScriptReader = ({ open, onOpenChange, html, hasAngles }: ScriptRead
                 <button
                   type="button"
                   className={cn(
-                    'flex h-9 min-w-0 items-center gap-1.5 rounded-md border border-border px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
-                    shown.length !== angles.length && 'border-primary/40 text-foreground',
+                    'flex h-9 min-w-0 items-center gap-1.5 rounded-md border border-line px-2 text-xs font-medium text-muted transition-colors hover:bg-panel-2 hover:text-text',
+                    shown.length !== angles.length && 'border-hud/40 text-text',
                   )}
                 >
                   <span className="flex -space-x-1">
                     {shown.slice(0, 3).map((angle) => (
                       <span
                         key={angle.key}
-                        className="h-2.5 w-2.5 rounded-full ring-2 ring-background"
+                        className="h-2.5 w-2.5 rounded-full ring-2 ring-bg"
                         style={{ backgroundColor: angle.color }}
                       />
                     ))}
@@ -202,10 +202,10 @@ export const ScriptReader = ({ open, onOpenChange, html, hasAngles }: ScriptRead
             </DropdownMenu>
           )}
 
-          <div className="flex items-center rounded-md border border-border">
+          <div className="flex items-center rounded-md border border-line">
             <button
               type="button"
-              className="p-2 text-muted-foreground hover:text-foreground disabled:opacity-40"
+              className="p-2 text-muted hover:text-text disabled:opacity-40"
               onClick={() => setSize((value) => Math.max(0, value - 1))}
               disabled={size === 0}
               aria-label="Texte plus petit"
@@ -214,7 +214,7 @@ export const ScriptReader = ({ open, onOpenChange, html, hasAngles }: ScriptRead
             </button>
             <button
               type="button"
-              className="p-2 text-muted-foreground hover:text-foreground disabled:opacity-40"
+              className="p-2 text-muted hover:text-text disabled:opacity-40"
               onClick={() => setSize((value) => Math.min(SIZES.length - 1, value + 1))}
               disabled={size === SIZES.length - 1}
               aria-label="Texte plus grand"
@@ -224,7 +224,7 @@ export const ScriptReader = ({ open, onOpenChange, html, hasAngles }: ScriptRead
           </div>
 
           <DialogClose
-            className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="rounded-md p-2 text-muted hover:bg-panel-2 hover:text-text"
             aria-label="Fermer la lecture"
           >
             <X className="h-5 w-5" />
@@ -233,7 +233,7 @@ export const ScriptReader = ({ open, onOpenChange, html, hasAngles }: ScriptRead
 
         <div
           className={cn(
-            'prose-script script-reader mx-auto max-w-3xl px-5 py-6 pb-24 sm:px-8',
+            'prose-script prose-hud script-reader mx-auto max-w-3xl px-5 py-6 pb-24 sm:px-8',
             SIZES[size],
           )}
           // Du HTML sérialisé par TipTap : le schéma a déjà écarté tout ce qui n'est

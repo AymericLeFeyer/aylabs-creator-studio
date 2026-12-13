@@ -15,7 +15,7 @@ const MONEY_LINES = [
 
 type MoneyKey = (typeof MONEY_LINES)[number]['key'];
 
-const CLICKS_COLOR = 'var(--primary)';
+const CLICKS_COLOR = 'var(--hud)';
 
 type Tab = 'money' | 'clicks';
 
@@ -56,7 +56,7 @@ export const DomadooChart = ({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center rounded-md border border-border p-0.5">
+        <div className="flex items-center rounded-md border border-line p-0.5">
           {TABS.map((entry) => (
             <button
               key={entry.id}
@@ -65,18 +65,14 @@ export const DomadooChart = ({
               title={entry.hint}
               className={cn(
                 'rounded px-2.5 py-1 text-xs font-medium transition-colors',
-                tab === entry.id
-                  ? 'bg-secondary text-secondary-foreground'
-                  : 'text-muted-foreground hover:text-foreground',
+                tab === entry.id ? 'bg-panel-2 text-text' : 'text-muted hover:text-text',
               )}
             >
               {entry.label}
             </button>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">
-          {TABS.find((entry) => entry.id === tab)?.hint}
-        </p>
+        <p className="text-xs text-muted">{TABS.find((entry) => entry.id === tab)?.hint}</p>
       </div>
 
       {tab === 'money' ? (
@@ -92,7 +88,7 @@ const axisProps = (granularity: Granularity) => ({
   dataKey: 'date',
   tickFormatter: (value: string) => formatBucketLabel(value, granularity),
   tick: { fontSize: 11 },
-  stroke: 'var(--muted-foreground)',
+  stroke: 'var(--muted)',
   minTickGap: 24,
 });
 
@@ -139,11 +135,7 @@ const MoneyChart = ({
     });
 
   if (rows.every((row) => row.balance === null && row.waiting === null)) {
-    return (
-      <p className="py-12 text-center text-sm text-muted-foreground">
-        Aucun relevé sur cette période.
-      </p>
-    );
+    return <p className="py-12 text-center text-sm text-muted">Aucun relevé sur cette période.</p>;
   }
 
   return (
@@ -159,13 +151,13 @@ const MoneyChart = ({
               aria-pressed={!off}
               title={off ? 'Afficher' : 'Masquer'}
               className={cn(
-                'flex items-center gap-1.5 rounded px-1.5 py-0.5 transition-colors hover:bg-muted',
-                off ? 'text-muted-foreground/60 line-through' : 'text-muted-foreground',
+                'flex items-center gap-1.5 rounded px-1.5 py-0.5 transition-colors hover:bg-panel-2',
+                off ? 'text-muted/60 line-through' : 'text-muted',
               )}
             >
               <span
                 className="h-2.5 w-2.5 rounded-sm"
-                style={{ backgroundColor: off ? 'var(--border)' : line.color }}
+                style={{ backgroundColor: off ? 'var(--line)' : line.color }}
                 aria-hidden
               />
               {line.label}
@@ -175,16 +167,16 @@ const MoneyChart = ({
       </div>
       <ResponsiveContainer width="100%" height={260}>
         <BarChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
           <XAxis {...axisProps(granularity)} />
           <YAxis
             tickFormatter={(value: number) => formatMoney(value * 100)}
             tick={{ fontSize: 11 }}
-            stroke="var(--muted-foreground)"
+            stroke="var(--muted)"
             width={64}
           />
           <Tooltip
-            cursor={{ fill: 'var(--muted)', opacity: 0.4 }}
+            cursor={{ fill: 'var(--panel-2)', opacity: 0.4 }}
             content={({ active, payload, label }) => {
               if (!active || !payload?.length) return null;
               const values = visible.map((line) => {
@@ -194,13 +186,13 @@ const MoneyChart = ({
               const known = values.filter((entry) => entry.value !== null);
               const total = known.reduce((sum, entry) => sum + entry.value!, 0);
               return (
-                <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-md">
-                  <p className="mb-1 text-[11px] text-muted-foreground">
+                <div className="rounded-lg border border-line bg-overlay px-3 py-2 text-xs shadow-md">
+                  <p className="mb-1 text-[11px] text-muted">
                     {formatBucketLabel(String(label), granularity)}
                   </p>
                   {values.map(({ line, value }) => (
                     <p key={line.key} className="flex items-center justify-between gap-4">
-                      <span className="flex items-center gap-1.5 text-muted-foreground">
+                      <span className="flex items-center gap-1.5 text-muted">
                         <span
                           className="h-2 w-2 rounded-sm"
                           style={{ backgroundColor: line.color }}
@@ -208,7 +200,7 @@ const MoneyChart = ({
                         />
                         {line.label}
                       </span>
-                      <span className="font-semibold tabular text-popover-foreground">
+                      <span className="font-semibold tabular text-text">
                         {value === null
                           ? '—'
                           : privacy.money(Math.round(value * 100), 'affiliation')}
@@ -216,9 +208,9 @@ const MoneyChart = ({
                     </p>
                   ))}
                   {visible.length > 1 && known.length > 0 && (
-                    <p className="mt-1 flex items-center justify-between gap-4 border-t border-border pt-1">
-                      <span className="text-muted-foreground">Total théorique</span>
-                      <span className="font-semibold tabular text-popover-foreground">
+                    <p className="mt-1 flex items-center justify-between gap-4 border-t border-line pt-1">
+                      <span className="text-muted">Total théorique</span>
+                      <span className="font-semibold tabular text-text">
                         {privacy.money(Math.round(total * 100), 'affiliation')}
                       </span>
                     </p>
@@ -250,7 +242,7 @@ const ClicksChart = ({ series }: { series: DomadooSeriesPoint[] }) => {
 
   if (rows.every((row) => row.clicks === null)) {
     return (
-      <p className="py-12 text-center text-sm text-muted-foreground">
+      <p className="py-12 text-center text-sm text-muted">
         Il faut deux relevés pour mesurer des clics.
       </p>
     );
@@ -258,31 +250,26 @@ const ClicksChart = ({ series }: { series: DomadooSeriesPoint[] }) => {
 
   return (
     <div className="space-y-2">
-      <p className="text-xs text-muted-foreground">
-        <span className="font-semibold tabular text-foreground">{formatNumber(total)}</span> clics
-        sur les 30 derniers jours
+      <p className="text-xs text-muted">
+        <span className="font-semibold tabular text-text">{formatNumber(total)}</span> clics sur les
+        30 derniers jours
       </p>
       <ResponsiveContainer width="100%" height={260}>
         <BarChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
           <XAxis {...axisProps('day')} />
-          <YAxis
-            allowDecimals={false}
-            tick={{ fontSize: 11 }}
-            stroke="var(--muted-foreground)"
-            width={40}
-          />
+          <YAxis allowDecimals={false} tick={{ fontSize: 11 }} stroke="var(--muted)" width={40} />
           <Tooltip
-            cursor={{ fill: 'var(--muted)', opacity: 0.4 }}
+            cursor={{ fill: 'var(--panel-2)', opacity: 0.4 }}
             content={({ active, payload, label }) => {
               if (!active || !payload?.length) return null;
               const value = payload[0]?.value;
               return (
-                <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-md">
-                  <p className="mb-1 text-[11px] text-muted-foreground">
+                <div className="rounded-lg border border-line bg-overlay px-3 py-2 text-xs shadow-md">
+                  <p className="mb-1 text-[11px] text-muted">
                     {formatBucketLabel(String(label), 'day')}
                   </p>
-                  <p className="font-semibold tabular text-popover-foreground">
+                  <p className="font-semibold tabular text-text">
                     {typeof value !== 'number' ? '—' : `${formatNumber(value)} clic(s)`}
                   </p>
                 </div>

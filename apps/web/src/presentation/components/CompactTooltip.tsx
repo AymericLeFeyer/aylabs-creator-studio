@@ -9,7 +9,7 @@
 export const CompactTooltip = ({ label }: { label: string }) => (
   <span
     role="tooltip"
-    className="pointer-events-none absolute top-1/2 left-full z-50 ml-2 -translate-y-1/2 rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium whitespace-nowrap text-popover-foreground opacity-0 shadow-md transition-opacity duration-75 group-hover:opacity-100"
+    className="pointer-events-none absolute top-1/2 left-full z-50 ml-2 -translate-y-1/2 rounded-md border border-line bg-overlay px-2 py-1 text-xs font-medium whitespace-nowrap text-text opacity-0 shadow-md transition-opacity duration-75 group-hover:opacity-100"
   >
     {label}
   </span>

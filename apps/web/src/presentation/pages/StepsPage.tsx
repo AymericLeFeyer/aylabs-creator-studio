@@ -20,11 +20,11 @@ import {
   useUpdateStep,
   useUpdateStepTodo,
 } from '../../application/production/usecases/useProductions.ts';
-import { Badge } from '../components/ui/badge.tsx';
-import { Button } from '../components/ui/button.tsx';
-import { Card } from '../components/ui/card.tsx';
-import { Input } from '../components/ui/input.tsx';
-import { Label } from '../components/ui/label.tsx';
+import { Badge } from '../components/vibe/badge.tsx';
+import { Button } from '../components/vibe/button.tsx';
+import { Card } from '../components/vibe/card.tsx';
+import { Input } from '../components/vibe/input.tsx';
+import { Label } from '../components/vibe/label.tsx';
 import {
   Dialog,
   DialogContent,
@@ -32,7 +32,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../components/ui/dialog.tsx';
+} from '../components/vibe/dialog.tsx';
 import { cn } from '../../shared/cn.ts';
 import { formatDate } from '../../shared/format.ts';
 
@@ -183,7 +183,7 @@ export const StepsPage = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-semibold">Étapes et tâches</h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted">
             Les étapes sont les pastilles d'une vidéo ; les tâches sont ce qu'il y a dedans. Une
             tâche pèse autant qu'une étape dans l'avancement affiché. La durée moyenne dit au
             planning quelle place réserver — vide, la tâche reprend celle de son étape. Une étape ou
@@ -292,19 +292,19 @@ export const StepsPage = () => {
                       }
                     }}
                   >
-                    <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                    <Trash2 className="h-3.5 w-3.5 text-bad" />
                     <span className="sr-only">Supprimer</span>
                   </Button>
                 </div>
               </div>
 
               {step.appliesFrom && (
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
                   <History className="h-3.5 w-3.5 shrink-0" />
                   <span>Vidéos créées depuis le {formatDate(step.appliesFrom)}</span>
                   <button
                     type="button"
-                    className="underline underline-offset-2 hover:text-foreground"
+                    className="underline underline-offset-2 hover:text-text"
                     onClick={() => {
                       if (window.confirm(extendMessage(step.name))) {
                         update.mutate({ id: step.id, input: { appliesFrom: null } });
@@ -316,9 +316,9 @@ export const StepsPage = () => {
                 </div>
               )}
 
-              <div className="space-y-1 border-t border-border pt-2">
+              <div className="space-y-1 border-t border-line pt-2">
                 {stepTodos.length === 0 && (
-                  <p className="px-1 py-1 text-xs text-muted-foreground">
+                  <p className="px-1 py-1 text-xs text-muted">
                     Aucune tâche. Sans tâche, l'étape se coche d'un clic comme avant.
                   </p>
                 )}
@@ -330,7 +330,7 @@ export const StepsPage = () => {
                     <div className="flex shrink-0 flex-col">
                       <button
                         type="button"
-                        className="h-3 text-muted-foreground transition-opacity hover:text-foreground disabled:opacity-20"
+                        className="h-3 text-muted transition-opacity hover:text-text disabled:opacity-20"
                         disabled={todoIndex === 0}
                         onClick={() => moveTodo(step.id, todoIndex, -1)}
                         title="Monter"
@@ -340,7 +340,7 @@ export const StepsPage = () => {
                       </button>
                       <button
                         type="button"
-                        className="h-3 text-muted-foreground transition-opacity hover:text-foreground disabled:opacity-20"
+                        className="h-3 text-muted transition-opacity hover:text-text disabled:opacity-20"
                         disabled={todoIndex === stepTodos.length - 1}
                         onClick={() => moveTodo(step.id, todoIndex, 1)}
                         title="Descendre"
@@ -359,8 +359,8 @@ export const StepsPage = () => {
                         }
                       }}
                       className={cn(
-                        'h-7 min-w-0 flex-1 border-transparent bg-transparent px-1 text-sm hover:border-border focus:border-border',
-                        todo.isArchived && 'text-muted-foreground line-through',
+                        'h-7 min-w-0 flex-1 border-transparent bg-transparent px-1 text-sm hover:border-line focus:border-line',
+                        todo.isArchived && 'text-muted line-through',
                       )}
                     />
                     <DurationInput
@@ -380,7 +380,7 @@ export const StepsPage = () => {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-6 w-6 shrink-0 text-muted-foreground"
+                        className="h-6 w-6 shrink-0 text-muted"
                         title={`Vidéos créées depuis le ${formatDate(todo.appliesFrom)} — cliquer pour l'appliquer aussi aux vidéos existantes`}
                         onClick={() => {
                           if (window.confirm(extendMessage(todo.label))) {
@@ -422,14 +422,14 @@ export const StepsPage = () => {
                         }
                       }}
                     >
-                      <Trash2 className="h-3 w-3 text-destructive" />
+                      <Trash2 className="h-3 w-3 text-bad" />
                       <span className="sr-only">Supprimer</span>
                     </Button>
                   </div>
                 ))}
 
                 <div className="flex items-center gap-1.5 pt-1">
-                  <Plus className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                  <Plus className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden />
                   <Input
                     value={drafts[step.id] ?? ''}
                     onChange={(event) =>
@@ -501,7 +501,7 @@ export const StepsPage = () => {
               </div>
             </div>
 
-            {error && <p className="text-sm text-destructive">{error}</p>}
+            {error && <p className="text-sm text-bad">{error}</p>}
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>

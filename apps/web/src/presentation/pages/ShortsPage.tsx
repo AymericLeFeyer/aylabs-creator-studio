@@ -13,8 +13,8 @@ import {
   type PostDraft,
 } from '../../domain/postDraft/entities/PostDraft.ts';
 import { cn } from '../../shared/cn.ts';
-import { Button } from '../components/ui/button.tsx';
-import { Card } from '../components/ui/card.tsx';
+import { Button } from '../components/vibe/button.tsx';
+import { Card } from '../components/vibe/card.tsx';
 import { Fab } from '../components/Fab.tsx';
 import { Block } from '../dashboard/Block.tsx';
 import { PageAlerts } from '../components/PageAlerts.tsx';
@@ -164,7 +164,7 @@ export const ShortsPage = () => {
         : {};
     update.mutate({ id, input: { plannedDate: day, ...reschedule } });
   });
-  const dropHighlight = 'bg-primary/10 ring-2 ring-inset ring-primary';
+  const dropHighlight = 'bg-hud/10 ring-2 ring-inset ring-hud';
 
   /** Une grille de grandes tuiles : de 2 colonnes au téléphone à 6 sur grand écran. */
   const tiles = (items: PostDraft[]) => (
@@ -237,7 +237,7 @@ export const ShortsPage = () => {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="hidden lg:block">
           <h1 className="text-lg font-semibold">Verticaux</h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted">
             Un couloir par jour, une tuile par vertical. Survole pour lire le titre, clique pour
             modifier, glisse la vidéo sur la tuile : elle part toute seule sur YouTube, Instagram et
             TikTok à l’heure choisie. Ce qui est paru se lit dans{' '}
@@ -277,7 +277,7 @@ export const ShortsPage = () => {
           data-drop-day=""
           className={cn('overflow-hidden', drag?.day === null && dropHighlight)}
         >
-          <p className="border-b border-border px-4 py-2 text-xs font-medium text-muted-foreground">
+          <p className="border-b border-line px-4 py-2 text-xs font-medium text-muted">
             Sans date ({undated.length})
           </p>
           {tiles(undated)}
@@ -303,24 +303,24 @@ export const ShortsPage = () => {
               key={day}
               ref={day === anchorDay ? todayRef : undefined}
               data-drop-day={day}
-              className={cn('border-b border-border', drag?.day === day && dropHighlight)}
+              className={cn('border-b border-line', drag?.day === day && dropHighlight)}
             >
               <div className="flex items-center gap-2 px-4 pt-3">
                 <h2
                   className={cn(
                     'text-sm font-semibold capitalize',
                     isToday && 'text-[var(--today)]',
-                    day < today && 'text-muted-foreground',
+                    day < today && 'text-muted',
                   )}
                 >
                   {WEEKDAY.format(at(day)).replace('.', '')} {DAY_MONTH.format(at(day))}
                   {isToday && ' · aujourd’hui'}
                 </h2>
-                <span className="text-xs text-muted-foreground">{items.length}</span>
+                <span className="text-xs text-muted">{items.length}</span>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="ml-auto h-7 w-7 text-muted-foreground"
+                  className="ml-auto h-7 w-7 text-muted"
                   title={`Ajouter un vertical le ${DAY_MONTH.format(at(day))}`}
                   onClick={() => setCreateFor(day)}
                 >
@@ -338,11 +338,11 @@ export const ShortsPage = () => {
           // Suit le pointeur et annonce où la publication va tomber : sur des couloirs qui
           // défilent, le jour survolé n'est pas toujours celui qu'on croit.
           <div
-            className="pointer-events-none fixed z-50 max-w-64 rounded-md border border-border bg-card px-3 py-1.5 text-sm shadow-lg"
+            className="pointer-events-none fixed z-50 max-w-64 rounded-md border border-line bg-panel px-3 py-1.5 text-sm shadow-lg"
             style={{ left: drag.x + 14, top: drag.y + 14 }}
           >
             <p className="truncate font-medium">{drag.title}</p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted">
               {drag.day === undefined
                 ? 'Lâcher sur un jour'
                 : drag.day === null

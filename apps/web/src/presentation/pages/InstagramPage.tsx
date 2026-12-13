@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom';
-import { AlertTriangle, Instagram, RefreshCw } from 'lucide-react';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { Instagram } from '../components/icons/BrandIcons.ts';
 import {
   useCollectInstagram,
   useInstagramOverview,
 } from '../../application/instagram/usecases/useInstagram.ts';
 import { useFilters } from '../hooks/useFilters.tsx';
 import { tokenWarning } from '../../domain/instagram/entities/Instagram.ts';
-import { Button } from '../components/ui/button.tsx';
-import { Card } from '../components/ui/card.tsx';
+import { Button } from '../components/vibe/button.tsx';
+import { Card } from '../components/vibe/card.tsx';
 import { cn } from '../../shared/cn.ts';
 import { Block } from '../dashboard/Block.tsx';
 
@@ -53,9 +54,9 @@ export const InstagramPage = () => {
       <div className="space-y-4">
         <h1 className="hidden text-lg font-semibold lg:block">Instagram</h1>
         <Card className="space-y-3 p-6 text-center">
-          <Instagram className="mx-auto h-8 w-8 text-muted-foreground" />
+          <Instagram className="mx-auto h-8 w-8 text-muted" />
           <p className="text-sm font-medium">Aucun compte Instagram connecté</p>
-          <p className="mx-auto max-w-lg text-sm text-muted-foreground">
+          <p className="mx-auto max-w-lg text-sm text-muted">
             Connecte un compte Business ou Creator par l’API Graph (Meta for Developers) : abonnés,
             stories, portée et publications sont relevés chaque heure.
           </p>
@@ -72,7 +73,7 @@ export const InstagramPage = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="hidden lg:block">
           <h1 className="text-lg font-semibold">Instagram</h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted">
             {accounts.map((account) => `@${account.username}`).join(', ') || 'Aucun compte'}
           </p>
         </div>

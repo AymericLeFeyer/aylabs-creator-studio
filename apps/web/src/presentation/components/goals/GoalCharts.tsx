@@ -40,7 +40,7 @@ import { useGoalValue } from './goalFormat.ts';
 const toTime = (date: string) => Date.parse(`${date}T00:00:00Z`);
 const fromTime = (time: number) => new Date(time).toISOString().slice(0, 10);
 
-const tooltipBox = 'rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-md';
+const tooltipBox = 'rounded-lg border border-line bg-overlay px-3 py-2 text-xs shadow-md';
 
 const pct = (goal: GoalView, value: number) =>
   goal.targetValue === goal.startValue
@@ -70,7 +70,7 @@ export const GoalsProgressChart = ({
 
   if (rows.length === 0) {
     return (
-      <p className="py-10 text-center text-sm text-muted-foreground">
+      <p className="py-10 text-center text-sm text-muted">
         Aucune mesure encore : la courbe démarre à la date de départ des objectifs.
       </p>
     );
@@ -79,7 +79,7 @@ export const GoalsProgressChart = ({
   return (
     <ResponsiveContainer width="100%" height={height}>
       <LineChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
         <XAxis
           dataKey="time"
           type="number"
@@ -87,24 +87,22 @@ export const GoalsProgressChart = ({
           domain={['dataMin', 'dataMax']}
           tickFormatter={(time: number) => formatDate(fromTime(time))}
           tick={{ fontSize: 11 }}
-          stroke="var(--muted-foreground)"
+          stroke="var(--muted)"
           minTickGap={48}
         />
         <YAxis
           tickFormatter={(value: number) => `${value} %`}
           tick={{ fontSize: 11 }}
-          stroke="var(--muted-foreground)"
+          stroke="var(--muted)"
           width={48}
         />
-        <ReferenceLine y={100} stroke="var(--muted-foreground)" strokeDasharray="4 4" />
+        <ReferenceLine y={100} stroke="var(--muted)" strokeDasharray="4 4" />
         <Tooltip
           content={({ active, payload, label }) => {
             if (!active || !payload?.length) return null;
             return (
               <div className={tooltipBox}>
-                <p className="mb-1 text-[11px] text-muted-foreground">
-                  {formatDate(fromTime(Number(label)))}
-                </p>
+                <p className="mb-1 text-[11px] text-muted">{formatDate(fromTime(Number(label)))}</p>
                 {payload.map((entry) => {
                   const goal = goals.find((item) => item.id === entry.dataKey);
                   if (!goal) return null;
@@ -145,10 +143,7 @@ export const GoalsProgressChart = ({
 const currentPct = (goal: GoalView) => Math.max(0, Math.round((goal.progress ?? 0) * 1000) / 10);
 
 const EmptyChart = ({ height }: { height: number }) => (
-  <p
-    className="flex items-center justify-center text-center text-sm text-muted-foreground"
-    style={{ height }}
-  >
+  <p className="flex items-center justify-center text-center text-sm text-muted" style={{ height }}>
     Aucune mesure encore : les objectifs démarrent à leur date de départ.
   </p>
 );
@@ -176,25 +171,25 @@ export const GoalsBarChart = ({ goals, height = 260 }: { goals: GoalView[]; heig
         margin={{ top: 4, right: 12, bottom: 0, left: 0 }}
         barGap={2}
       >
-        <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" horizontal={false} />
         <XAxis
           type="number"
           domain={[0, Math.ceil(max / 10) * 10]}
           tickFormatter={(value: number) => `${value} %`}
           tick={{ fontSize: 11 }}
-          stroke="var(--muted-foreground)"
+          stroke="var(--muted)"
         />
         <YAxis
           type="category"
           dataKey="name"
           width={120}
           tick={{ fontSize: 11 }}
-          stroke="var(--muted-foreground)"
+          stroke="var(--muted)"
           tickFormatter={(value: string) => (value.length > 18 ? `${value.slice(0, 17)}…` : value)}
         />
-        <ReferenceLine x={100} stroke="var(--muted-foreground)" strokeDasharray="4 4" />
+        <ReferenceLine x={100} stroke="var(--muted)" strokeDasharray="4 4" />
         <Tooltip
-          cursor={{ fill: 'var(--muted)', opacity: 0.4 }}
+          cursor={{ fill: 'var(--panel-2)', opacity: 0.4 }}
           content={({ active, payload }) => {
             if (!active || !payload?.length) return null;
             const row = payload[0]!.payload as (typeof rows)[number];
@@ -202,7 +197,7 @@ export const GoalsBarChart = ({ goals, height = 260 }: { goals: GoalView[]; heig
               <div className={tooltipBox}>
                 <p className="mb-1 font-medium">{row.name}</p>
                 <p className="tabular">Progression : {row.progress} %</p>
-                <p className="tabular text-muted-foreground">Temps écoulé : {row.elapsed} %</p>
+                <p className="tabular text-muted">Temps écoulé : {row.elapsed} %</p>
               </div>
             );
           }}
@@ -214,7 +209,7 @@ export const GoalsBarChart = ({ goals, height = 260 }: { goals: GoalView[]; heig
         </Bar>
         <Bar
           dataKey="elapsed"
-          fill="var(--muted-foreground)"
+          fill="var(--muted)"
           fillOpacity={0.35}
           radius={[0, 4, 4, 0]}
           barSize={6}
@@ -232,7 +227,7 @@ export const GoalsBarChart = ({ goals, height = 260 }: { goals: GoalView[]; heig
 const DonutValue = ({ goal }: { goal: GoalView }) => {
   const value = useGoalValue(goal);
   return (
-    <p className="text-[11px] tabular text-muted-foreground">
+    <p className="text-[11px] tabular text-muted">
       {value(goal.current)} / {value(goal.targetValue)}
     </p>
   );
@@ -268,7 +263,7 @@ export const GoalsDonuts = ({ goals }: { goals: GoalView[] }) => {
                     isAnimationActive={false}
                   >
                     <Cell fill={goal.color} />
-                    <Cell fill="var(--muted)" />
+                    <Cell fill="var(--panel-2)" />
                   </Pie>
                 </PieChart>
               </ResponsiveContainer>
@@ -339,7 +334,7 @@ export const GoalsRadialChart = ({
             <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
             <RadialBar
               dataKey="value"
-              background={{ fill: 'var(--muted)' }}
+              background={{ fill: 'var(--panel-2)' }}
               cornerRadius={8}
               isAnimationActive={false}
               className="cursor-pointer"
@@ -364,9 +359,7 @@ export const GoalsRadialChart = ({
               <GoalValueText goal={selected} className="text-[11px] font-medium tabular" />
             </div>
           ) : (
-            <span className="max-w-[30%] text-center text-[11px] text-muted-foreground">
-              Touche un anneau
-            </span>
+            <span className="max-w-[30%] text-center text-[11px] text-muted">Touche un anneau</span>
           )}
         </div>
       </div>
@@ -381,8 +374,8 @@ export const GoalsRadialChart = ({
                 onClick={() => toggle(goal.id)}
                 aria-pressed={active}
                 className={cn(
-                  'flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left transition-colors hover:bg-muted',
-                  active && 'bg-muted',
+                  'flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left transition-colors hover:bg-panel-2',
+                  active && 'bg-panel-2',
                   selected && !active && 'opacity-50',
                 )}
               >
@@ -391,9 +384,7 @@ export const GoalsRadialChart = ({
                   style={{ backgroundColor: row.fill }}
                 />
                 <span className="min-w-0 flex-1 truncate">{row.name}</span>
-                {active && (
-                  <GoalValueText goal={goal} className="shrink-0 tabular text-muted-foreground" />
-                )}
+                {active && <GoalValueText goal={goal} className="shrink-0 tabular text-muted" />}
                 <span className="shrink-0 font-semibold tabular">{row.real} %</span>
               </button>
             </li>

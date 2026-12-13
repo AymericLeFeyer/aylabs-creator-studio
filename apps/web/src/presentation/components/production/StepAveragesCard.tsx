@@ -1,7 +1,7 @@
 import { Hourglass } from 'lucide-react';
 import type { StepTimeAverage } from '../../../domain/production/entities/ProductionOverview.ts';
 import { formatDuration } from '../../../domain/production/entities/TimeEntry.ts';
-import { Card, CardContent, CardHeader, CardDescription, CardTitle } from '../ui/card.tsx';
+import { Card, CardContent, CardHeader, CardDescription, CardTitle } from '../vibe/card.tsx';
 
 interface StepAveragesCardProps {
   averages: StepTimeAverage[];
@@ -30,7 +30,7 @@ export const StepAveragesCard = ({ averages, video, publishedLabel }: StepAverag
           <Hourglass className="h-4 w-4" />
           Temps moyen par étape
         </CardTitle>
-        <CardDescription className="text-xs text-muted-foreground">
+        <CardDescription className="text-xs text-muted">
           {video
             ? `${publishedLabel} prend ${formatDuration(video.minutes)} au total, en moyenne sur ${video.videos}.`
             : 'Temps chronométré, sur les étapes terminées.'}
@@ -38,7 +38,7 @@ export const StepAveragesCard = ({ averages, video, publishedLabel }: StepAverag
       </CardHeader>
       <CardContent className="space-y-2">
         {averages.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted">
             Pas encore assez de temps mesuré : une étape compte dès qu'elle est terminée sur une
             vidéo où du temps a été enregistré.
           </p>
@@ -52,12 +52,10 @@ export const StepAveragesCard = ({ averages, video, publishedLabel }: StepAverag
                   title={`Moyenne sur ${average.videos} vidéo(s) où l'étape est terminée`}
                 >
                   {formatDuration(average.averageMinutes)}
-                  <span className="ml-1 text-xs font-normal text-muted-foreground">
-                    · {average.videos}
-                  </span>
+                  <span className="ml-1 text-xs font-normal text-muted">· {average.videos}</span>
                 </span>
               </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+              <div className="h-1.5 overflow-hidden rounded-full bg-panel-2">
                 <div
                   className="h-full rounded-full"
                   style={{

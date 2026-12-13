@@ -17,7 +17,7 @@ const ICONS: Record<Exclude<CommentStatus, 'new'>, LucideIcon> = {
 const ACTIVE: Record<Exclude<CommentStatus, 'new'>, string> = {
   encouraging: 'bg-[var(--positive)]/15 text-[var(--positive)] border-[var(--positive)]/40',
   idea: 'bg-[var(--cash)]/15 text-[var(--cash)] border-[var(--cash)]/40',
-  ignored: 'bg-muted text-muted-foreground border-border',
+  ignored: 'bg-panel-2 text-muted border-line',
 };
 
 /**
@@ -59,10 +59,10 @@ export const CommentStatusPicker = ({
           onClick={() => onChange(active ? 'new' : decision)}
           className={cn(
             'inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs font-medium transition-colors',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hud disabled:opacity-50',
             active
               ? ACTIVE[decision]
-              : 'border-transparent text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+              : 'border-transparent text-muted hover:bg-panel-2 hover:text-text',
           )}
         >
           <Icon className="h-3.5 w-3.5" />

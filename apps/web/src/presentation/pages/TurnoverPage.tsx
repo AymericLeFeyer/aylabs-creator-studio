@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs.tsx';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/vibe/tabs.tsx';
 import { Block } from '../dashboard/Block.tsx';
 
 const TABS = ['synthese', 'revenus', 'depenses'] as const;
@@ -23,7 +23,7 @@ export const TurnoverPage = () => {
     <div className="space-y-4">
       <div className="hidden lg:block">
         <h1 className="text-lg font-semibold">Chiffre d'affaires</h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted">
           Ce qui rentre, ce qui sort, et la soustraction des deux — sur la période choisie en haut.
         </p>
       </div>

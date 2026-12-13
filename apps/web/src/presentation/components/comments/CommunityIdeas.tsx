@@ -4,8 +4,8 @@ import {
   useSetCommentStatus,
 } from '../../../application/comment/usecases/useComments.ts';
 import { formatDate, formatNumber } from '../../../shared/format.ts';
-import { Button } from '../ui/button.tsx';
-import { Card } from '../ui/card.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card } from '../vibe/card.tsx';
 import { EmptyState } from '../EmptyState.tsx';
 import { CommentAuthor } from './CommentAuthor.tsx';
 import { CommentVideoLink } from './CommentVideoLink.tsx';
@@ -46,7 +46,7 @@ export const CommunityIdeas = () => {
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-muted">
         <span className="font-semibold text-[var(--cash)]">{formatNumber(comments.length)}</span>{' '}
         proposition(s), de la plus récente à la plus ancienne.
       </p>
@@ -64,7 +64,7 @@ export const CommunityIdeas = () => {
             <div className="min-w-0 flex-1">
               <p className="text-sm whitespace-pre-line">{comment.text}</p>
 
-              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
                 <CommentAuthor comment={comment} size={18} />
                 <span className="font-medium">{comment.authorName}</span>
                 <span aria-hidden>·</span>
@@ -89,7 +89,7 @@ export const CommunityIdeas = () => {
             <Button
               variant="ghost"
               size="icon"
-              className="h-7 w-7 shrink-0 text-muted-foreground"
+              className="h-7 w-7 shrink-0 text-muted"
               disabled={setStatus.isPending}
               title="Écarter cette proposition"
               onClick={() => setStatus.mutate({ id: comment.id, status: 'ignored' })}

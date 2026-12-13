@@ -7,13 +7,8 @@
       au ras de la barre gestuelle et réserver l'espace elle-même — c'est ce que
       font `--bottom-nav` et le `padding-top` de l'en-tête. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
-
-    <!-- La couleur de la barre système suit le thème réel : une seule valeur ferait
-         une barre blanche au-dessus d'une application sombre, ou l'inverse. Le
-         manifeste, lui, ne peut en porter qu'une (celle du thème par défaut). -->
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0a" />
+    <!-- Thème (sombre / clair), `theme-color` et `color-scheme` : posés par le plugin Vite de
+         Vibe Design avant le premier rendu (`/vibe-theme.js`). -->
 
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />

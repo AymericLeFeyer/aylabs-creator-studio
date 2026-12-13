@@ -8,10 +8,10 @@ import {
 } from '../../../application/branding/usecases/useBranding.ts';
 import { brandingIconUrl, DEFAULT_APP_NAME } from '../../../domain/branding/entities/Branding.ts';
 import { renderLogoIcons } from '../../../infrastructure/branding/renderLogoIcons.ts';
-import { Button } from '../ui/button.tsx';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card.tsx';
-import { Input } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card, CardContent, CardHeader, CardTitle } from '../vibe/card.tsx';
+import { Input } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
 
 /** Au-delà, l'image est sûrement une photo pleine résolution : le canevas la réduirait de toute façon. */
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -70,7 +70,7 @@ export const BrandingSettings = () => {
     <div className="space-y-4">
       <div>
         <h2 className="font-semibold">Personnalisation</h2>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted">
           Le nom et le logo de l’application : onglet du navigateur, menu, et application installée
           sur l’écran d’accueil. Les mêmes sur tous tes appareils.
         </p>
@@ -100,12 +100,12 @@ export const BrandingSettings = () => {
                 }
               }}
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted">
               Vide, l’application reprend « {DEFAULT_APP_NAME} ». Sur l’écran d’accueil d’un
               téléphone, au-delà d’une douzaine de caractères le nom est coupé.
             </p>
             {updateName.isError && (
-              <p className="text-xs text-destructive">Le nom n’a pas pu être enregistré.</p>
+              <p className="text-xs text-bad">Le nom n’a pas pu être enregistré.</p>
             )}
           </CardContent>
         </Card>
@@ -121,12 +121,12 @@ export const BrandingSettings = () => {
               <img
                 src={brandingIconUrl(branding, 'icon-192')}
                 alt="Logo actuel"
-                className="h-16 w-16 rounded-lg border border-border object-contain p-1"
+                className="h-16 w-16 rounded-lg border border-line object-contain p-1"
               />
               <img
                 src={brandingIconUrl(branding, 'apple-180')}
                 alt="Icône d’écran d’accueil"
-                className="h-16 w-16 rounded-2xl border border-border object-contain"
+                className="h-16 w-16 rounded-2xl border border-line object-contain"
               />
               <div className="flex flex-col gap-2">
                 <Button
@@ -162,16 +162,16 @@ export const BrandingSettings = () => {
                 }}
               />
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted">
               Une image carrée d’au moins 512 px, idéalement sur fond transparent. Elle est recadrée
               sans être rognée : un logo en longueur se centre dans le carré.
             </p>
-            {error && <p className="text-xs text-destructive">{error}</p>}
+            {error && <p className="text-xs text-bad">{error}</p>}
           </CardContent>
         </Card>
       </div>
 
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted">
         Application déjà installée : l’onglet et le menu changent tout de suite, l’icône et le nom
         de l’écran d’accueil, eux, dépendent du téléphone. Android les met à jour tout seul au bout
         de quelques heures ou jours ; sur iPhone, il faut retirer l’application de l’écran d’accueil

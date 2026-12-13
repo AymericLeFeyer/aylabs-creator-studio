@@ -12,7 +12,7 @@ export const AiSettingsPage = () => {
     <div className="space-y-5">
       <div className="max-w-3xl">
         <h2 className="text-lg font-semibold">Assistant IA</h2>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted">
           Sert à la boîte mail, aux fiches de vidéo et aux miniatures. Le contenu concerné n’est
           transmis au fournisseur qu’à la demande, et l’envoi d’un mail demande toujours ta
           confirmation. Désactive un fournisseur que tu n’utilises pas : il disparaît des choix.
@@ -33,7 +33,7 @@ export const AiSettingsPage = () => {
           <TaskRouting view={data} />
         </>
       ) : (
-        <p className="text-sm text-muted-foreground">Chargement…</p>
+        <p className="text-sm text-muted">Chargement…</p>
       )}
     </div>
   );

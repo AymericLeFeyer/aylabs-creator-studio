@@ -5,10 +5,10 @@ import {
   useUpdateMailSettings,
 } from '../../../application/mail/usecases/useMails.ts';
 import type { MailSettingsView } from '../../../domain/mail/entities/Mail.ts';
-import { Button } from '../ui/button.tsx';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card.tsx';
-import { Checkbox } from '../ui/checkbox.tsx';
-import { Input } from '../ui/input.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../vibe/card.tsx';
+import { Checkbox } from '../vibe/checkbox.tsx';
+import { Input } from '../vibe/input.tsx';
 
 /**
  * Les adresses suivies. Une boîte Proton (Bridge) mélange toutes les adresses du compte dans
@@ -59,23 +59,23 @@ export const MailAddressesCard = ({ view }: { view: MailSettingsView }) => {
       </CardHeader>
       <CardContent className="space-y-3">
         {isLoading ? (
-          <p className="text-sm text-muted-foreground">Chargement…</p>
+          <p className="text-sm text-muted">Chargement…</p>
         ) : rows.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted">
             Aucune adresse vue pour l’instant : elles apparaîtront après le premier relevé.
           </p>
         ) : (
           <ul className="max-h-80 space-y-1 overflow-y-auto">
             {rows.map((row) => (
               <li key={row.address}>
-                <label className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent">
+                <label className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-panel-2">
                   <Checkbox
                     checked={selected.has(row.address)}
                     disabled={update.isPending}
                     onCheckedChange={(checked) => toggle(row.address, checked === true)}
                   />
                   <span className="min-w-0 flex-1 truncate">{row.address}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground">
+                  <span className="shrink-0 text-xs text-muted">
                     {row.received > 0 && `${row.received} reçu${row.received > 1 ? 's' : ''}`}
                     {row.received > 0 && row.sent > 0 && ' · '}
                     {row.sent > 0 && `${row.sent} envoyé${row.sent > 1 ? 's' : ''}`}
@@ -98,7 +98,7 @@ export const MailAddressesCard = ({ view }: { view: MailSettingsView }) => {
             Ajouter
           </Button>
         </div>
-        {update.error && <p className="text-sm text-destructive">{update.error.message}</p>}
+        {update.error && <p className="text-sm text-bad">{update.error.message}</p>}
       </CardContent>
     </Card>
   );

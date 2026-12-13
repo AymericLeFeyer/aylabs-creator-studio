@@ -7,8 +7,8 @@ import {
 import type { ProductionFormat } from '../../domain/production/entities/Production.ts';
 import { FORMAT_ROUTES } from '../../domain/production/entities/Production.ts';
 import { usePreferences } from '../hooks/usePreferences.ts';
-import { Button } from '../components/ui/button.tsx';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs.tsx';
+import { Button } from '../components/vibe/button.tsx';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/vibe/tabs.tsx';
 import { EmptyState } from '../components/EmptyState.tsx';
 import { PageAlerts } from '../components/PageAlerts.tsx';
 import { Fab } from '../components/Fab.tsx';
@@ -58,7 +58,7 @@ export const ProductionPage = ({ format }: { format: ProductionFormat }) => {
       <div className="hidden flex-wrap items-center justify-between gap-3 lg:flex">
         <div>
           <h1 className="text-lg font-semibold">{copy.title}</h1>
-          <p className="text-sm text-muted-foreground">{copy.subtitle}</p>
+          <p className="text-sm text-muted">{copy.subtitle}</p>
         </div>
         <Button size="sm" onClick={openCreate}>
           <Plus className="h-4 w-4" />

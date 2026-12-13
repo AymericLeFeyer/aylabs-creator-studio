@@ -7,7 +7,6 @@ import {
   ChevronDown,
   FileText,
   ImagePlus,
-  Instagram,
   KeyRound,
   Link2,
   ListOrdered,
@@ -16,11 +15,11 @@ import {
   Palette,
   SlidersHorizontal,
   Wallet,
-  Youtube,
   type LucideIcon,
   Mail,
   Sparkles,
 } from 'lucide-react';
+import { Instagram, Youtube } from '../components/icons/BrandIcons.ts';
 import { useAnalytics } from '../../application/analytics/usecases/useAnalytics.ts';
 import { useAiSettings } from '../../application/ai/usecases/useAi.ts';
 import { aiCreditBadge } from '../navBadges.ts';
@@ -28,17 +27,17 @@ import { NavBadgePill } from '../components/NavBadgePill.tsx';
 import { useAnalyticsParams, useFilters } from '../hooks/useFilters.tsx';
 import { usePreferences } from '../hooks/usePreferences.ts';
 import { ThemeToggle } from '../components/ThemeToggle.tsx';
-import { Button } from '../components/ui/button.tsx';
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card.tsx';
-import { Checkbox } from '../components/ui/checkbox.tsx';
-import { Label } from '../components/ui/label.tsx';
+import { Button } from '../components/vibe/button.tsx';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/vibe/card.tsx';
+import { Checkbox } from '../components/vibe/checkbox.tsx';
+import { Label } from '../components/vibe/label.tsx';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from '../components/ui/dropdown-menu.tsx';
+} from '../components/vibe/dropdown-menu.tsx';
 import { ChannelsPage } from './ChannelsPage.tsx';
 import { CategoriesPage } from './CategoriesPage.tsx';
 import { StepsPage } from './StepsPage.tsx';
@@ -225,7 +224,7 @@ export const SettingsPage = () => {
     <div className="space-y-4">
       <div className="hidden lg:block">
         <h1 className="text-lg font-semibold">Paramètres</h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted">
           Les référentiels de l’outil et la façon dont il s’affiche, rangés comme le menu.
         </p>
       </div>
@@ -238,11 +237,11 @@ export const SettingsPage = () => {
               <span className="flex min-w-0 items-center gap-2">
                 <ActiveIcon className="h-4 w-4 shrink-0" />
                 <span className="truncate">
-                  <span className="text-muted-foreground">{active.group.label} · </span>
+                  <span className="text-muted">{active.group.label} · </span>
                   {active.entry.label}
                 </span>
               </span>
-              <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <ChevronDown className="h-4 w-4 shrink-0 text-muted" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent
@@ -256,9 +255,9 @@ export const SettingsPage = () => {
                   <DropdownMenuItem
                     key={entry.id}
                     onSelect={() => select(entry.id)}
-                    className={cn(entry.id === active.entry.id && 'bg-secondary')}
+                    className={cn(entry.id === active.entry.id && 'bg-panel-2')}
                   >
-                    <entry.icon className="h-4 w-4 text-muted-foreground" />
+                    <entry.icon className="h-4 w-4 text-muted" />
                     <span className="flex-1">{entry.label}</span>
                     <NavBadgePill badge={entryBadge(entry.id)} />
                   </DropdownMenuItem>
@@ -276,7 +275,7 @@ export const SettingsPage = () => {
           <div className="sticky top-[calc(var(--app-header)+1.5rem)] flex flex-col gap-3">
             {GROUPS.map((group) => (
               <div key={group.label} className="flex flex-col gap-0.5">
-                <p className="px-2.5 pb-1 text-[0.68rem] font-semibold tracking-wide text-muted-foreground uppercase">
+                <p className="px-2.5 pb-1 text-[0.68rem] font-semibold tracking-wide text-muted uppercase">
                   {group.label}
                 </p>
                 {group.entries.map((entry) => (
@@ -288,8 +287,8 @@ export const SettingsPage = () => {
                     className={cn(
                       'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-sm font-medium transition-colors',
                       entry.id === active.entry.id
-                        ? 'bg-secondary text-secondary-foreground'
-                        : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                        ? 'bg-panel-2 text-text'
+                        : 'text-muted hover:bg-panel-2 hover:text-text',
                     )}
                   >
                     <entry.icon className="h-4 w-4 shrink-0" />
@@ -342,7 +341,7 @@ const AppSettings = () => {
         <Label htmlFor={id} className="font-normal">
           {label}
         </Label>
-        <p className="text-xs text-muted-foreground">{hint}</p>
+        <p className="text-xs text-muted">{hint}</p>
       </div>
     </div>
   );
@@ -351,7 +350,7 @@ const AppSettings = () => {
     <div className="space-y-4">
       <div>
         <h2 className="font-semibold">Général</h2>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted">
           Comment l’outil se présente, et ce qu’il accepte de laisser voir.
         </p>
       </div>
@@ -398,7 +397,7 @@ const AppSettings = () => {
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-0.5">
                 <Label className="font-normal">Thème</Label>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-muted">
                   Système par défaut : il suit celui de l'appareil. Se change aussi depuis le bas du
                   menu de gauche.
                 </p>

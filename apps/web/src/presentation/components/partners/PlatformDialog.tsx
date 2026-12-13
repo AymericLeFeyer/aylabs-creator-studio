@@ -5,7 +5,7 @@ import {
   useUpdatePlatform,
 } from '../../../application/affiliate/usecases/usePlatforms.ts';
 import type { AffiliatePlatform } from '../../../domain/affiliate/entities/AffiliatePlatform.ts';
-import { Button } from '../ui/button.tsx';
+import { Button } from '../vibe/button.tsx';
 import {
   Dialog,
   DialogContent,
@@ -13,9 +13,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
-import { Input, Textarea } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
+} from '../vibe/dialog.tsx';
+import { Input, Textarea } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
 import { cn } from '../../../shared/cn.ts';
 
 const EMPTY = { name: '', description: '', url: '', imageUrl: '', color: '#64748b', notes: '' };
@@ -165,7 +165,7 @@ export const PlatformDialog = ({ open, onOpenChange, platform }: PlatformDialogP
           <div className="space-y-1.5">
             <Label>Marques disponibles sur cette plateforme</Label>
             {brands.length === 0 ? (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted">
                 Aucune marque enregistrée. Elles se créent dans Admin → Marques, ou depuis un
                 produit et une sponso.
               </p>
@@ -182,8 +182,8 @@ export const PlatformDialog = ({ open, onOpenChange, platform }: PlatformDialogP
                       className={cn(
                         'flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors',
                         selected
-                          ? 'border-transparent text-foreground'
-                          : 'border-dashed border-border text-muted-foreground hover:border-solid hover:text-foreground',
+                          ? 'border-transparent text-text'
+                          : 'border-dashed border-line text-muted hover:border-solid hover:text-text',
                       )}
                       style={selected ? { backgroundColor: `${brand.color}26` } : undefined}
                     >
@@ -198,7 +198,7 @@ export const PlatformDialog = ({ open, onOpenChange, platform }: PlatformDialogP
                 })}
               </div>
             )}
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted">
               Facultatif. Une marque peut être présente sur plusieurs plateformes.
             </p>
           </div>
@@ -213,7 +213,7 @@ export const PlatformDialog = ({ open, onOpenChange, platform }: PlatformDialogP
             />
           </div>
 
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error && <p className="text-sm text-bad">{error}</p>}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

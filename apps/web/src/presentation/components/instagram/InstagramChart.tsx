@@ -52,7 +52,7 @@ export const InstagramChart = ({ series }: { series: InstagramSeriesPoint[] }) =
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center rounded-md border border-border p-0.5">
+        <div className="flex items-center rounded-md border border-line p-0.5">
           {TABS.map((entry) => (
             <button
               key={entry.id}
@@ -61,18 +61,14 @@ export const InstagramChart = ({ series }: { series: InstagramSeriesPoint[] }) =
               title={entry.hint}
               className={cn(
                 'rounded px-2.5 py-1 text-xs font-medium transition-colors',
-                tab === entry.id
-                  ? 'bg-secondary text-secondary-foreground'
-                  : 'text-muted-foreground hover:text-foreground',
+                tab === entry.id ? 'bg-panel-2 text-text' : 'text-muted hover:text-text',
               )}
             >
               {entry.label}
             </button>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">
-          {TABS.find((entry) => entry.id === tab)?.hint}
-        </p>
+        <p className="text-xs text-muted">{TABS.find((entry) => entry.id === tab)?.hint}</p>
       </div>
 
       {tab === 'activity' ? (
@@ -124,7 +120,7 @@ const FollowersChart = ({ series, kind }: FollowersChartProps) => {
 
   if (empty) {
     return (
-      <p className="py-12 text-center text-sm text-muted-foreground">
+      <p className="py-12 text-center text-sm text-muted">
         {kind === 'followers'
           ? 'Aucun relevé d’abonnés sur cette période.'
           : 'Il faut deux relevés pour mesurer un gain.'}
@@ -134,25 +130,25 @@ const FollowersChart = ({ series, kind }: FollowersChartProps) => {
 
   const axes = (
     <>
-      <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+      <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
       <XAxis
         dataKey="date"
         tickFormatter={(value: string) => formatDate(value)}
         tick={{ fontSize: 11 }}
-        stroke="var(--muted-foreground)"
+        stroke="var(--muted)"
         minTickGap={24}
       />
       {/* Contenu écrit à la main plutôt que `formatter` : c'est le pattern des autres
           graphiques du projet. */}
       <Tooltip
-        cursor={{ fill: 'var(--muted)', opacity: 0.4 }}
+        cursor={{ fill: 'var(--panel-2)', opacity: 0.4 }}
         content={({ active, payload, label }) => {
           if (!active || !payload?.length) return null;
           const value = payload[0]?.value;
           return (
-            <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-md">
-              <p className="mb-1 text-[11px] text-muted-foreground">{formatDate(String(label))}</p>
-              <p className="font-semibold tabular text-popover-foreground">
+            <div className="rounded-lg border border-line bg-overlay px-3 py-2 text-xs shadow-md">
+              <p className="mb-1 text-[11px] text-muted">{formatDate(String(label))}</p>
+              <p className="font-semibold tabular text-text">
                 {typeof value !== 'number'
                   ? '—'
                   : kind === 'gained'
@@ -175,7 +171,7 @@ const FollowersChart = ({ series, kind }: FollowersChartProps) => {
             domain={domain}
             allowDecimals={false}
             tick={{ fontSize: 11 }}
-            stroke="var(--muted-foreground)"
+            stroke="var(--muted)"
             width={48}
           />
           {/* `connectNulls` : un jour sans relevé ne doit pas briser la courbe. */}
@@ -191,12 +187,7 @@ const FollowersChart = ({ series, kind }: FollowersChartProps) => {
       ) : (
         <BarChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
           {axes}
-          <YAxis
-            allowDecimals={false}
-            tick={{ fontSize: 11 }}
-            stroke="var(--muted-foreground)"
-            width={48}
-          />
+          <YAxis allowDecimals={false} tick={{ fontSize: 11 }} stroke="var(--muted)" width={48} />
           <Bar dataKey="gained" radius={[3, 3, 0, 0]}>
             {/* Une perte d'abonnés se lit en rouge : c'est l'information du jour. */}
             {rows.map((row) => (

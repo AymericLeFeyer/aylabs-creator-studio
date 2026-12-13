@@ -31,7 +31,7 @@ export const ThemeToggle = ({ compact = false }: { compact?: boolean }) => {
         type="button"
         onClick={() => setPreference(next.value)}
         aria-label={`Thème : ${current.label} (clic → ${next.label})`}
-        className="group relative flex items-center justify-center rounded-md px-2.5 py-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        className="group relative flex items-center justify-center rounded-md px-2.5 py-2 text-muted transition-colors hover:bg-panel-2 hover:text-text"
       >
         <current.icon className="h-4 w-4 shrink-0" />
         <CompactTooltip label={`Thème : ${current.label} (clic → ${next.label})`} />
@@ -40,9 +40,9 @@ export const ThemeToggle = ({ compact = false }: { compact?: boolean }) => {
   }
 
   return (
-    <div className="flex items-center gap-2.5 px-2.5 py-1.5 text-sm font-medium text-muted-foreground">
+    <div className="flex items-center gap-2.5 px-2.5 py-1.5 text-sm font-medium text-muted">
       <span>Thème</span>
-      <div className="ml-auto flex items-center rounded-md border border-border p-0.5">
+      <div className="ml-auto flex items-center rounded-md border border-line p-0.5">
         {OPTIONS.map((option) => (
           <button
             key={option.value}
@@ -53,9 +53,7 @@ export const ThemeToggle = ({ compact = false }: { compact?: boolean }) => {
             aria-pressed={preference === option.value}
             className={cn(
               'flex h-6 w-6 items-center justify-center rounded transition-colors',
-              preference === option.value
-                ? 'bg-secondary text-secondary-foreground'
-                : 'text-muted-foreground hover:text-foreground',
+              preference === option.value ? 'bg-panel-2 text-text' : 'text-muted hover:text-text',
             )}
           >
             <option.icon className="h-3.5 w-3.5" />

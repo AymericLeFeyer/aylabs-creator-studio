@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useNavBadges } from '../hooks/useNavBadges.ts';
 import { formatDate } from '../../shared/format.ts';
-import { Card } from './ui/card.tsx';
+import { Card } from './vibe/card.tsx';
 import { cn } from '../../shared/cn.ts';
 
 /** Au-delà, la liste se replie : elle doit rester un avertissement, pas un tableau. */
@@ -29,7 +29,7 @@ export const PageAlerts = ({ path }: { path: string }) => {
   const hidden = reasons.length - shown.length;
 
   return (
-    <Card className="divide-y divide-border overflow-hidden">
+    <Card className="divide-y divide-line overflow-hidden">
       {shown.map((reason) => {
         const Icon = reason.icon;
         const danger = reason.severity === 'danger';
@@ -37,7 +37,7 @@ export const PageAlerts = ({ path }: { path: string }) => {
           <Link
             key={reason.key}
             to={reason.to}
-            className="flex items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-muted/60"
+            className="flex items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-panel-2/60"
           >
             <span
               className={cn(
@@ -51,12 +51,10 @@ export const PageAlerts = ({ path }: { path: string }) => {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate font-medium">{reason.title}</span>
-              <span className="block truncate text-xs text-muted-foreground">{reason.detail}</span>
+              <span className="block truncate text-xs text-muted">{reason.detail}</span>
             </span>
             {reason.date && (
-              <span className="shrink-0 text-xs tabular text-muted-foreground">
-                {formatDate(reason.date)}
-              </span>
+              <span className="shrink-0 text-xs tabular text-muted">{formatDate(reason.date)}</span>
             )}
           </Link>
         );
@@ -66,7 +64,7 @@ export const PageAlerts = ({ path }: { path: string }) => {
         <button
           type="button"
           onClick={() => setExpanded((value) => !value)}
-          className="w-full px-4 py-2 text-left text-xs text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+          className="w-full px-4 py-2 text-left text-xs text-muted transition-colors hover:bg-panel-2/60 hover:text-text"
         >
           {expanded ? 'Replier' : `et ${hidden} autre(s) point(s) à traiter — tout afficher`}
         </button>

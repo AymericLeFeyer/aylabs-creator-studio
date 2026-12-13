@@ -6,8 +6,8 @@ import {
   useUploadThumbnail,
 } from '../../../application/thumbnail/usecases/useThumbnails.ts';
 import { prepareFinalThumbnail } from '../thumbnails/prepareImage.ts';
-import { Button } from '../ui/button.tsx';
-import { Card, CardContent } from '../ui/card.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card, CardContent } from '../vibe/card.tsx';
 import { WorkspaceCard } from '../thumbnails/WorkspaceCard.tsx';
 import { ThumbnailCard } from '../thumbnails/ThumbnailCard.tsx';
 
@@ -44,7 +44,7 @@ export const ProductionThumbnailsPanel = ({ productionId }: { productionId: stri
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted">
           Enregistrer une miniature coche l’étape « Miniature » de la vidéo.
         </p>
         <div className="flex flex-wrap gap-2">
@@ -80,13 +80,13 @@ export const ProductionThumbnailsPanel = ({ productionId }: { productionId: stri
           </Button>
         </div>
       </div>
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && <p className="text-sm text-bad">{error}</p>}
 
       <WorkspaceCard productionId={productionId} />
 
       {!isLoading && thumbnails.length === 0 ? (
         <Card>
-          <CardContent className="py-8 text-center text-sm text-muted-foreground">
+          <CardContent className="py-8 text-center text-sm text-muted">
             Aucune miniature enregistrée pour cette vidéo.
           </CardContent>
         </Card>

@@ -11,9 +11,9 @@ import {
 import { formatCount } from '../../domain/tiktok/entities/TikTok.ts';
 import { ProviderCredentialsCard } from '../components/integration/ProviderCredentialsCard.tsx';
 import { TikTokConnectionCard } from '../components/tiktok/TikTokConnectionCard.tsx';
-import { Badge } from '../components/ui/badge.tsx';
-import { Button } from '../components/ui/button.tsx';
-import { Card } from '../components/ui/card.tsx';
+import { Badge } from '../components/vibe/badge.tsx';
+import { Button } from '../components/vibe/button.tsx';
+import { Card } from '../components/vibe/card.tsx';
 import { cn } from '../../shared/cn.ts';
 
 /**
@@ -45,7 +45,7 @@ export const TikTokSettingsPage = () => {
     <div className="space-y-4">
       <div>
         <h2 className="font-semibold">TikTok</h2>
-        <p className="max-w-2xl text-sm text-muted-foreground">
+        <p className="max-w-2xl text-sm text-muted">
           Abonnés, coeurs et vidéos sont relevés une fois par jour sur le profil public, sans compte
           développeur.
         </p>
@@ -67,14 +67,14 @@ export const TikTokSettingsPage = () => {
             {collect.isPending ? 'Collecte…' : 'Collecter maintenant'}
           </Button>
           {tiktok.lastError && (
-            <p className="text-sm text-destructive">Dernier échec : {tiktok.lastError}</p>
+            <p className="text-sm text-bad">Dernier échec : {tiktok.lastError}</p>
           )}
         </div>
       )}
-      {collect.error && <p className="text-sm text-destructive">{collect.error.message}</p>}
+      {collect.error && <p className="text-sm text-bad">{collect.error.message}</p>}
 
       {accounts.length === 0 && (
-        <Card className="p-4 text-sm text-muted-foreground">
+        <Card className="p-4 text-sm text-muted">
           {tiktok?.configured
             ? 'Aucun profil suivi pour l’instant : clique « Collecter maintenant » ci-dessus, ou attends le prochain passage de la collecte horaire.'
             : 'Renseigne un profil ci-dessus : il apparaîtra ici après le premier relevé.'}
@@ -105,7 +105,7 @@ export const TikTokSettingsPage = () => {
 
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">@{account.username}</p>
-                <p className="truncate text-xs text-muted-foreground">
+                <p className="truncate text-xs text-muted">
                   {account.latestSnapshot?.followersCount != null
                     ? `${formatCount(account.latestSnapshot.followersCount)} abonnés`
                     : 'Aucun relevé'}
@@ -117,7 +117,7 @@ export const TikTokSettingsPage = () => {
               {account.isArchived && <Badge variant="outline">Archivé</Badge>}
             </div>
 
-            <div className="flex flex-wrap gap-2 border-t border-border pt-3">
+            <div className="flex flex-wrap gap-2 border-t border-line pt-3">
               <Button
                 variant="ghost"
                 size="sm"
@@ -149,7 +149,7 @@ export const TikTokSettingsPage = () => {
                   }
                 }}
               >
-                <Trash2 className="h-4 w-4 text-destructive" />
+                <Trash2 className="h-4 w-4 text-bad" />
               </Button>
             </div>
           </Card>

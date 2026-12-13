@@ -1,7 +1,7 @@
 import { Lightbulb, MessagesSquare, RefreshCw } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { CommentCounts } from '../../../domain/comment/entities/Comment.ts';
-import { Button } from '../ui/button.tsx';
+import { Button } from '../vibe/button.tsx';
 import { cn } from '../../../shared/cn.ts';
 
 export type CommentsView = 'mur' | 'propositions' | 'commentaires';
@@ -109,10 +109,10 @@ const ViewBadge = ({
     title={active ? `${label} — revenir au mur` : label}
     className={cn(
       'relative inline-flex h-9 w-9 items-center justify-center rounded-md border transition-colors',
-      'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+      'focus-visible:ring-2 focus-visible:ring-hud focus-visible:outline-none',
       active
-        ? 'border-border bg-secondary text-secondary-foreground'
-        : 'border-transparent text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+        ? 'border-line bg-panel-2 text-text'
+        : 'border-transparent text-muted hover:bg-panel-2 hover:text-text',
     )}
   >
     <Icon className="h-5 w-5" aria-hidden />

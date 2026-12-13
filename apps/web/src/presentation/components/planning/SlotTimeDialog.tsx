@@ -4,9 +4,9 @@ import type { ProductionSlot } from '../../../domain/production/entities/Product
 import { slotMinutes } from '../../../domain/production/entities/ProductionSlot.ts';
 import { formatMinutes, toMinutes, toTime } from '../../../domain/planning/entities/Planning.ts';
 import { useUpdateSlot } from '../../../application/production/usecases/useProductions.ts';
-import { Button } from '../ui/button.tsx';
-import { Input } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Input } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
 import {
   Dialog,
   DialogContent,
@@ -14,7 +14,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
+} from '../vibe/dialog.tsx';
 
 export interface SlotTimeDialogProps {
   slot: ProductionSlot | null;
@@ -114,7 +114,7 @@ export const SlotTimeDialog = ({ slot, onOpenChange }: SlotTimeDialogProps) => {
             </div>
           </div>
 
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted">
             {duration > 0 ? (
               <>
                 Durée conservée : {formatMinutes(duration)} — fin à{' '}
@@ -132,7 +132,7 @@ export const SlotTimeDialog = ({ slot, onOpenChange }: SlotTimeDialogProps) => {
             )}
           </p>
 
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error && <p className="text-sm text-bad">{error}</p>}
         </div>
 
         <DialogFooter className="sm:justify-between">

@@ -18,7 +18,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '../components/ui/dropdown-menu.tsx';
+} from '../components/vibe/dropdown-menu.tsx';
 import {
   Dialog,
   DialogContent,
@@ -26,10 +26,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../components/ui/dialog.tsx';
-import { Button } from '../components/ui/button.tsx';
-import { Input } from '../components/ui/input.tsx';
-import { Label } from '../components/ui/label.tsx';
+} from '../components/vibe/dialog.tsx';
+import { Button } from '../components/vibe/button.tsx';
+import { Input } from '../components/vibe/input.tsx';
+import { Label } from '../components/vibe/label.tsx';
 import { WIDGET_ICONS } from './widgetIcons.ts';
 
 const WIDTH_LABELS: Record<number, string> = {
@@ -42,7 +42,7 @@ const WIDTH_LABELS: Record<number, string> = {
 };
 
 const toolButton =
-  'flex h-7 items-center gap-1 rounded-md px-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground';
+  'flex h-7 items-center gap-1 rounded-md px-1.5 text-xs text-muted transition-colors hover:bg-panel-2 hover:text-text';
 
 interface WidgetToolbarProps {
   widget: DashboardWidget;
@@ -67,7 +67,7 @@ export const WidgetToolbar = ({ widget, label, heading, onGripDown }: WidgetTool
     update.mutate({ id: widget.id, input });
 
   return (
-    <div className="flex items-center gap-0.5 rounded-t-lg border border-b-0 border-dashed border-primary/50 bg-muted/60 px-1 py-0.5">
+    <div className="flex items-center gap-0.5 rounded-t-lg border border-b-0 border-dashed border-hud/50 bg-panel-2/60 px-1 py-0.5">
       <button
         type="button"
         onPointerDown={onGripDown}
@@ -78,10 +78,7 @@ export const WidgetToolbar = ({ widget, label, heading, onGripDown }: WidgetTool
         <GripVertical className="h-4 w-4" />
       </button>
 
-      <span
-        className="min-w-0 flex-1 truncate px-1 text-[11px] text-muted-foreground"
-        title={label}
-      >
+      <span className="min-w-0 flex-1 truncate px-1 text-[11px] text-muted" title={label}>
         {label}
       </span>
 
@@ -98,10 +95,7 @@ export const WidgetToolbar = ({ widget, label, heading, onGripDown }: WidgetTool
               <DropdownMenuItem
                 key={variant}
                 onSelect={() => patch({ variant })}
-                className={cn(
-                  headingVariant(widget.variant) === variant &&
-                    'bg-secondary text-secondary-foreground',
-                )}
+                className={cn(headingVariant(widget.variant) === variant && 'bg-panel-2 text-text')}
               >
                 {HEADING_VARIANT_LABELS[variant]}
               </DropdownMenuItem>
@@ -140,7 +134,7 @@ export const WidgetToolbar = ({ widget, label, heading, onGripDown }: WidgetTool
                 title={iconLabel}
                 className={cn(
                   'justify-center px-0 py-1.5',
-                  widget.icon === key && 'bg-secondary text-secondary-foreground',
+                  widget.icon === key && 'bg-panel-2 text-text',
                 )}
               >
                 <Icon className="h-4 w-4" />
@@ -163,17 +157,14 @@ export const WidgetToolbar = ({ widget, label, heading, onGripDown }: WidgetTool
             <DropdownMenuItem
               key={width}
               onSelect={() => patch({ width })}
-              className={cn(widget.width === width && 'bg-secondary text-secondary-foreground')}
+              className={cn(widget.width === width && 'bg-panel-2 text-text')}
             >
               {/* Une miniature de la rangée : la largeur se lit mieux qu'elle ne se compte. */}
               <span className="flex h-3 w-12 gap-px" aria-hidden>
                 {WIDGET_WIDTHS.map((cell) => (
                   <span
                     key={cell}
-                    className={cn(
-                      'flex-1 rounded-[1px]',
-                      cell <= width ? 'bg-primary' : 'bg-muted',
-                    )}
+                    className={cn('flex-1 rounded-[1px]', cell <= width ? 'bg-hud' : 'bg-panel-2')}
                   />
                 ))}
               </span>
@@ -185,7 +176,7 @@ export const WidgetToolbar = ({ widget, label, heading, onGripDown }: WidgetTool
 
       <button
         type="button"
-        className={cn(toolButton, 'hover:text-destructive')}
+        className={cn(toolButton, 'hover:text-bad')}
         onClick={() => remove.mutate(widget.id)}
         disabled={pending}
         title={heading ? 'Supprimer ce titre' : 'Retirer du dashboard (le bloc reste sur sa page)'}
@@ -277,7 +268,7 @@ const WidgetTextDialog = ({
               disabled={hideDescription}
               onChange={(event) => setDescription(event.target.value)}
             />
-            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+            <label className="flex items-center gap-2 text-xs text-muted">
               <input
                 type="checkbox"
                 checked={hideDescription}

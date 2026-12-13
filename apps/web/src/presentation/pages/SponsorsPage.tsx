@@ -17,7 +17,7 @@ export const SponsorsPage = () => (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="hidden lg:block">
         <h1 className="text-lg font-semibold">Sponsors</h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted">
           Une sponso payée alimente tes revenus automatiquement — pas de double saisie, et pas de
           double comptage.
         </p>

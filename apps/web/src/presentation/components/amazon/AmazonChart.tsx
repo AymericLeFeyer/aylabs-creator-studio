@@ -92,7 +92,7 @@ export const AmazonChart = ({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center rounded-md border border-border p-0.5">
+        <div className="flex items-center rounded-md border border-line p-0.5">
           {TABS.map((entry) => (
             <button
               key={entry.id}
@@ -101,22 +101,18 @@ export const AmazonChart = ({
               title={entry.hint}
               className={cn(
                 'rounded px-2.5 py-1 text-xs font-medium transition-colors',
-                tab === entry.id
-                  ? 'bg-secondary text-secondary-foreground'
-                  : 'text-muted-foreground hover:text-foreground',
+                tab === entry.id ? 'bg-panel-2 text-text' : 'text-muted hover:text-text',
               )}
             >
               {entry.label}
             </button>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">
-          {TABS.find((entry) => entry.id === tab)?.hint}
-        </p>
+        <p className="text-xs text-muted">{TABS.find((entry) => entry.id === tab)?.hint}</p>
       </div>
 
       {empty ? (
-        <p className="py-12 text-center text-sm text-muted-foreground">
+        <p className="py-12 text-center text-sm text-muted">
           {tab === 'months'
             ? 'Aucun relevé pour l’instant.'
             : 'Il faut deux relevés pour mesurer une période : le premier sert de point de départ.'}
@@ -125,25 +121,25 @@ export const AmazonChart = ({
         <ResponsiveContainer width="100%" height={260}>
           {tab === 'conversion' ? (
             <LineChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
               <XAxis
                 dataKey="date"
                 tickFormatter={label}
                 tick={{ fontSize: 11 }}
-                stroke="var(--muted-foreground)"
+                stroke="var(--muted)"
                 minTickGap={24}
               />
               <YAxis
                 tickFormatter={(value: number) => `${value} %`}
                 tick={{ fontSize: 11 }}
-                stroke="var(--muted-foreground)"
+                stroke="var(--muted)"
                 width={48}
               />
               <Tooltip content={<ChartTooltip formatLabel={label} format={format} />} />
               <Line
                 type="monotone"
                 dataKey="value"
-                stroke="var(--primary)"
+                stroke="var(--hud)"
                 strokeWidth={2}
                 dot={false}
                 connectNulls
@@ -151,12 +147,12 @@ export const AmazonChart = ({
             </LineChart>
           ) : (
             <BarChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
               <XAxis
                 dataKey="date"
                 tickFormatter={label}
                 tick={{ fontSize: 11 }}
-                stroke="var(--muted-foreground)"
+                stroke="var(--muted)"
                 minTickGap={tab === 'months' ? 4 : 24}
               />
               <YAxis
@@ -165,17 +161,17 @@ export const AmazonChart = ({
                   tab === 'clicks' ? formatNumber(value) : formatMoney(value * 100)
                 }
                 tick={{ fontSize: 11 }}
-                stroke="var(--muted-foreground)"
+                stroke="var(--muted)"
                 width={tab === 'clicks' ? 40 : 64}
               />
               <Tooltip
-                cursor={{ fill: 'var(--muted)', opacity: 0.4 }}
+                cursor={{ fill: 'var(--panel-2)', opacity: 0.4 }}
                 content={<ChartTooltip formatLabel={label} format={format} />}
               />
               <Bar
                 dataKey="value"
                 radius={[3, 3, 0, 0]}
-                fill={tab === 'clicks' ? 'var(--primary)' : 'var(--cash)'}
+                fill={tab === 'clicks' ? 'var(--hud)' : 'var(--cash)'}
               />
             </BarChart>
           )}
@@ -202,9 +198,9 @@ const ChartTooltip = ({
   if (!active || !payload?.length) return null;
   const value = payload[0]?.value;
   return (
-    <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-md">
-      <p className="mb-1 text-[11px] text-muted-foreground">{formatLabel(String(label))}</p>
-      <p className="font-semibold tabular text-popover-foreground">
+    <div className="rounded-lg border border-line bg-overlay px-3 py-2 text-xs shadow-md">
+      <p className="mb-1 text-[11px] text-muted">{formatLabel(String(label))}</p>
+      <p className="font-semibold tabular text-text">
         {typeof value !== 'number' ? '—' : format(value)}
       </p>
     </div>

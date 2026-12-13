@@ -11,7 +11,7 @@ import {
   CHANNEL_MODE_LABELS,
 } from '../../../domain/channel/entities/Channel.ts';
 import { formatNumber } from '../../../shared/format.ts';
-import { Button } from '../ui/button.tsx';
+import { Button } from '../vibe/button.tsx';
 import {
   Dialog,
   DialogContent,
@@ -19,10 +19,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
-import { Input } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select.tsx';
+} from '../vibe/dialog.tsx';
+import { Input } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../vibe/select.tsx';
 
 const MODES: ChannelMode[] = ['public', 'oauth', 'manual'];
 
@@ -142,7 +142,7 @@ export const ChannelDialog = ({ open, onOpenChange, channel }: ChannelDialogProp
                 </Button>
               </div>
               {resolve.data && (
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-muted">
                   Trouvé : {resolve.data.title} · {formatNumber(resolve.data.subscribers)} abonnés
                 </p>
               )}
@@ -207,9 +207,9 @@ export const ChannelDialog = ({ open, onOpenChange, channel }: ChannelDialogProp
                 onChange={(event) => setForm((f) => ({ ...f, refreshToken: event.target.value }))}
                 required={!channel?.hasCredentials}
               />
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted">
                 Obtenu via OAuth Playground, avec les scopes YouTube Analytics (dont
-                <code className="mx-1 rounded bg-muted px-1">yt-analytics-monetary.readonly</code>
+                <code className="mx-1 rounded bg-panel-2 px-1">yt-analytics-monetary.readonly</code>
                 pour les revenus). GCP_CLIENT_ID et GCP_CLIENT_SECRET restent côté serveur.
               </p>
             </div>
@@ -237,7 +237,7 @@ export const ChannelDialog = ({ open, onOpenChange, channel }: ChannelDialogProp
             </div>
           </div>
 
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error && <p className="text-sm text-bad">{error}</p>}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

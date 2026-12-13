@@ -8,7 +8,7 @@ import type { Production } from '../../../domain/production/entities/Production.
 import { isStepChecked, stepsOf } from '../../../domain/production/entities/Production.ts';
 import { todosOfStep } from '../../../domain/production/entities/StepTodo.ts';
 import { formatMinutes } from '../../../domain/planning/entities/Planning.ts';
-import { Button } from '../ui/button.tsx';
+import { Button } from '../vibe/button.tsx';
 import {
   Dialog,
   DialogContent,
@@ -16,7 +16,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
+} from '../vibe/dialog.tsx';
 import { cn } from '../../../shared/cn.ts';
 
 interface StartTimerDialogProps {
@@ -102,7 +102,7 @@ export const StartTimerDialog = ({ open, onOpenChange, production }: StartTimerD
                   'rounded-full border px-3 py-1.5 text-sm font-medium transition-colors',
                   selected
                     ? 'border-transparent text-white'
-                    : 'border-border text-muted-foreground hover:text-foreground',
+                    : 'border-line text-muted hover:text-text',
                   !selected && done && 'opacity-50',
                 )}
                 style={selected ? { backgroundColor: candidate.color } : undefined}
@@ -123,8 +123,8 @@ export const StartTimerDialog = ({ open, onOpenChange, production }: StartTimerD
             className={cn(
               'rounded-full border px-3 py-1.5 text-sm font-medium transition-colors',
               stepId === null
-                ? 'border-foreground text-foreground'
-                : 'border-dashed border-border text-muted-foreground hover:text-foreground',
+                ? 'border-text text-text'
+                : 'border-dashed border-line text-muted hover:text-text',
             )}
           >
             Sans étape
@@ -134,10 +134,8 @@ export const StartTimerDialog = ({ open, onOpenChange, production }: StartTimerD
         {/* La sous-étape n'apparaît que si l'étape en a : une liste vide sous chaque
             étape ferait croire qu'il manque quelque chose à configurer. */}
         {todos.length > 0 && (
-          <div className="space-y-1.5 border-t border-border pt-3">
-            <p className="text-xs font-medium text-muted-foreground">
-              Précisément, dans « {step?.name} » ?
-            </p>
+          <div className="space-y-1.5 border-t border-line pt-3">
+            <p className="text-xs font-medium text-muted">Précisément, dans « {step?.name} » ?</p>
             <div className="flex flex-wrap gap-1.5">
               {todos.map((todo) => {
                 const selected = todoId === todo.id;
@@ -150,7 +148,7 @@ export const StartTimerDialog = ({ open, onOpenChange, production }: StartTimerD
                       'rounded-full border px-2.5 py-1 text-xs font-medium transition-colors',
                       selected
                         ? 'border-transparent text-white'
-                        : 'border-border text-muted-foreground hover:text-foreground',
+                        : 'border-line text-muted hover:text-text',
                       !selected && todo.checked && 'opacity-50 line-through',
                     )}
                     style={selected ? { backgroundColor: step?.color } : undefined}
@@ -165,14 +163,14 @@ export const StartTimerDialog = ({ open, onOpenChange, production }: StartTimerD
                 );
               })}
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-[11px] text-muted">
               Facultatif — l’étape seule suffit à ranger le temps.
             </p>
           </div>
         )}
 
         {steps.length === 0 && (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted">
             Aucune étape configurée. Le temps sera enregistré sans étape.
           </p>
         )}

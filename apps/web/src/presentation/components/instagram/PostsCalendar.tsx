@@ -86,7 +86,7 @@ export const PostsCalendar = ({ series, media, from, to }: PostsCalendarProps) =
 
   if (weeks.length * 7 > MAX_DAYS) {
     return (
-      <p className="py-6 text-center text-sm text-muted-foreground">
+      <p className="py-6 text-center text-sm text-muted">
         Période trop longue pour le calendrier : choisis une fenêtre d’un an au maximum.
       </p>
     );
@@ -94,15 +94,15 @@ export const PostsCalendar = ({ series, media, from, to }: PostsCalendarProps) =
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">
-        <span className="font-semibold text-foreground">{total}</span> publication(s) · {activeDays}{' '}
+      <p className="text-sm text-muted">
+        <span className="font-semibold text-text">{total}</span> publication(s) · {activeDays}{' '}
         jour(s) avec au moins une
       </p>
 
       <div className="overflow-x-auto pb-1">
         <div className="inline-flex gap-[3px]">
           {/* Initiales des jours, une ligne sur deux comme sur GitHub. */}
-          <div className="mr-1 flex flex-col gap-[3px] pt-4 text-[9px] leading-3 text-muted-foreground">
+          <div className="mr-1 flex flex-col gap-[3px] pt-4 text-[9px] leading-3 text-muted">
             {WEEKDAYS.map((label, index) => (
               <span key={index} className="h-3">
                 {label}
@@ -116,7 +116,7 @@ export const PostsCalendar = ({ series, media, from, to }: PostsCalendarProps) =
             const label = index === 0 ? week[0]! : firstOfMonth && index > 1 ? firstOfMonth : null;
             return (
               <div key={week[0]} className="flex flex-col gap-[3px]">
-                <span className="h-3 whitespace-nowrap text-[9px] leading-3 text-muted-foreground">
+                <span className="h-3 whitespace-nowrap text-[9px] leading-3 text-muted">
                   {label ? MONTHS[Number(label.slice(5, 7)) - 1] : ''}
                 </span>
                 {week.map((day) => {
@@ -133,8 +133,8 @@ export const PostsCalendar = ({ series, media, from, to }: PostsCalendarProps) =
                       className={cn(
                         'h-3 w-3 rounded-[3px]',
                         !inRange && 'invisible',
-                        inRange && level === 0 && 'bg-muted',
-                        count > 0 && 'cursor-pointer hover:ring-1 hover:ring-foreground/40',
+                        inRange && level === 0 && 'bg-panel-2',
+                        count > 0 && 'cursor-pointer hover:ring-1 hover:ring-text/40',
                         selected === day && 'ring-2 ring-[#833ab4] ring-offset-1',
                       )}
                       style={
@@ -155,12 +155,12 @@ export const PostsCalendar = ({ series, media, from, to }: PostsCalendarProps) =
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+      <div className="flex items-center gap-1.5 text-[11px] text-muted">
         <span>Moins</span>
         {OPACITY.map((opacity, level) => (
           <span
             key={level}
-            className={cn('h-3 w-3 rounded-[3px]', level === 0 && 'bg-muted')}
+            className={cn('h-3 w-3 rounded-[3px]', level === 0 && 'bg-panel-2')}
             style={level > 0 ? { backgroundColor: `rgba(131, 58, 180, ${opacity})` } : undefined}
           />
         ))}
@@ -168,10 +168,10 @@ export const PostsCalendar = ({ series, media, from, to }: PostsCalendarProps) =
       </div>
 
       {selected && (
-        <div className="space-y-1.5 rounded-md border border-border p-3">
+        <div className="space-y-1.5 rounded-md border border-line p-3">
           <p className="text-sm font-medium">{formatDate(selected)}</p>
           {selectedMedia.length === 0 ? (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted">
               Parution déduite du nombre de publications du profil : elle n’est pas suivie
               individuellement.
             </p>
@@ -182,7 +182,7 @@ export const PostsCalendar = ({ series, media, from, to }: PostsCalendarProps) =
                   <span className="min-w-0 flex-1 truncate">
                     {item.caption?.split('\n')[0] || '(sans légende)'}
                   </span>
-                  <span className="shrink-0 text-xs text-muted-foreground">
+                  <span className="shrink-0 text-xs text-muted">
                     {MEDIA_TYPE_LABELS[item.mediaType ?? ''] ?? ''}
                   </span>
                   {item.permalink && (
@@ -190,7 +190,7 @@ export const PostsCalendar = ({ series, media, from, to }: PostsCalendarProps) =
                       href={item.permalink}
                       target="_blank"
                       rel="noreferrer"
-                      className="shrink-0 text-muted-foreground hover:text-foreground"
+                      className="shrink-0 text-muted hover:text-text"
                       title="Ouvrir sur Instagram"
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
@@ -200,7 +200,7 @@ export const PostsCalendar = ({ series, media, from, to }: PostsCalendarProps) =
                 {/* Portée et enregistrements : uniquement mesurés par l'API Graph, absents
                     d'une publication seulement déduite du compteur du profil public. */}
                 {item.statsAt && (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-muted">
                     {item.views !== null && <>{item.views} vues · </>}
                     {item.reach !== null && <>{item.reach} portée · </>}
                     {item.likes ?? 0} j’aime · {item.comments ?? 0} commentaires

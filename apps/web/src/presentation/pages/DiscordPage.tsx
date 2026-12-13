@@ -6,7 +6,7 @@ import {
   useIntegrations,
 } from '../../application/integration/usecases/useIntegrations.ts';
 import { cn } from '../../shared/cn.ts';
-import { Button } from '../components/ui/button.tsx';
+import { Button } from '../components/vibe/button.tsx';
 import { EmptyState } from '../components/EmptyState.tsx';
 import { Block } from '../dashboard/Block.tsx';
 
@@ -50,7 +50,7 @@ export const DiscordPage = () => {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="hidden lg:block">
           <h1 className="text-lg font-semibold">Discord</h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted">
             {payload?.name || 'Le serveur suivi'} · un point à chaque collecte.
           </p>
         </div>
@@ -65,7 +65,7 @@ export const DiscordPage = () => {
         </Button>
       </div>
 
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted">
         {discord?.lastUpdate
           ? `Dernier relevé ${formatDistanceToNowStrict(new Date(discord.lastUpdate), {
               addSuffix: true,
@@ -80,7 +80,7 @@ export const DiscordPage = () => {
       </div>
 
       {discord?.lastError && (
-        <p className="text-sm text-destructive">
+        <p className="text-sm text-bad">
           Échec de la dernière collecte : {discord.lastError}
           {discord.lastUpdate && ' — la dernière valeur reste affichée.'}
         </p>

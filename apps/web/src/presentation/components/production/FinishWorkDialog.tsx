@@ -4,7 +4,7 @@ import {
   useToggleStep,
   useToggleTodo,
 } from '../../../application/production/usecases/useProductions.ts';
-import { Button } from '../ui/button.tsx';
+import { Button } from '../vibe/button.tsx';
 import {
   Dialog,
   DialogContent,
@@ -12,7 +12,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
+} from '../vibe/dialog.tsx';
 
 export interface FinishWorkDialogProps {
   work: CompletableWork | null;
@@ -60,7 +60,7 @@ export const FinishWorkDialog = ({ work, onOpenChange }: FinishWorkDialogProps) 
           <DialogDescription>{work?.label}</DialogDescription>
         </DialogHeader>
 
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted">
           Le temps est déjà enregistré et le créneau posé dans le planning. Répondre « Terminé »
           coche la tâche, ce qui la retire de la pile si elle y était ; « Pas encore » la laisse, et
           le prochain replacement lui rendra un créneau.

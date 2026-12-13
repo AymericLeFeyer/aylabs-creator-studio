@@ -58,10 +58,10 @@ export const StatDetails = ({
 
   return (
     <div className="space-y-2 text-left">
-      {title && <p className="font-medium text-popover-foreground">{title}</p>}
+      {title && <p className="font-medium text-text">{title}</p>}
 
       {rows.length === 0 && empty ? (
-        <p className="text-muted-foreground">{empty}</p>
+        <p className="text-muted">{empty}</p>
       ) : (
         rows.length > 0 && (
           <ul className="space-y-1">
@@ -71,13 +71,11 @@ export const StatDetails = ({
                 className={cn(
                   'flex items-baseline gap-2',
                   row.muted && 'opacity-50',
-                  row.operator === '=' && 'border-t border-border pt-1 font-medium',
+                  row.operator === '=' && 'border-t border-line pt-1 font-medium',
                 )}
               >
                 {row.operator && (
-                  <span className="w-3 shrink-0 text-center text-muted-foreground">
-                    {row.operator}
-                  </span>
+                  <span className="w-3 shrink-0 text-center text-muted">{row.operator}</span>
                 )}
                 {row.color && (
                   <span
@@ -87,18 +85,11 @@ export const StatDetails = ({
                   />
                 )}
                 <span className="min-w-0 flex-1">
-                  <span
-                    className={cn(
-                      'line-clamp-1 text-popover-foreground',
-                      row.tone && TONES[row.tone],
-                    )}
-                  >
+                  <span className={cn('line-clamp-1 text-text', row.tone && TONES[row.tone])}>
                     {row.label}
                   </span>
                   {row.sub && (
-                    <span className="line-clamp-1 text-[11px] text-muted-foreground">
-                      {row.sub}
-                    </span>
+                    <span className="line-clamp-1 text-[11px] text-muted">{row.sub}</span>
                   )}
                 </span>
                 {row.value !== undefined && (
@@ -108,7 +99,7 @@ export const StatDetails = ({
                 )}
               </li>
             ))}
-            {hidden > 0 && <li className="text-muted-foreground">et {hidden} de plus…</li>}
+            {hidden > 0 && <li className="text-muted">et {hidden} de plus…</li>}
           </ul>
         )
       )}
@@ -116,13 +107,13 @@ export const StatDetails = ({
       {children}
 
       {total && (
-        <div className="flex items-baseline justify-between gap-3 border-t border-border pt-1 font-medium">
-          <span className="text-muted-foreground">{total.label}</span>
+        <div className="flex items-baseline justify-between gap-3 border-t border-line pt-1 font-medium">
+          <span className="text-muted">{total.label}</span>
           <span className="tabular">{total.value}</span>
         </div>
       )}
 
-      {note && <p className="text-muted-foreground">{note}</p>}
+      {note && <p className="text-muted">{note}</p>}
     </div>
   );
 };

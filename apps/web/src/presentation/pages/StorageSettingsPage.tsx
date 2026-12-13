@@ -13,26 +13,18 @@ import {
   type StoragePurgeOption,
 } from '../../domain/storage/entities/Storage.ts';
 import { formatNumber } from '../../shared/format.ts';
-import { Button } from '../components/ui/button.tsx';
+import { Button } from '../components/vibe/button.tsx';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '../components/ui/card.tsx';
+} from '../components/vibe/card.tsx';
 
 /** Une barre proportionnelle : la longueur dit le poids relatif, le texte la valeur. */
-const Bar = ({
-  value,
-  max,
-  tone = 'bg-primary',
-}: {
-  value: number;
-  max: number;
-  tone?: string;
-}) => (
-  <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+const Bar = ({ value, max, tone = 'bg-hud' }: { value: number; max: number; tone?: string }) => (
+  <div className="h-1.5 overflow-hidden rounded-full bg-panel-2">
     <div
       className={`h-full rounded-full ${tone}`}
       style={{ width: `${max > 0 ? Math.max(value > 0 ? 1.5 : 0, (value / max) * 100) : 0}%` }}
@@ -53,12 +45,12 @@ const Figure = ({
 }) => (
   <Card>
     <CardContent className="space-y-1 p-4">
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+      <div className="flex items-center gap-2 text-xs text-muted">
         <Icon className="h-3.5 w-3.5" />
         {label}
       </div>
       <div className="text-2xl font-semibold tabular-nums">{value}</div>
-      {detail && <div className="text-xs text-muted-foreground">{detail}</div>}
+      {detail && <div className="text-xs text-muted">{detail}</div>}
     </CardContent>
   </Card>
 );
@@ -85,7 +77,7 @@ const PurgeControl = ({ category }: { category: StorageCategory }) => {
       <div className="flex flex-wrap items-center gap-2">
         {spec.options.length > 1 && (
           <select
-            className="h-8 rounded-md border bg-background px-2 text-sm"
+            className="h-8 rounded-md border bg-bg px-2 text-sm"
             value={option.olderThanDays}
             onChange={(event) => setDays(Number(event.target.value))}
           >
@@ -106,8 +98,8 @@ const PurgeControl = ({ category }: { category: StorageCategory }) => {
           {spec.options.length === 1 && ` (${formatBytes(option.bytes)})`}
         </Button>
       </div>
-      <p className="text-xs text-muted-foreground">{spec.keeps}</p>
-      {purge.error && <p className="text-xs text-destructive">{purge.error.message}</p>}
+      <p className="text-xs text-muted">{spec.keeps}</p>
+      {purge.error && <p className="text-xs text-bad">{purge.error.message}</p>}
       {purge.data && (
         <p className="text-xs text-cash">
           {formatNumber(purge.data.deleted)} retiré(s), {formatBytes(purge.data.freedBytes)} libérés
@@ -125,11 +117,11 @@ const CategoryRow = ({ category, max }: { category: StorageCategory; max: number
     <div className="flex items-baseline justify-between gap-3">
       <div className="min-w-0">
         <div className="text-sm font-medium">{category.label}</div>
-        <div className="text-xs text-muted-foreground">{category.description}</div>
+        <div className="text-xs text-muted">{category.description}</div>
       </div>
       <div className="shrink-0 text-right">
         <div className="text-sm font-semibold tabular-nums">{formatBytes(category.bytes)}</div>
-        <div className="text-xs text-muted-foreground tabular-nums">
+        <div className="text-xs text-muted tabular-nums">
           {formatNumber(category.count)} élément{category.count > 1 ? 's' : ''}
         </div>
       </div>
@@ -146,9 +138,9 @@ export const StorageSettingsPage = () => {
   const { data, isLoading, error, refetch, isFetching } = useStorage();
   const compact = useCompactStorage();
 
-  if (isLoading) return <p className="text-sm text-muted-foreground">Mesure du stockage…</p>;
+  if (isLoading) return <p className="text-sm text-muted">Mesure du stockage…</p>;
   if (error || !data)
-    return <p className="text-sm text-destructive">{error?.message ?? 'Mesure impossible.'}</p>;
+    return <p className="text-sm text-bad">{error?.message ?? 'Mesure impossible.'}</p>;
 
   const max = Math.max(...data.categories.map((category) => category.bytes), 1);
   const maxTable = Math.max(...data.tables.map((table) => table.bytes), 1);
@@ -195,14 +187,14 @@ export const StorageSettingsPage = () => {
       {data.disk && (
         <Card>
           <CardContent className="space-y-2 p-4">
-            <div className="flex justify-between text-xs text-muted-foreground">
+            <div className="flex justify-between text-xs text-muted">
               <span>Disque du serveur</span>
               <span className="tabular-nums">
                 {formatBytes(diskUsed)} / {formatBytes(data.disk.totalBytes)}
               </span>
             </div>
             <Bar value={diskUsed} max={data.disk.totalBytes} tone="bg-[var(--negative)]" />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted">
               Le studio en occupe {formatBytes(data.totalBytes)}, soit{' '}
               {((data.totalBytes / data.disk.totalBytes) * 100).toLocaleString('fr-FR', {
                 maximumFractionDigits: 1,
@@ -222,7 +214,7 @@ export const StorageSettingsPage = () => {
             <CardHeader>
               <CardTitle className="flex items-baseline justify-between">
                 {STORAGE_GROUP_LABELS[group]}
-                <span className="text-sm font-normal tabular-nums text-muted-foreground">
+                <span className="text-sm font-normal tabular-nums text-muted">
                   {formatBytes(subtotal)}
                 </span>
               </CardTitle>
@@ -263,9 +255,7 @@ export const StorageSettingsPage = () => {
               {formatBytes(compact.data.databaseBytesAfter)}
             </span>
           )}
-          {compact.error && (
-            <span className="text-sm text-destructive">{compact.error.message}</span>
-          )}
+          {compact.error && <span className="text-sm text-bad">{compact.error.message}</span>}
         </CardContent>
       </Card>
 
@@ -282,7 +272,7 @@ export const StorageSettingsPage = () => {
             <div key={table.name} className="space-y-1">
               <div className="flex justify-between gap-3 text-sm">
                 <span className="truncate font-mono text-xs">{table.name}</span>
-                <span className="shrink-0 tabular-nums text-muted-foreground">
+                <span className="shrink-0 tabular-nums text-muted">
                   {formatNumber(table.rows)} ligne{table.rows > 1 ? 's' : ''} ·{' '}
                   {formatBytes(table.bytes)}
                 </span>

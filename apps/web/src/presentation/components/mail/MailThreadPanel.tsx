@@ -37,16 +37,16 @@ import {
 } from '../../../domain/mail/entities/Mail.ts';
 import { formatDateTime } from '../../../shared/format.ts';
 import { cn } from '../../../shared/cn.ts';
-import { Button } from '../ui/button.tsx';
-import { Card } from '../ui/card.tsx';
-import { Label } from '../ui/label.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card } from '../vibe/card.tsx';
+import { Label } from '../vibe/label.tsx';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '../ui/dropdown-menu.tsx';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select.tsx';
+} from '../vibe/dropdown-menu.tsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../vibe/select.tsx';
 import { BrandCombobox } from '../forms/BrandCombobox.tsx';
 import { NONE, fromSelectValue, toSelectValue } from '../forms/selectNone.ts';
 import { MailAttachments } from './MailAttachments.tsx';
@@ -101,20 +101,16 @@ const MessageCard = ({
           <p className="truncate text-sm font-medium">
             {message.outgoing ? 'Moi' : addressLabel(message.from)}
             {!message.outgoing && (
-              <span className="ml-1.5 text-xs font-normal text-muted-foreground">
-                {message.from.address}
-              </span>
+              <span className="ml-1.5 text-xs font-normal text-muted">{message.from.address}</span>
             )}
           </p>
-          <p className="truncate text-xs text-muted-foreground">
+          <p className="truncate text-xs text-muted">
             {open
               ? `À ${formatAddresses(message.to)}${message.cc.length ? ` · Cc ${formatAddresses(message.cc)}` : ''}`
               : message.snippet}
           </p>
         </div>
-        <span className="shrink-0 text-xs text-muted-foreground">
-          {formatDateTime(message.date)}
-        </span>
+        <span className="shrink-0 text-xs text-muted">{formatDateTime(message.date)}</span>
       </button>
 
       {open && (
@@ -137,7 +133,7 @@ const MessageCard = ({
               {message.aiSummary ? 'Résumer à nouveau' : 'Résumer ce message'}
             </Button>
           )}
-          {summarize.error && <p className="text-xs text-destructive">{summarize.error.message}</p>}
+          {summarize.error && <p className="text-xs text-bad">{summarize.error.message}</p>}
         </div>
       )}
     </Card>
@@ -206,11 +202,9 @@ export const MailThreadPanel = ({
     update.mutate({ id: thread.id, input: { read: true } });
   }, [thread, update]);
 
-  if (isLoading) return <Card className="p-6 text-sm text-muted-foreground">Chargement…</Card>;
+  if (isLoading) return <Card className="p-6 text-sm text-muted">Chargement…</Card>;
   if (error || !thread) {
-    return (
-      <Card className="p-6 text-sm text-destructive">{error?.message ?? 'Fil introuvable.'}</Card>
-    );
+    return <Card className="p-6 text-sm text-bad">{error?.message ?? 'Fil introuvable.'}</Card>;
   }
 
   const openReply = (body = '') =>
@@ -292,7 +286,7 @@ export const MailThreadPanel = ({
         </Button>
         <div className="min-w-0 flex-1">
           <h2 className="text-base font-semibold break-words">{thread.subject}</h2>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted">
             {thread.participants.map(addressLabel).join(', ') || '—'} · {thread.messageCount}{' '}
             message
             {thread.messageCount > 1 ? 's' : ''}
@@ -323,7 +317,7 @@ export const MailThreadPanel = ({
           {suggestedBrand && (
             <button
               type="button"
-              className="text-xs text-muted-foreground underline-offset-2 hover:underline"
+              className="text-xs text-muted underline-offset-2 hover:underline"
               onClick={() =>
                 update.mutate({ id: thread.id, input: { brandId: suggestedBrand.id } })
               }
@@ -380,7 +374,7 @@ export const MailThreadPanel = ({
               )}
             </div>
           )}
-          {videoNote.error && <p className="text-xs text-destructive">{videoNote.error.message}</p>}
+          {videoNote.error && <p className="text-xs text-bad">{videoNote.error.message}</p>}
         </div>
       </Card>
 
@@ -458,7 +452,7 @@ export const MailThreadPanel = ({
         <Button
           size="sm"
           variant="outline"
-          className="text-destructive"
+          className="text-bad"
           disabled={trash.isPending}
           onClick={() => {
             if (
@@ -478,12 +472,12 @@ export const MailThreadPanel = ({
           Supprimer
         </Button>
       </div>
-      {ai.error && <p className="text-sm text-destructive">{ai.error.message}</p>}
-      {dateCheck.error && <p className="text-sm text-destructive">{dateCheck.error.message}</p>}
-      {move.error && <p className="text-sm text-destructive">{move.error.message}</p>}
-      {trash.error && <p className="text-sm text-destructive">{trash.error.message}</p>}
+      {ai.error && <p className="text-sm text-bad">{ai.error.message}</p>}
+      {dateCheck.error && <p className="text-sm text-bad">{dateCheck.error.message}</p>}
+      {move.error && <p className="text-sm text-bad">{move.error.message}</p>}
+      {trash.error && <p className="text-sm text-bad">{trash.error.message}</p>}
       {check && <MailDateCheckPanel check={check} onClose={() => setCheck(null)} />}
-      {update.error && <p className="text-sm text-destructive">{update.error.message}</p>}
+      {update.error && <p className="text-sm text-bad">{update.error.message}</p>}
 
       {draft && (
         <MailComposer
@@ -503,7 +497,7 @@ export const MailThreadPanel = ({
 
       {thread.summary && (
         <div className="space-y-1">
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted">
             Résumé du fil{thread.summaryAt ? ` · ${formatDateTime(thread.summaryAt)}` : ''}
           </p>
           <AiText text={thread.summary} />

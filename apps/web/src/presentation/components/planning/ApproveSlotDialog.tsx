@@ -8,9 +8,9 @@ import {
   nowMinutes,
   useApproveSlot,
 } from '../../../application/planning/usecases/usePlanning.ts';
-import { Button } from '../ui/button.tsx';
-import { Input } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Input } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
 import {
   Dialog,
   DialogContent,
@@ -18,7 +18,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
+} from '../vibe/dialog.tsx';
 
 export interface ApproveSlotDialogProps {
   slot: ProductionSlot | null;
@@ -121,23 +121,23 @@ export const ApproveSlotDialog = ({ slot, onOpenChange }: ApproveSlotDialogProps
               value={minutes}
               onChange={(event) => setMinutes(event.target.value)}
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted">
               {planned > 0 ? `Prévu : ${formatMinutes(planned)}. ` : ''}Ce chiffre alimente le
               compteur de temps de la vidéo.
             </p>
           </div>
 
           {fromQueue && (
-            <div className="rounded-md border border-border bg-muted/40 p-3">
+            <div className="rounded-md border border-line bg-panel-2/40 p-3">
               <p className="text-sm font-medium">Tu as terminé cette tâche ?</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
+              <p className="mt-0.5 text-xs text-muted">
                 Si non, un créneau de la même durée est reposé au plus tôt, en gardant l’ordre. Le
                 créneau que tu viens d’approuver, lui, ne bougera plus.
               </p>
             </div>
           )}
 
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error && <p className="text-sm text-bad">{error}</p>}
         </div>
 
         <DialogFooter className="sm:justify-between">

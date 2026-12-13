@@ -13,10 +13,10 @@ import {
 import { formatMinutes } from '../../../domain/planning/entities/Planning.ts';
 import { todosOfStep } from '../../../domain/production/entities/StepTodo.ts';
 import { stepsOf } from '../../../domain/production/entities/Production.ts';
-import { Badge } from '../ui/badge.tsx';
+import { Badge } from '../vibe/badge.tsx';
 import { FormatIcon } from '../production/FormatIcon.tsx';
-import { Button } from '../ui/button.tsx';
-import { Checkbox } from '../ui/checkbox.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Checkbox } from '../vibe/checkbox.tsx';
 import {
   Dialog,
   DialogContent,
@@ -24,7 +24,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
+} from '../vibe/dialog.tsx';
 import { cn } from '../../../shared/cn.ts';
 
 /** Durée retenue quand ni la tâche ni son étape n'en donnent une. Même valeur que l'API. */
@@ -201,7 +201,7 @@ export const AddToPlanDialog = ({ open, onOpenChange }: AddToPlanDialogProps) =>
         {!productionId && (
           <div className="space-y-1">
             {queue.length === 0 && (
-              <p className="py-6 text-center text-sm text-muted-foreground">
+              <p className="py-6 text-center text-sm text-muted">
                 Aucune vidéo en file d’attente. Crée-en une depuis Vidéos ou Shorts &amp; Réels.
               </p>
             )}
@@ -210,7 +210,7 @@ export const AddToPlanDialog = ({ open, onOpenChange }: AddToPlanDialogProps) =>
                 key={item.id}
                 type="button"
                 onClick={() => setProductionId(item.id)}
-                className="flex w-full items-center gap-2.5 rounded-md border border-border px-3 py-2 text-left transition-colors hover:bg-accent"
+                className="flex w-full items-center gap-2.5 rounded-md border border-line px-3 py-2 text-left transition-colors hover:bg-panel-2"
               >
                 <span
                   className="h-8 w-1.5 shrink-0 rounded-full"
@@ -219,13 +219,10 @@ export const AddToPlanDialog = ({ open, onOpenChange }: AddToPlanDialogProps) =>
                 />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1.5 text-sm font-medium">
-                    <FormatIcon
-                      format={item.format}
-                      className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
-                    />
+                    <FormatIcon format={item.format} className="h-3.5 w-3.5 shrink-0 text-muted" />
                     <span className="truncate">{item.title}</span>
                   </span>
-                  <span className="block truncate text-xs text-muted-foreground">
+                  <span className="block truncate text-xs text-muted">
                     {item.channelName ?? 'Sans chaîne'}
                     {item.plannedDate ? ` · sortie visée le ${item.plannedDate}` : ''}
                   </span>
@@ -241,7 +238,7 @@ export const AddToPlanDialog = ({ open, onOpenChange }: AddToPlanDialogProps) =>
             <button
               type="button"
               onClick={() => setProductionId(null)}
-              className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+              className="inline-flex items-center gap-1 text-xs text-muted hover:text-text"
             >
               <ChevronLeft className="h-3 w-3" />
               {production?.title ?? 'Changer de vidéo'}
@@ -259,7 +256,7 @@ export const AddToPlanDialog = ({ open, onOpenChange }: AddToPlanDialogProps) =>
                 return (
                   <div
                     key={step.id}
-                    className={cn('rounded-md border border-border p-2.5', allDone && 'opacity-50')}
+                    className={cn('rounded-md border border-line p-2.5', allDone && 'opacity-50')}
                   >
                     <div className="flex items-center gap-2">
                       <Checkbox
@@ -280,7 +277,7 @@ export const AddToPlanDialog = ({ open, onOpenChange }: AddToPlanDialogProps) =>
                         {step.name}
                       </label>
                       {!allDone && (stepTodos.length > 0 || step.defaultMinutes !== null) && (
-                        <span className="shrink-0 text-xs text-muted-foreground">
+                        <span className="shrink-0 text-xs text-muted">
                           {formatMinutes(minutesOfStep(step.id))}
                         </span>
                       )}
@@ -289,7 +286,7 @@ export const AddToPlanDialog = ({ open, onOpenChange }: AddToPlanDialogProps) =>
                           type="button"
                           onClick={() => toggleExpanded(step.id)}
                           aria-expanded={isExpanded}
-                          className="inline-flex shrink-0 items-center gap-0.5 rounded px-1 text-xs text-muted-foreground hover:text-foreground"
+                          className="inline-flex shrink-0 items-center gap-0.5 rounded px-1 text-xs text-muted hover:text-text"
                         >
                           {picked > 0
                             ? `${picked}/${open.length} tâches`
@@ -306,7 +303,7 @@ export const AddToPlanDialog = ({ open, onOpenChange }: AddToPlanDialogProps) =>
                     </div>
 
                     {isExpanded && (
-                      <div className="mt-1.5 space-y-1 border-t border-border pt-1.5 pl-6">
+                      <div className="mt-1.5 space-y-1 border-t border-line pt-1.5 pl-6">
                         {stepTodos.map((todo) => (
                           <div key={todo.id} className="flex items-center gap-2">
                             <Checkbox
@@ -321,12 +318,12 @@ export const AddToPlanDialog = ({ open, onOpenChange }: AddToPlanDialogProps) =>
                               htmlFor={`plan-todo-${todo.id}`}
                               className={cn(
                                 'min-w-0 flex-1 truncate text-sm',
-                                todo.checked && 'text-muted-foreground line-through',
+                                todo.checked && 'text-muted line-through',
                               )}
                             >
                               {todo.label}
                             </label>
-                            <span className="shrink-0 text-xs text-muted-foreground">
+                            <span className="shrink-0 text-xs text-muted">
                               {formatMinutes(minutesOfTodo(step.id, todo.id))}
                             </span>
                           </div>
@@ -338,12 +335,12 @@ export const AddToPlanDialog = ({ open, onOpenChange }: AddToPlanDialogProps) =>
               })}
             </div>
 
-            {error && <p className="text-sm text-destructive">{error}</p>}
+            {error && <p className="text-sm text-bad">{error}</p>}
           </div>
         )}
 
         <DialogFooter className="items-center sm:justify-between">
-          <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          <p className="flex items-center gap-1.5 text-sm text-muted">
             <Clock className="h-4 w-4" />
             {totalMinutes === 0 ? 'Rien de sélectionné' : `${formatMinutes(totalMinutes)} à caler`}
           </p>

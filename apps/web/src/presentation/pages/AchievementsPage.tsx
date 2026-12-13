@@ -6,7 +6,7 @@ import { Block } from '../dashboard/Block.tsx';
 import { AchievementTrackCard } from '../components/achievements/AchievementTrackCard.tsx';
 import { PLATFORM_LABELS, PLATFORMS } from '../components/achievements/achievementFormat.ts';
 import { EmptyState } from '../components/EmptyState.tsx';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs.tsx';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/vibe/tabs.tsx';
 import { BlockSkeleton } from '../blocks/BlockSkeleton.tsx';
 
 /**
@@ -37,7 +37,7 @@ export const AchievementsPage = () => {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="hidden lg:block">
           <h1 className="text-lg font-semibold">Succès</h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted">
             Tes objectifs, puis les paliers franchis, reconstruits depuis tout l’historique
             collecté. Un palier acquis avant le début de l’historique est marqué « avant le … » : on
             sait qu’il l’est, pas quand.
@@ -63,7 +63,7 @@ export const AchievementsPage = () => {
       {isLoading ? (
         <BlockSkeleton className="h-64" />
       ) : !active && (all?.tracks.length ?? 0) > 0 ? (
-        <p className="py-8 text-center text-sm text-muted-foreground">
+        <p className="py-8 text-center text-sm text-muted">
           Tous les comptes sont exclus : recoche-en un dans « Comptes ».
         </p>
       ) : !active ? (

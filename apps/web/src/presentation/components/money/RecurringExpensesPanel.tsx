@@ -9,10 +9,10 @@ import type { RecurringExpense } from '../../../domain/expense/entities/Recurrin
 import { intervalLabel } from '../../../domain/expense/entities/RecurringExpense.ts';
 import { formatDate } from '../../../shared/format.ts';
 import { usePrivacy } from '../../hooks/usePrivacy.tsx';
-import { Badge } from '../ui/badge.tsx';
-import { Button } from '../ui/button.tsx';
-import { Card, CardHeader, CardTitle } from '../ui/card.tsx';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table.tsx';
+import { Badge } from '../vibe/badge.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card, CardHeader, CardTitle } from '../vibe/card.tsx';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../vibe/table.tsx';
 import { EmptyState } from '../EmptyState.tsx';
 import { RecurringExpenseDialog } from '../forms/RecurringExpenseDialog.tsx';
 import { cn } from '../../../shared/cn.ts';
@@ -54,11 +54,11 @@ export const RecurringExpensesPanel = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="text-sm">
-          <span className="text-muted-foreground">Coût annualisé : </span>
+          <span className="text-muted">Coût annualisé : </span>
           <span className="tabular font-semibold text-[var(--expense)]">
             {privacy.money(yearly, 'expenses')}
           </span>
-          <span className="ml-3 text-xs text-muted-foreground">
+          <span className="ml-3 text-xs text-muted">
             soit {privacy.money(Math.round(yearly / 12), 'expenses')} par mois, sur {active.length}{' '}
             règle(s) active(s)
           </span>
@@ -101,7 +101,7 @@ export const RecurringExpensesPanel = () => {
                 <TableRow key={rule.id} className={cn(!rule.isActive && 'opacity-50')}>
                   <TableCell className="font-medium">
                     {rule.label}
-                    <span className="block text-xs font-normal text-muted-foreground">
+                    <span className="block text-xs font-normal text-muted">
                       {rule.channelName ?? 'Global'}
                       {rule.endDate && ` · jusqu'au ${formatDate(rule.endDate)}`}
                       {!rule.isActive && ' · arrêtée'}
@@ -117,17 +117,17 @@ export const RecurringExpensesPanel = () => {
                       {rule.categoryName}
                     </span>
                   </TableCell>
-                  <TableCell className="text-muted-foreground">
+                  <TableCell className="text-muted">
                     <Badge variant="secondary">{intervalLabel(rule.intervalMonths)}</Badge>
                     <span className="ml-2 text-xs">le {rule.dayOfMonth}</span>
                   </TableCell>
-                  <TableCell className="whitespace-nowrap tabular text-muted-foreground">
+                  <TableCell className="whitespace-nowrap tabular text-muted">
                     {rule.nextDate ? formatDate(rule.nextDate) : '—'}
                   </TableCell>
                   <TableCell className="text-right tabular font-medium text-[var(--expense)]">
                     {privacy.money(rule.amountCents, 'expenses')}
                   </TableCell>
-                  <TableCell className="text-right tabular text-muted-foreground">
+                  <TableCell className="text-right tabular text-muted">
                     {privacy.money(rule.yearlyCents, 'expenses')}
                   </TableCell>
                   <TableCell>
@@ -173,7 +173,7 @@ export const RecurringExpensesPanel = () => {
                           }
                         }}
                       >
-                        <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                        <Trash2 className="h-3.5 w-3.5 text-bad" />
                         <span className="sr-only">Supprimer</span>
                       </Button>
                     </div>

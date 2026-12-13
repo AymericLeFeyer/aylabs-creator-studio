@@ -17,10 +17,10 @@ import { MASKED_TEXT } from '../../domain/privacy/entities/Privacy.ts';
 import { formatDate, formatNumber } from '../../shared/format.ts';
 import { cn } from '../../shared/cn.ts';
 import { usePrivacy } from '../hooks/usePrivacy.tsx';
-import { Badge } from '../components/ui/badge.tsx';
-import { Card, CardHeader, CardTitle } from '../components/ui/card.tsx';
-import { Checkbox } from '../components/ui/checkbox.tsx';
-import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs.tsx';
+import { Badge } from '../components/vibe/badge.tsx';
+import { Card, CardHeader, CardTitle } from '../components/vibe/card.tsx';
+import { Checkbox } from '../components/vibe/checkbox.tsx';
+import { Tabs, TabsList, TabsTrigger } from '../components/vibe/tabs.tsx';
 import {
   Table,
   TableBody,
@@ -28,7 +28,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '../components/ui/table.tsx';
+} from '../components/vibe/table.tsx';
 import { StatCard } from '../components/StatCard.tsx';
 import { StatDetails } from '../components/StatDetails.tsx';
 import { LegalBookmarks } from '../components/legal/LegalBookmarks.tsx';
@@ -46,19 +46,17 @@ export const CompanyBlock = () => {
   return (
     <Card className="p-4">
       <div className="flex items-start justify-between gap-3">
-        <span className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <span className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted">
           <Icon className="h-4 w-4" />
           {overrides?.title ?? 'Société'}
         </span>
         {company?.foundedOn && (
-          <span className="text-xs text-muted-foreground">
-            créée le {formatDate(company.foundedOn)}
-          </span>
+          <span className="text-xs text-muted">créée le {formatDate(company.foundedOn)}</span>
         )}
       </div>
 
       <p className="mt-2 text-xl font-semibold">
-        {company?.name || <span className="text-muted-foreground">Sans nom</span>}
+        {company?.name || <span className="text-muted">Sans nom</span>}
       </p>
 
       <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
@@ -69,13 +67,13 @@ export const CompanyBlock = () => {
       </dl>
 
       {company?.notes && (
-        <p className="mt-3 whitespace-pre-line border-t border-border pt-3 text-sm text-muted-foreground">
+        <p className="mt-3 whitespace-pre-line border-t border-line pt-3 text-sm text-muted">
           {company.notes}
         </p>
       )}
 
       {!company?.name && (
-        <p className="mt-3 text-xs text-muted-foreground">
+        <p className="mt-3 text-xs text-muted">
           Renseigne les informations dans{' '}
           <Link to="/parametres?onglet=societe" className="underline">
             Paramètres → Société
@@ -230,7 +228,7 @@ export const LegalTableBlock = () => {
       <Card>
         <CardHeader>
           <CardTitle>{months.length} mois</CardTitle>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted">
             Coche au fur et à mesure : la case garde la date à laquelle tu l'as cochée, et recocher
             ne la repousse pas.
           </p>
@@ -247,7 +245,7 @@ export const LegalTableBlock = () => {
                   <TableHead key={obligation.id} className="min-w-36">
                     {obligation.label}
                     {dueLabel(obligation.dayOfMonth) && (
-                      <span className="block text-[11px] font-normal text-muted-foreground">
+                      <span className="block text-[11px] font-normal text-muted">
                         {dueLabel(obligation.dayOfMonth)}
                       </span>
                     )}
@@ -295,8 +293,8 @@ const Field = ({
   masked?: boolean;
 }) => (
   <div>
-    <dt className="text-xs uppercase tracking-wide text-muted-foreground">{label}</dt>
-    <dd className={cn('tabular', !value && !masked && 'text-muted-foreground')}>
+    <dt className="text-xs uppercase tracking-wide text-muted">{label}</dt>
+    <dd className={cn('tabular', !value && !masked && 'text-muted')}>
       {masked ? MASKED_TEXT : value || '—'}
     </dd>
   </div>

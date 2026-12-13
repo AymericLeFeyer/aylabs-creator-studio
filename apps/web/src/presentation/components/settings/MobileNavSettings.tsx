@@ -8,8 +8,8 @@ import {
 } from '../../navigation.ts';
 import { usePreferences } from '../../hooks/usePreferences.ts';
 import { useNavSections } from '../../hooks/useNavSections.ts';
-import { Button } from '../ui/button.tsx';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card, CardContent, CardHeader, CardTitle } from '../vibe/card.tsx';
 import {
   Select,
   SelectContent,
@@ -18,7 +18,7 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from '../ui/select.tsx';
+} from '../vibe/select.tsx';
 
 const iconButton = 'h-8 w-8 shrink-0';
 
@@ -58,7 +58,7 @@ export const MobileNavSettings = () => {
         <CardTitle>Barre du bas (mobile)</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           De {MOBILE_NAV_MIN} à {MOBILE_NAV_MAX} accès directs, sous le pouce, de gauche à droite.
           Tous les écrans restent dans le menu.
         </p>
@@ -66,7 +66,7 @@ export const MobileNavSettings = () => {
         <ol className="space-y-2">
           {current.map((path, slot) => (
             <li key={`${slot}:${path}`} className="flex items-center gap-1.5">
-              <span className="w-4 shrink-0 text-center text-xs tabular text-muted-foreground">
+              <span className="w-4 shrink-0 text-center text-xs tabular text-muted">
                 {slot + 1}
               </span>
               <Select value={path} onValueChange={(value) => replace(slot, value)}>

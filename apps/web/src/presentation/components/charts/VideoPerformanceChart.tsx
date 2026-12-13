@@ -10,8 +10,8 @@ import {
   formatMoneyCompact,
   formatNumberCompact,
 } from '../../../shared/format.ts';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card.tsx';
-import { Tabs, TabsList, TabsTrigger } from '../ui/tabs.tsx';
+import { Card, CardContent, CardHeader, CardTitle } from '../vibe/card.tsx';
+import { Tabs, TabsList, TabsTrigger } from '../vibe/tabs.tsx';
 import { sumVideoRows, withMoney, type VideoRow } from './videoPerformance.ts';
 
 type Metric = 'views' | 'subscribersGained' | 'money';
@@ -79,7 +79,7 @@ export const VideoPerformanceChart = ({ data }: VideoPerformanceChartProps) => {
                 ? privacy.signed(totals.subscribersGained, 'subscribers')
                 : privacy.count(totals.views, 'views')}
           </p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted">
             {rows.length} sortie{rows.length > 1 ? 's' : ''} sur la période
             {metric !== 'money' && ' · cumul depuis chaque sortie'}
           </p>
@@ -98,14 +98,14 @@ export const VideoPerformanceChart = ({ data }: VideoPerformanceChartProps) => {
 
       <CardContent className="flex flex-1 flex-col gap-3">
         {rows.length === 0 ? (
-          <p className="py-10 text-center text-sm text-muted-foreground">
+          <p className="py-10 text-center text-sm text-muted">
             Aucune sortie sur cette période. Les vidéos et leurs compteurs sont enregistrés à chaque
             collecte.
           </p>
         ) : (
           <>
             {!anyStats && metric !== 'money' && (
-              <p className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
+              <p className="rounded-md bg-panel-2 px-3 py-2 text-xs text-muted">
                 Aucun compteur par vidéo n'a encore été relevé. Lance une collecte : les vues et les
                 abonnés par vidéo arrivent avec elle.
               </p>
@@ -121,7 +121,7 @@ export const VideoPerformanceChart = ({ data }: VideoPerformanceChartProps) => {
               >
                 <XAxis
                   type="number"
-                  tick={{ fontSize: 11, fill: 'var(--color-muted-foreground)' }}
+                  tick={{ fontSize: 11, fill: 'var(--color-muted)' }}
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={(v: number) =>
@@ -132,7 +132,7 @@ export const VideoPerformanceChart = ({ data }: VideoPerformanceChartProps) => {
                   type="category"
                   dataKey="title"
                   width={150}
-                  tick={{ fontSize: 11, fill: 'var(--color-muted-foreground)' }}
+                  tick={{ fontSize: 11, fill: 'var(--color-muted)' }}
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={(title: string) =>
@@ -140,7 +140,7 @@ export const VideoPerformanceChart = ({ data }: VideoPerformanceChartProps) => {
                   }
                 />
                 <Tooltip
-                  cursor={{ fill: 'var(--color-muted)', fillOpacity: 0.4 }}
+                  cursor={{ fill: 'var(--color-panel-2)', fillOpacity: 0.4 }}
                   content={<VideoTooltip metric={metric} includeInKind={includeInKind} />}
                 />
                 <Bar dataKey={value} radius={[0, 3, 3, 0]} maxBarSize={18}>
@@ -152,7 +152,7 @@ export const VideoPerformanceChart = ({ data }: VideoPerformanceChartProps) => {
             </ResponsiveContainer>
 
             {rows.length > MAX_BARS && (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted">
                 {MAX_BARS} premières vidéos affichées ; le tableau les liste toutes.
               </p>
             )}
@@ -180,12 +180,12 @@ const VideoTooltip = ({
   if (!active || !row) return null;
 
   return (
-    <div className="max-w-xs rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-md">
-      <p className="line-clamp-2 font-medium text-popover-foreground">{row.title}</p>
-      <p className="mb-1.5 text-[11px] text-muted-foreground">
+    <div className="max-w-xs rounded-lg border border-line bg-overlay px-3 py-2 text-xs shadow-md">
+      <p className="line-clamp-2 font-medium text-text">{row.title}</p>
+      <p className="mb-1.5 text-[11px] text-muted">
         {row.channelName} · {formatDate(row.date)}
       </p>
-      <p className="text-base font-semibold tabular leading-tight text-popover-foreground">
+      <p className="text-base font-semibold tabular leading-tight text-text">
         {metric === 'money'
           ? privacy.money(row.moneyCents, 'totals')
           : !row.hasStats
@@ -193,12 +193,10 @@ const VideoTooltip = ({
             : metric === 'views'
               ? privacy.count(row.views, 'views')
               : privacy.signed(row.subscribersGained, 'subscribers')}
-        <span className="ml-1.5 text-[11px] font-normal text-muted-foreground">
-          {METRIC_LABELS[metric]}
-        </span>
+        <span className="ml-1.5 text-[11px] font-normal text-muted">{METRIC_LABELS[metric]}</span>
       </p>
       {metric === 'money' && (
-        <div className="mt-1 space-y-0.5 border-t border-border pt-1.5 text-muted-foreground">
+        <div className="mt-1 space-y-0.5 border-t border-line pt-1.5 text-muted">
           <MoneyLine label="AdSense" value={row.adsenseCents} />
           <MoneyLine label="Revenus liés" value={row.manualCashCents} />
           {includeInKind && <MoneyLine label={NATURE_LABELS.in_kind} value={row.inKindCents} />}
@@ -213,6 +211,6 @@ const MoneyLine = ({ label, value }: { label: string; value: number }) =>
   value === 0 ? null : (
     <div className="flex items-center justify-between gap-4">
       <span>{label}</span>
-      <span className="tabular text-popover-foreground">{formatMoney(value)}</span>
+      <span className="tabular text-text">{formatMoney(value)}</span>
     </div>
   );

@@ -9,8 +9,8 @@ import {
   previewKind,
   type AttachmentPreviewKind,
 } from '../../../domain/mail/services/attachmentPreview.ts';
-import { Button } from '../ui/button.tsx';
-import { Dialog, DialogContent, DialogTitle } from '../ui/dialog.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Dialog, DialogContent, DialogTitle } from '../vibe/dialog.tsx';
 
 type Previewable = MailAttachment & { id: string; kind: AttachmentPreviewKind };
 
@@ -45,12 +45,12 @@ export const MailAttachments = ({ attachments }: { attachments: MailAttachment[]
 
   return (
     <>
-      <ul className="flex flex-wrap gap-2 text-xs text-muted-foreground">
+      <ul className="flex flex-wrap gap-2 text-xs text-muted">
         {attachments.map((attachment, index) => {
           if (!attachment.id) {
             return (
               <li key={index}>
-                <span className="flex items-center gap-1 rounded border border-border px-2 py-1">
+                <span className="flex items-center gap-1 rounded border border-line px-2 py-1">
                   <Paperclip className="h-3 w-3" />
                   {attachment.filename}
                 </span>
@@ -68,12 +68,12 @@ export const MailAttachments = ({ attachments }: { attachments: MailAttachment[]
           return (
             <li
               key={index}
-              className="flex max-w-full items-stretch overflow-hidden rounded border border-border"
+              className="flex max-w-full items-stretch overflow-hidden rounded border border-line"
             >
               {preview ? (
                 <button
                   type="button"
-                  className="flex min-w-0 items-center gap-2 px-2 py-1 text-left hover:bg-accent hover:text-foreground"
+                  className="flex min-w-0 items-center gap-2 px-2 py-1 text-left hover:bg-panel-2 hover:text-text"
                   onClick={() => setOpenIndex(previewIndex)}
                   title="Aperçu"
                 >
@@ -82,7 +82,7 @@ export const MailAttachments = ({ attachments }: { attachments: MailAttachment[]
                       src={attachmentPreviewUrl(preview.id)}
                       alt=""
                       loading="lazy"
-                      className="h-10 w-10 shrink-0 rounded-sm bg-muted object-cover"
+                      className="h-10 w-10 shrink-0 rounded-sm bg-panel-2 object-cover"
                     />
                   ) : preview.kind === 'pdf' ? (
                     <FileText className="h-3.5 w-3.5 shrink-0" />
@@ -99,7 +99,7 @@ export const MailAttachments = ({ attachments }: { attachments: MailAttachment[]
               )}
               <a
                 href={attachmentUrl(attachment.id)}
-                className="flex items-center border-l border-border px-2 hover:bg-accent hover:text-foreground"
+                className="flex items-center border-l border-line px-2 hover:bg-panel-2 hover:text-text"
                 title="Télécharger"
                 aria-label={`Télécharger ${attachment.filename}`}
               >
@@ -124,7 +124,7 @@ export const MailAttachments = ({ attachments }: { attachments: MailAttachment[]
               <div className="flex items-center gap-2 pr-8">
                 <DialogTitle className="min-w-0 flex-1 truncate text-sm font-medium">
                   {current.filename}
-                  <span className="ml-2 font-normal text-muted-foreground">
+                  <span className="ml-2 font-normal text-muted">
                     {sizeLabel(current.size)}
                     {previewable.length > 1 && ` · ${(openIndex ?? 0) + 1} / ${previewable.length}`}
                   </span>
@@ -156,7 +156,7 @@ export const MailAttachments = ({ attachments }: { attachments: MailAttachment[]
                   </a>
                 </Button>
               </div>
-              <div className="flex min-h-0 flex-1 items-center justify-center rounded-md bg-muted/40">
+              <div className="flex min-h-0 flex-1 items-center justify-center rounded-md bg-panel-2/40">
                 {current.kind === 'image' ? (
                   <img
                     key={current.id}

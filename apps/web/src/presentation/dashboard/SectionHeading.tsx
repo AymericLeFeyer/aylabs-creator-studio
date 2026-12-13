@@ -10,8 +10,8 @@ const TITLE_CLASS = {
   h1: 'text-2xl font-bold tracking-tight',
   h2: 'text-lg font-semibold',
   h3: 'text-base font-semibold',
-  label: 'text-xs font-semibold uppercase tracking-wide text-muted-foreground',
-  divider: 'text-sm font-medium text-muted-foreground',
+  label: 'text-xs font-semibold uppercase tracking-wide text-muted',
+  divider: 'text-sm font-medium text-muted',
 } as const;
 
 const ICON_CLASS = {
@@ -88,7 +88,7 @@ export const SectionHeading = ({
       }}
       className={cn(
         TITLE_CLASS[variant],
-        'min-w-0 flex-1 rounded bg-transparent outline-none placeholder:text-muted-foreground/60 focus:bg-muted/60',
+        'min-w-0 flex-1 rounded bg-transparent outline-none placeholder:text-muted/60 focus:bg-panel-2/60',
         variant === 'divider' && 'flex-none text-center',
       )}
     />
@@ -105,25 +105,15 @@ export const SectionHeading = ({
   return (
     <div className={cn('min-w-0', variant === 'h1' ? 'pt-1' : 'pt-3')}>
       <Tag
-        className={cn(
-          'flex items-center gap-2',
-          variant === 'h2' && 'border-b border-border pb-1.5',
-        )}
+        className={cn('flex items-center gap-2', variant === 'h2' && 'border-b border-line pb-1.5')}
       >
-        {variant === 'divider' && <span className="h-px flex-1 bg-border" aria-hidden />}
-        {Icon && (
-          <Icon className={cn(ICON_CLASS[variant], 'shrink-0 text-muted-foreground')} aria-hidden />
-        )}
+        {variant === 'divider' && <span className="h-px flex-1 bg-line" aria-hidden />}
+        {Icon && <Icon className={cn(ICON_CLASS[variant], 'shrink-0 text-muted')} aria-hidden />}
         {text}
-        {variant === 'divider' && <span className="h-px flex-1 bg-border" aria-hidden />}
+        {variant === 'divider' && <span className="h-px flex-1 bg-line" aria-hidden />}
       </Tag>
       {widget.description && (
-        <p
-          className={cn(
-            'mt-0.5 text-sm text-muted-foreground',
-            variant === 'divider' && 'text-center',
-          )}
-        >
+        <p className={cn('mt-0.5 text-sm text-muted', variant === 'divider' && 'text-center')}>
           {widget.description}
         </p>
       )}

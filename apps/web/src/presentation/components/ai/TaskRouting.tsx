@@ -7,8 +7,8 @@ import {
   type AiTask,
   type AiTaskView,
 } from '../../../domain/ai/entities/Ai.ts';
-import { Badge } from '../ui/badge.tsx';
-import { Card, CardContent } from '../ui/card.tsx';
+import { Badge } from '../vibe/badge.tsx';
+import { Card, CardContent } from '../vibe/card.tsx';
 import { Segmented } from './Segmented.tsx';
 
 type Choice = 'default' | AiProvider;
@@ -32,9 +32,9 @@ const TaskRow = ({
     <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
       <div className="min-w-0 flex-1 basis-64">
         <p className="text-sm font-medium">{task.label}</p>
-        <p className="text-xs text-muted-foreground">{task.description}</p>
+        <p className="text-xs text-muted">{task.description}</p>
         {task.effectiveProvider === null ? (
-          <p className="mt-0.5 text-xs text-destructive">
+          <p className="mt-0.5 text-xs text-bad">
             Aucun fournisseur utilisable : active-en un et renseigne sa clé.
           </p>
         ) : (
@@ -86,7 +86,7 @@ export const TaskRouting = ({ view }: { view: AiSettingsView }) => {
   if (enabled.length === 0) {
     return (
       <Card>
-        <CardContent className="p-5 text-sm text-muted-foreground">
+        <CardContent className="p-5 text-sm text-muted">
           Aucun fournisseur n’est activé : les boutons d’IA sont masqués dans tout le studio.
           Active-en un ci-dessus pour choisir qui fait quoi.
         </CardContent>
@@ -99,15 +99,15 @@ export const TaskRouting = ({ view }: { view: AiSettingsView }) => {
       <CardContent className="space-y-6 p-5">
         <div>
           <h3 className="font-semibold">Qui fait quoi</h3>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted">
             Le fournisseur par défaut répond à toute tâche qui n’a pas de choix à elle.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/50 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-panel-2/50 px-4 py-3">
           <div>
             <p className="text-sm font-medium">Fournisseur par défaut</p>
-            <p className="text-xs text-muted-foreground">Pour toutes les tâches « Défaut ».</p>
+            <p className="text-xs text-muted">Pour toutes les tâches « Défaut ».</p>
           </div>
           {enabled.length > 1 ? (
             <Segmented<AiProvider>
@@ -127,9 +127,7 @@ export const TaskRouting = ({ view }: { view: AiSettingsView }) => {
 
         {groups.map((group) => (
           <section key={group}>
-            <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              {group}
-            </h4>
+            <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">{group}</h4>
             <ul className="divide-y">
               {view.tasks
                 .filter((task) => task.group === group)
@@ -145,7 +143,7 @@ export const TaskRouting = ({ view }: { view: AiSettingsView }) => {
             </ul>
           </section>
         ))}
-        {update.error && <p className="text-sm text-destructive">{update.error.message}</p>}
+        {update.error && <p className="text-sm text-bad">{update.error.message}</p>}
       </CardContent>
     </Card>
   );
