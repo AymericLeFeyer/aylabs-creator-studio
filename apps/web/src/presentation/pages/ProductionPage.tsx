@@ -57,7 +57,7 @@ export const ProductionPage = ({ format }: { format: ProductionFormat }) => {
           l'action est déjà un bouton flottant. */}
       <div className="hidden flex-wrap items-center justify-between gap-3 lg:flex">
         <div>
-          <h1 className="text-lg font-semibold">{copy.title}</h1>
+          <h1 className="text-2xl font-semibold md:text-3xl">{copy.title}</h1>
           <p className="text-sm text-muted">{copy.subtitle}</p>
         </div>
         <Button size="sm" onClick={openCreate}>

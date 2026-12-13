@@ -55,8 +55,8 @@ export const RunningTimerBar = () => {
   }
 
   return (
-    <div className="border-y border-[var(--positive)]/30 bg-[var(--positive)]/10">
-      <div className="mx-auto flex w-full max-w-[1800px] flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 text-sm sm:px-5">
+    <div className="rounded-md border border-[var(--positive)]/40 bg-[var(--positive)]/10 shadow-[0_0_18px_-8px_var(--positive)] backdrop-blur">
+      <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 text-sm">
         <Timer className="h-4 w-4 shrink-0 text-[var(--positive)]" aria-hidden />
 
         <span className="tabular text-base font-semibold text-[var(--positive)]">

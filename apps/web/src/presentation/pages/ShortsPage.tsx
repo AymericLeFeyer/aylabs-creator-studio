@@ -235,8 +235,8 @@ export const ShortsPage = () => {
   return (
     <div className={cn('space-y-4', drag && 'cursor-grabbing select-none')}>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="hidden lg:block">
-          <h1 className="text-lg font-semibold">Verticaux</h1>
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold md:text-3xl">Verticaux</h1>
           <p className="text-sm text-muted">
             Un couloir par jour, une tuile par vertical. Survole pour lire le titre, clique pour
             modifier, glisse la vidéo sur la tuile : elle part toute seule sur YouTube, Instagram et

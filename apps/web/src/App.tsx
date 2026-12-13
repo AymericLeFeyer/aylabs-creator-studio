@@ -1,9 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { VibeToaster } from 'vibe-design';
 import { BrowserRouter, Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 import { FiltersProvider } from './presentation/hooks/useFilters.tsx';
 import { PrivacyProvider } from './presentation/hooks/usePrivacy.tsx';
 import { AppLayout } from './presentation/AppLayout.tsx';
 import { DashboardPage } from './presentation/pages/DashboardPage.tsx';
+import { ControlPage } from './presentation/pages/ControlPage.tsx';
 import { TurnoverPage } from './presentation/pages/TurnoverPage.tsx';
 import { ContentPage } from './presentation/pages/ContentPage.tsx';
 import { LegalPage } from './presentation/pages/LegalPage.tsx';
@@ -66,7 +68,10 @@ export const App = () => (
         <BrowserRouter>
           <Routes>
             <Route element={<AppLayout />}>
-              <Route index element={<DashboardPage />} />
+              {/* Le centre de contrôle en page d'accueil ; le tableau de bord composé a sa page. */}
+              <Route index element={<ControlPage />} />
+              <Route path="tableau-de-bord" element={<DashboardPage />} />
+              <Route path="dashboard" element={<Navigate to="/tableau-de-bord" replace />} />
               <Route path="youtube" element={<ContentPage />} />
               <Route path="contenu" element={<Navigate to="/youtube" replace />} />
               <Route path="instagram" element={<InstagramPage />} />
@@ -149,6 +154,7 @@ export const App = () => (
             </Route>
           </Routes>
         </BrowserRouter>
+        <VibeToaster />
       </PrivacyProvider>
     </FiltersProvider>
   </QueryClientProvider>

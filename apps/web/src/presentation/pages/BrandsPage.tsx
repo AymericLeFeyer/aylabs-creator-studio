@@ -120,7 +120,7 @@ export const BrandsPage = () => {
     <div className="flex flex-col gap-4">
       <div className="hidden items-start justify-between gap-4 lg:flex">
         <div>
-          <h1 className="text-lg font-semibold">Marques</h1>
+          <h1 className="text-2xl font-semibold md:text-3xl">Marques</h1>
           <p className="text-sm text-muted">
             Leurs contacts, vos échanges et ce qu'elles t'ont envoyé ou payé. Associer une marque à
             un fil de mails range ses interlocuteurs dans le carnet.

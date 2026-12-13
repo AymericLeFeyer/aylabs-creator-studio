@@ -426,7 +426,7 @@ export const PlanningPage = () => {
 
       <div className="hidden flex-wrap items-center justify-between gap-3 lg:flex">
         <div>
-          <h1 className="text-lg font-semibold">Planning</h1>
+          <h1 className="text-2xl font-semibold md:text-3xl">Planning</h1>
           {/* La fenêtre est glissante : sans elle écrite noir sur blanc, « Semaine » ne
               dirait plus laquelle, et deux clics de flèche perdraient le lecteur. */}
           <p className="text-sm text-muted">

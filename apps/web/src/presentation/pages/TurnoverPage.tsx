@@ -21,8 +21,8 @@ export const TurnoverPage = () => {
 
   return (
     <div className="space-y-4">
-      <div className="hidden lg:block">
-        <h1 className="text-lg font-semibold">Chiffre d'affaires</h1>
+      <div className="min-w-0">
+        <h1 className="text-2xl font-semibold md:text-3xl">Chiffre d'affaires</h1>
         <p className="text-sm text-muted">
           Ce qui rentre, ce qui sort, et la soustraction des deux — sur la période choisie en haut.
         </p>

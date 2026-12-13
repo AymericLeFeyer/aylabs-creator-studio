@@ -86,7 +86,7 @@ export const ExternalAppPage = () => {
       <AppBarActions>{actions(true)}</AppBarActions>
 
       <div className="hidden items-center justify-between gap-3 lg:flex">
-        <h1 className="truncate text-lg font-semibold">{app.name}</h1>
+        <h1 className="truncate text-2xl font-semibold md:text-3xl">{app.name}</h1>
         <div className="flex items-center gap-1">{actions(false)}</div>
       </div>
 

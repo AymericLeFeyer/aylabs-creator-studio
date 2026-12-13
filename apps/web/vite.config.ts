@@ -8,6 +8,9 @@ export default defineConfig({
   // Vibe Design : thème posé avant le premier rendu. Le choix de thème garde sa clé
   // historique (`acs.theme`) : les appareils retrouvent leur réglage.
   plugins: [react(), tailwindcss(), vibeDesign({ app: 'acs', themeKey: 'acs.theme' })],
+  // Vibe Design est exclu du pré-bundle (sources TypeScript) : ses imports de `react-router`
+  // passent alors par le pré-bundle de Vite, sans quoi `cookie` (CommonJS) casse en dev.
+  optimizeDeps: { include: ['react-router', 'react-router-dom'] },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

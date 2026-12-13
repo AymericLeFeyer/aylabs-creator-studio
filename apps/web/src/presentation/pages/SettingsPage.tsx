@@ -26,7 +26,7 @@ import { aiCreditBadge } from '../navBadges.ts';
 import { NavBadgePill } from '../components/NavBadgePill.tsx';
 import { useAnalyticsParams, useFilters } from '../hooks/useFilters.tsx';
 import { usePreferences } from '../hooks/usePreferences.ts';
-import { ThemeToggle } from '../components/ThemeToggle.tsx';
+import { ThemePicker } from 'vibe-design';
 import { Button } from '../components/vibe/button.tsx';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/vibe/card.tsx';
 import { Checkbox } from '../components/vibe/checkbox.tsx';
@@ -222,8 +222,8 @@ export const SettingsPage = () => {
 
   return (
     <div className="space-y-4">
-      <div className="hidden lg:block">
-        <h1 className="text-lg font-semibold">Paramètres</h1>
+      <div className="min-w-0">
+        <h1 className="text-2xl font-semibold md:text-3xl">Paramètres</h1>
         <p className="text-sm text-muted">
           Les référentiels de l’outil et la façon dont il s’affiche, rangés comme le menu.
         </p>
@@ -379,14 +379,6 @@ const AppSettings = () => {
           </CardHeader>
           <CardContent className="space-y-4">
             {row(
-              'pref-sidebar',
-              preferences.sidebarCollapsed,
-              (value) => set({ sidebarCollapsed: value }),
-              'Menu replié',
-              'La barre de gauche ne montre que les icônes. Le libellé revient en infobulle.',
-            )}
-
-            {row(
               'pref-compact-queue',
               preferences.compactQueue,
               (value) => set({ compactQueue: value }),
@@ -402,7 +394,7 @@ const AppSettings = () => {
                   menu de gauche.
                 </p>
               </div>
-              <ThemeToggle />
+              <ThemePicker />
             </div>
           </CardContent>
         </Card>

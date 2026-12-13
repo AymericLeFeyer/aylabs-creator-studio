@@ -39,8 +39,8 @@ export const buildManifest = (branding: Branding) => {
     orientation: 'any',
     lang: 'fr',
     dir: 'ltr',
-    theme_color: '#ffffff',
-    background_color: '#ffffff',
+    theme_color: '#05080d',
+    background_color: '#05080d',
     categories: ['productivity', 'business'],
     icons: [
       { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },

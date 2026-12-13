@@ -27,7 +27,7 @@
  */
 
 /** Change à chaque évolution de la logique ci-dessous : l'ancien cache est alors purgé. */
-const CACHE = 'creator-studio-v2';
+const CACHE = 'creator-studio-v3';
 
 /**
  * La coquille minimale, mise en cache à l'installation.

@@ -9,6 +9,7 @@ import {
   Tags,
   Trophy,
   MessagesSquare,
+  Radar,
   Music2,
   Radio,
   ScrollText,
@@ -76,7 +77,16 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     label: null,
     items: [
-      { to: '/', label: 'Dashboard', icon: BarChart3, end: true },
+      // Le centre de contrôle : la régie du studio d'un coup d'œil (scan, En bref, indices).
+      { to: '/', label: 'Contrôle', icon: Radar, end: true },
+      // Le tableau de bord composé (ex-page d'accueil) : les blocs posés depuis les écrans.
+      {
+        to: '/tableau-de-bord',
+        label: 'Tableau de bord',
+        short: 'Tableau',
+        icon: BarChart3,
+        end: true,
+      },
       // Avec le dashboard, hors famille : objectifs et paliers traversent toutes les
       // plateformes et l'argent, ils n'appartiennent pas plus à l'Audience qu'aux Revenus.
       { to: '/achievements', label: 'Succès', short: 'Succès', icon: Trophy, end: false },
@@ -286,9 +296,10 @@ const TITLES: Array<[string, string]> = [
   ['/mails', 'Mails'],
   ['/marques', 'Marques'],
   ['/parametres', 'Paramètres'],
+  ['/tableau-de-bord', 'Tableau de bord'],
   // Repli seulement : `AppLayout` affiche le nom de l'app ouverte.
   ['/apps/', 'Application'],
 ];
 
 export const pageTitle = (pathname: string): string =>
-  TITLES.find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? 'Dashboard';
+  TITLES.find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? 'Contrôle';

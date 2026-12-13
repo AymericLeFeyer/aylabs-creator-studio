@@ -177,7 +177,7 @@ export const MailsPage = () => {
     <div className="flex flex-col gap-4">
       <div className="hidden items-start justify-between gap-4 lg:flex">
         <div>
-          <h1 className="text-lg font-semibold">Mails</h1>
+          <h1 className="text-2xl font-semibold md:text-3xl">Mails</h1>
           <p className="text-sm text-muted">
             {stats?.lastSyncAt ? `Relevé ${formatDateTime(stats.lastSyncAt)}` : 'Jamais relevé'}
             {stats?.lastSyncError && (

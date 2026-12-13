@@ -35,8 +35,8 @@ export const AchievementsPage = () => {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="hidden lg:block">
-          <h1 className="text-lg font-semibold">Succès</h1>
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold md:text-3xl">Succès</h1>
           <p className="text-sm text-muted">
             Tes objectifs, puis les paliers franchis, reconstruits depuis tout l’historique
             collecté. Un palier acquis avant le début de l’historique est marqué « avant le … » : on

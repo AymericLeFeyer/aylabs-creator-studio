@@ -27,8 +27,8 @@ export const ContentPage = () => {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="hidden lg:block">
-          <h1 className="text-lg font-semibold">YouTube</h1>
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold md:text-3xl">YouTube</h1>
           <p className="text-sm text-muted">
             {periodCount} sortie(s) sur la période · {catalogCount} vidéo(s) au catalogue ·{' '}
             {overview?.queue.length ?? 0} en production
