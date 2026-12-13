@@ -1,6 +1,6 @@
 # Aylabs Creator Studio
 
-[![Vibe Design](https://img.shields.io/badge/Vibe%20Design-1.5.2-0ea5e9)](https://github.com/AymericLeFeyer/vibe-design)
+[![Vibe Design](https://img.shields.io/badge/Vibe%20Design-1.6.0-0ea5e9)](https://github.com/AymericLeFeyer/vibe-design)
 
 Suivi des statistiques de créateur dans le temps : **vues, abonnés, argent gagné**, sur plusieurs chaînes YouTube, avec vue par chaîne et vue cumulée.
 
@@ -10,7 +10,6 @@ Suivi des statistiques de créateur dans le temps : **vues, abonnés, argent gag
 - 🧾 Dépenses saisies à la main, avec bascule **CA ↔ Bénéfices** sur le graphique
 - 🎬 **Repères de sortie de vidéo** sur le graphique : un trait en pointillé à chaque publication, avec titre et miniature au survol
 - 🔌 Collecte automatique via l'API YouTube, ou saisie manuelle
-- 🎛️ **Centre de contrôle** en page d'accueil : une régie de mixage où chaque chaîne est une piste (vumètres de vues et d'abonnés), le master est le chiffre d'affaires comparé à l'habitude, et la frise montre les sorties, la production en cours et les échéances de sponsos ; avec « En bref », des indices (élan, régularité, avancement, revenus) et les tendances sur 16 semaines. Le tableau de bord composé est sous `/tableau-de-bord`
 - 🖥️ Interface en [Vibe Design](https://github.com/AymericLeFeyer/vibe-design) (thèmes sombre et clair, état des synchronisations dans la barre latérale)
 
 ## Démarrage

@@ -27,7 +27,7 @@
  */
 
 /** Change à chaque évolution de la logique ci-dessous : l'ancien cache est alors purgé. */
-const CACHE = 'creator-studio-v3';
+const CACHE = 'creator-studio-v4';
 
 /**
  * La coquille minimale, mise en cache à l'installation.
@@ -35,7 +35,8 @@ const CACHE = 'creator-studio-v3';
  */
 // Le manifeste n'y est plus : l'API le construit (`/api/branding/manifest`), et `/api/*`
 // n'est jamais mis en cache — un nom changé doit se voir.
-const SHELL = ['/', '/index.html', '/icon-192.png', '/icon-512.png'];
+// Les icônes portent la version de leur dessin (`DEFAULT_ICONS_VERSION`, `?v=`).
+const SHELL = ['/', '/index.html', '/icon-192.png?v=vibe1', '/icon-512.png?v=vibe1'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

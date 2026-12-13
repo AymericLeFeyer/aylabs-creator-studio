@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Outlet, matchPath, useLocation } from 'react-router-dom';
 import { Settings } from 'lucide-react';
 import { AppShell, type NavItem as ShellItem } from 'vibe-design';
-import { DEFAULT_MOBILE_NAV, flattenNav, resolveMobileNav, type NavItem } from './navigation.ts';
+import { DEFAULT_MOBILE_NAV, resolveMobileNav, type NavItem } from './navigation.ts';
 import { usePreferences } from './hooks/usePreferences.ts';
 import { useNavSections } from './hooks/useNavSections.ts';
 import { FiltersBar } from './components/FiltersBar.tsx';
@@ -17,7 +17,11 @@ import type { NavBadge } from './navBadges.ts';
 import { useProduction } from '../application/production/usecases/useProductions.ts';
 import { FORMAT_ROUTES } from '../domain/production/entities/Production.ts';
 import { useBranding } from '../application/branding/usecases/useBranding.ts';
-import { brandingIconUrl, DEFAULT_APP_NAME } from '../domain/branding/entities/Branding.ts';
+import {
+  brandingIconUrl,
+  DEFAULT_APP_NAME,
+  DEFAULT_LOGO_URL,
+} from '../domain/branding/entities/Branding.ts';
 import { applyBranding } from './branding/applyBranding.ts';
 import { cn } from '../shared/cn.ts';
 
@@ -25,7 +29,7 @@ import { cn } from '../shared/cn.ts';
  * Routes sans barre de filtres : configurer une chaîne ou une catégorie ne dépend ni
  * d'une période ni d'une sélection de chaînes. Le module de production non plus — une
  * vidéo à écrire n'appartient à aucune fenêtre de temps —, et le tableau légal a sa
- * propre maille, le mois. Le centre de contrôle (`/`, exact) compare des fenêtres fixes.
+ * propre maille, le mois.
  */
 const ROUTES_WITHOUT_FILTERS = [
   '/parametres',
@@ -72,7 +76,8 @@ const withBadge = (item: NavItem, badge: NavBadge | undefined): ShellItem['label
  * du bas sur téléphone), nourri par le menu du studio.
  *
  * - Le menu suit l'ordre des familles (Production, Admin, Audience, Revenus), applications
- *   externes, TikTok et Discord compris ; Paramètres se range en bas.
+ *   externes, TikTok et Discord compris, chacune sous son sous-titre (`NavItem.group`) ;
+ *   Paramètres se range en bas.
  * - La barre du bas garde les entrées choisies dans Paramètres → Général
  *   (`preferences.mobileNav`) ; toutes les autres passent dans le menu « Plus ».
  * - Les pastilles du menu (alertes de production, mails non lus…) suivent les libellés.
@@ -97,7 +102,7 @@ export const AppLayout = () => {
   const { data: branding } = useBranding();
   const appName = branding?.displayName ?? DEFAULT_APP_NAME;
   useEffect(() => applyBranding(branding), [branding]);
-  const logoUrl = branding?.logoVersion ? brandingIconUrl(branding, 'icon-192') : '/logo.svg';
+  const logoUrl = branding?.logoVersion ? brandingIconUrl(branding, 'icon-192') : DEFAULT_LOGO_URL;
 
   /*
    * La fiche d'une vidéo vit à `/production/:id`, quel que soit son format : sur la fiche
@@ -112,15 +117,25 @@ export const AppLayout = () => {
     const bar = new Set(
       resolveMobileNav(preferences.mobileNav, sections, DEFAULT_MOBILE_NAV).map((item) => item.to),
     );
-    const items: ShellItem[] = flattenNav(sections).map((item) => ({
-      to: item.to,
-      label: withBadge(item, badges[item.to]),
-      short: item.short ?? item.label,
-      icon: item.icon,
-      end: item.end || (item.to === '/production' && detailRoute === '/shorts'),
-      mobile: bar.has(item.to) ? 'bar' : 'more',
-    }));
-    items.push({
+    // Chaque entrée porte le titre de sa famille (Production, Admin, Audience, Revenus) :
+    // Vibe Design l'affiche en sous-titre devant la première entrée de la famille, dans la
+    // barre latérale et le menu « Plus ». L'entrée de tête (sans famille) n'en a pas.
+    const items: ShellItem[] = sections.flatMap((section) =>
+      section.items.map((item) => ({
+        to: item.to,
+        label: withBadge(item, badges[item.to]),
+        short: item.short ?? item.label,
+        icon: item.icon,
+        end: item.end || (item.to === '/production' && detailRoute === '/shorts'),
+        mobile: bar.has(item.to) ? ('bar' as const) : ('more' as const),
+        group: section.label ?? undefined,
+      })),
+    );
+    // Paramètres se range en bas de la barre latérale (`bottom`), quelle que soit sa place ici.
+    // Dans le menu « Plus », qui suit l'ordre de la liste, il rejoint les entrées sans famille
+    // de tête : posé en dernier, il apparaîtrait sous le sous-titre de la dernière famille.
+    const head = items.findIndex((item) => item.group !== undefined);
+    items.splice(head === -1 ? items.length : head, 0, {
       to: '/parametres',
       label: withBadge(
         { to: '/parametres', label: 'Paramètres', icon: Settings, end: false },
@@ -134,9 +149,7 @@ export const AppLayout = () => {
     return items;
   }, [sections, preferences.mobileNav, badges, detailRoute]);
 
-  const showFilters =
-    location.pathname !== '/' &&
-    !ROUTES_WITHOUT_FILTERS.some((route) => location.pathname.startsWith(route));
+  const showFilters = !ROUTES_WITHOUT_FILTERS.some((route) => location.pathname.startsWith(route));
 
   /*
    * `--app-header` : ce qui colle en haut de l'écran (en-tête mobile de Vibe Design, puis la

@@ -10,13 +10,15 @@
     <!-- Thème (sombre / clair), `theme-color` et `color-scheme` : posés par le plugin Vite de
          Vibe Design avant le premier rendu (`/vibe-theme.js`). -->
 
-    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <!-- `?v=` : la version du jeu d'icônes (`DEFAULT_ICONS_VERSION`), pour qu'un nouveau
+         dessin ne reste pas coincé dans le cache du navigateur ou du service worker. -->
+    <link rel="icon" type="image/svg+xml" href="/logo.svg?v=vibe1" />
+    <link rel="icon" href="/favicon.ico?v=vibe1" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=vibe1" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=vibe1" />
     <!-- iOS ignore le manifeste pour l'icône de l'écran d'accueil : il lui faut celle-ci,
          opaque (la transparence y serait composée sur du noir). -->
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=vibe1" />
     <!-- Servi par l'API, construit depuis le nom et le logo réglés dans Paramètres →
          Personnalisation. Adresse absolue : ses propres liens le sont aussi. -->
     <link rel="manifest" href="/api/branding/manifest" />

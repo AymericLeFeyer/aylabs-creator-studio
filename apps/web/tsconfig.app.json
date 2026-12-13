@@ -16,9 +16,7 @@
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    // Coupé : Vibe Design est livré en sources TypeScript, vérifiées avec celles de l'app,
-    // et elles ne sont pas écrites pour cette option (un accès indexé dans `chart.tsx`).
-    "noUncheckedIndexedAccess": false,
+    "noUncheckedIndexedAccess": true,
     "noFallthroughCasesInSwitch": true,
 
     "baseUrl": ".",

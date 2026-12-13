@@ -55,7 +55,7 @@
     "tailwindcss": "^4.0.0",
     "typescript": "^5.7.3",
     "typescript-eslint": "^8.68.0",
-    "vibe-design": "https://github.com/AymericLeFeyer/vibe-design/releases/download/v1.5.2/vibe-design-1.5.2.tgz",
+    "vibe-design": "https://github.com/AymericLeFeyer/vibe-design/releases/download/v1.6.0/vibe-design-1.6.0.tgz",
     "vite": "^6.0.7"
   }
 }

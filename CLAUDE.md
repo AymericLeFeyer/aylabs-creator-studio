@@ -12,7 +12,7 @@ Suivi des statistiques de créateur dans le temps : vues, abonnés, argent gagn�
 | API        | Node 24 + Express 5 + TypeScript **exécuté nativement** (type stripping)                                         |
 | Base       | SQLite via `node:sqlite` (module natif, aucune dépendance à compiler)                                            |
 | Front      | React 19 + Vite 6 + TypeScript strict                                                                            |
-| Design     | **Vibe Design 1.5.2 + Tailwind v4** — seul design system du projet (voir « Interface »), ne pas en mêler d'autre |
+| Design     | **Vibe Design 1.6.0 + Tailwind v4** — seul design system du projet (voir « Interface »), ne pas en mêler d'autre |
 | Graphiques | Recharts 3                                                                                                       |
 | Éditeur    | **TipTap 3** (ProseMirror) — scripts en WYSIWYG. Chunk isolé **et** chargé en `lazy`                             |
 | Mails      | `imapflow` (IMAP), `nodemailer` (SMTP), `mailparser` — JS pur, rien à compiler                                   |
@@ -122,7 +122,7 @@ apps/web/src/
 ├── domain/          types de contrat + calculs purs
 ├── application/<domaine>/usecases/   # hooks TanStack Query
 ├── infrastructure/  http/httpClient.ts + <domaine>/api/
-├── presentation/    AppLayout (AppShell), pages/, components/, components/vibe/ (briques Vibe Design), components/control/ (régie), hooks/
+├── presentation/    AppLayout (AppShell), pages/, components/, components/vibe/ (briques Vibe Design), hooks/
 └── shared/          cn, format
 ```
 
@@ -2348,7 +2348,11 @@ installée une seconde application pour Android.
 - **`logoVersion` change à chaque dépôt** et part dans l'adresse (`?v=`) : l'icône d'une
   version est servie `immutable`, un nouveau logo est une nouvelle adresse.
   `brandingIconUrl` / `iconUrl` (dupliqués) rendent l'icône livrée avec le front quand
-  `logoVersion` est `null`, et `/api/branding/icons/:key` **redirige** vers elle (302)
+  `logoVersion` est `null` — **versionnée elle aussi** (`DEFAULT_ICONS_VERSION`, `?v=vibe1`,
+  dupliquée API / front et reprise dans `index.html` et `sw.js`) : sans elle, le cache
+  HTTP de 7 jours des PNG, la fraîcheur devinée de `logo.svg` et le service worker (icônes
+  en cache d'abord) gardaient l'ancien logo rouge des jours après le passage au nouveau
+  dessin. **À changer à chaque nouveau logo par défaut.** `/api/branding/icons/:key` **redirige** vers elle (302)
   plutôt que de répondre 404 à une adresse restée en cache.
 - **Côté page**, `applyBranding` (`presentation/branding/`) réécrit titre de l'onglet,
   favicons (en gardant l'adresse d'origine dans `data-default-href`), `apple-touch-icon`
@@ -3261,7 +3265,9 @@ Le front est entièrement en **Vibe Design** (paquet `vibe-design`, installé de
   de lucide 1 (YouTube, Instagram) sont dans `components/icons/BrandIcons.ts`.
 - **Cadre** : `AppLayout` monte `AppShell` (barre latérale fixe, barre du bas sur
   téléphone réglée par `preferences.mobileNav`, « Plus » pour le reste). Les familles du
-  menu n'ont plus d'en-têtes repliables et le menu ne se replie plus (`sidebarCollapsed`,
+  menu gardent leur sous-titre (`NavItem.group` de Vibe Design, rempli depuis
+  `NAV_SECTIONS` : Production, Admin, Audience, Revenus), dans la barre latérale comme dans
+  « Plus », mais ne se replient plus, et le menu non plus (`sidebarCollapsed`,
   `collapsedNavSections` restent lus mais sans effet). En bas de la barre, **Synchros**
   (`components/shell/SyncSources.tsx`, `SourceRow`) : YouTube, Instagram, TikTok (retard
   au-delà de 3 h), mails IMAP (30 min), Amazon, Domadoo, Discord quand ils sont branchés.
@@ -3269,40 +3275,24 @@ Le front est entièrement en **Vibe Design** (paquet `vibe-design`, installé de
   d'`index.css` : chiffres des axes en mono, grille `--line-soft`, infobulles au style
   `TipBox`). Le remplacer par du SVG maison aurait réécrit une quinzaine de graphiques
   (synchronisation, brush, zones empilées) sans gain visible.
+- **Infobulles et plans d'empilement** : `.panel` a un `backdrop-filter`, donc chaque
+  panneau est un plan à part. Vibe Design 1.6.0 fait passer le panneau survolé (ou qui a le
+  focus) devant ses voisins (`z-index: 5`) : les infobulles Recharts et le détail des
+  `StatCard` ne glissent plus sous le panneau suivant. Le détail d'une `StatCard`, plus large
+  que la carte, se cale sur un bord quand il sortirait de `main` (`tipAlign`) : centré sur la
+  première colonne, il passait sous la barre latérale (fixe, `z-30`). Ne pas poser de
+  `transform`, `isolate` ou `z-index` sur les enveloppes de blocs du tableau de bord : elles
+  enfermeraient le `z-index` du panneau.
 - **TipTap** reste ; le contenu porte `prose-hud` en plus de `prose-script` (les règles
   `prose-script`, hors couche, l'emportent).
-- `noUncheckedIndexedAccess` est coupé dans `tsconfig.app.json` : les sources de
-  `vibe-design` sont typées avec celles de l'app et n'y survivent pas.
-
-### Le centre de contrôle (`/`)
-
-`ControlPage` + `components/control/` (`useControlData`, `controlModel`, `MixerScan`,
-`Sparkline`), uniquement à partir des routes existantes, fenêtre de **28 jours** comparée
-à la précédente :
-
-- **Le scan** est une régie : une **piste par chaîne YouTube / compte Instagram / TikTok**
-  avec deux vumètres (vues, abonnés nets ; aux deux tiers = comme la fenêtre d'avant, en
-  haut = +50 %) et un bouton tourné selon l'évolution ; le **master** est le CA (AdSense +
-  cash, + produits reçus selon le filtre) contre l'**habitude** (moyenne des trois fenêtres
-  de 28 j d'avant) ; une **frise** de −14 j à +28 j avec les sorties passées, chaque vidéo
-  en production (clip à la couleur de son étape, qui finit à sa date prévue, cerclé de
-  rouge en retard) et les échéances de sponsos et produits ; deux voyants de **retour**
-  (mails non lus, commentaires nouveaux). Étiquettes reliées : survol = la zone s'allume,
-  clic = `HudPop` détaillée.
-- **En bref** : Audience, Sorties, Production, Revenus, Partenariats, Retours.
-- **Indices** : Élan (50 + évolution des vues en %), Régularité (100 × (1 − coefficient de
-  variation des écarts entre jours de sortie sur 16 semaines), divisé par deux si la
-  dernière sortie dépasse deux écarts habituels), Avancement (avancement moyen de la file
-  − 15 points par vidéo en retard), Revenus (50 × CA ÷ habitude).
-- **Tendances** : vues, abonnés, CA et sorties par semaine sur 16 semaines.
-- Le mode confidentialité (`usePrivacy`) masque comme ailleurs.
+- `noUncheckedIndexedAccess` reste actif dans `tsconfig.app.json` : les sources de
+  `vibe-design` sont typées avec celles de l'app, et elles y survivent depuis la 1.6.0.
 
 ## Routes front
 
 | Route               | Page                   | Contenu                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | ------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                 | `ControlPage`          | **Centre de contrôle** « Régie du studio » : scan en table de mixage (`MixerScan`), « En bref », indices, tendances. Voir « Interface »                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `/tableau-de-bord`  | `DashboardPage`        | **Composé et vide par défaut** : les blocs posés depuis les autres écrans (icône « + » au survol), en grille de 6. Crayon = édition WYSIWYG (glisser, texte, icône, largeur, retrait), catalogue complet. Sélecteur : chaînes YouTube + comptes Instagram + TikTok, tous cochés par défaut. Voir le domaine `dashboard` (ex-`/`, `/dashboard` y redirige)                                                                                                                                                                                            |
+| `/`                 | `DashboardPage`        | **Composé et vide par défaut** : les blocs posés depuis les autres écrans (icône « + » au survol), en grille de 6. Crayon = édition WYSIWYG (glisser, texte, icône, largeur, retrait), catalogue complet. Sélecteur : chaînes YouTube + comptes Instagram + TikTok, tous cochés par défaut. Voir le domaine `dashboard` (`/dashboard` et `/tableau-de-bord` y redirigent)                                                                                                                                                                            |
 | `/youtube`          | `ContentPage`          | Titré **« YouTube »**. 3 cartes **hors période** (abonnés, vues et vidéos au total, dernier relevé de chaque chaîne), puis 6 cartes d'audience, graphique d'audience, classement + tableau de performance par vidéo — que de la mesure, sur la période. Les **dix dernières sorties** se masquent une à une (œil barré), la liste des masquées est derrière « Masquées »                                                                                                                                                                             |
 | `/instagram`        | `InstagramPage`        | **API Graph**, toujours au jour : alerte de jeton, chiffres clés (Stories, Abonnés, Publications, Portée, Interactions), **dernières publications** (`LatestPostCard` : les 10 dernières hors période — `InstagramOverview.latestMedia` —, aux chevrons ou au glissement, avec vues/portée/j'aime/commentaires/partages/enregistrements), courbes d'abonnés et de portée liées, graphiques en onglets (Activité, Abonnés, Gain par jour), calendrier des publications (vues/portée/j'aime/commentaires/enregistrements au clic)                      |
 | `/tiktok`           | `TikTokPage`           | **Profil public seulement**, toujours au jour : cartes Abonnés/Coeurs/Publications, **dernières vidéos** (carrousel hors période avec leurs stats, comme Instagram), graphique en onglets (Abonnés, Vidéos). N'apparaît dans le menu que si un profil est configuré (Paramètres → Audience → TikTok)                                                                                                                                                                                                                                                 |
@@ -4997,7 +4987,9 @@ Les icônes **par défaut** (sans logo personnalisé) sont toutes rendues depuis
 **`public/logo.svg`** (style Vibe Design : carré arrondi `#05080d`, écran de lecture et
 courbe en traits `#5fd4ff` / `#e8f6ff` ; le tableau de bord Glance pointe sur
 `/logo.svg`), par un rendu Playwright ponctuel — il n'y a pas de chaîne de génération dans
-le build. Le manifeste (`buildManifest`) est en `#05080d`.
+le build. Le manifeste (`buildManifest`) est en `#05080d`. Toutes les adresses de ces
+icônes portent `?v=` + `DEFAULT_ICONS_VERSION` (voir le domaine `branding`) ; nginx sert
+`/logo.svg` en `no-cache` pour Glance, qui le demande sans version.
 
 | Fichier                 | Taille  | Fond                              | Pour qui                                 |
 | ----------------------- | ------- | --------------------------------- | ---------------------------------------- |

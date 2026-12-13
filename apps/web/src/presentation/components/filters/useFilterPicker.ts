@@ -85,7 +85,7 @@ export const useFilterPicker = (): FilterPicker => {
    * Chaque groupe écrit dans son propre filtre — les mêmes que `/instagram` et `/tiktok`,
    * si bien qu'un compte décoché ici l'est aussi là-bas.
    */
-  if (location.pathname === '/tableau-de-bord') {
+  if (location.pathname === '/') {
     const groups: EntityGroup[] = [
       {
         label: 'Chaînes YouTube',
