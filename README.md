@@ -1,5 +1,7 @@
 # Aylabs Creator Studio
 
+[![Vibe Design](https://img.shields.io/badge/Vibe%20Design-1.5.2-0ea5e9)](https://github.com/AymericLeFeyer/vibe-design)
+
 Suivi des statistiques de créateur dans le temps : **vues, abonnés, argent gagné**, sur plusieurs chaînes YouTube, avec vue par chaîne et vue cumulée.
 
 - 📈 Séries temporelles par jour, semaine ou mois
@@ -8,6 +10,8 @@ Suivi des statistiques de créateur dans le temps : **vues, abonnés, argent gag
 - 🧾 Dépenses saisies à la main, avec bascule **CA ↔ Bénéfices** sur le graphique
 - 🎬 **Repères de sortie de vidéo** sur le graphique : un trait en pointillé à chaque publication, avec titre et miniature au survol
 - 🔌 Collecte automatique via l'API YouTube, ou saisie manuelle
+- 🎛️ **Centre de contrôle** en page d'accueil : une régie de mixage où chaque chaîne est une piste (vumètres de vues et d'abonnés), le master est le chiffre d'affaires comparé à l'habitude, et la frise montre les sorties, la production en cours et les échéances de sponsos ; avec « En bref », des indices (élan, régularité, avancement, revenus) et les tendances sur 16 semaines. Le tableau de bord composé est sous `/tableau-de-bord`
+- 🖥️ Interface en [Vibe Design](https://github.com/AymericLeFeyer/vibe-design) (thèmes sombre et clair, état des synchronisations dans la barre latérale)
 
 ## Démarrage
 
@@ -79,11 +83,11 @@ compte. [Règles de publication](https://support.google.com/cloud/answer/1554994
 
 Chaque chaîne choisit son mode, indépendamment des autres.
 
-| Mode         | Ce qu'il faut                          | Ce que tu obtiens                                            |
-| ------------ | -------------------------------------- | ------------------------------------------------------------ |
-| **Publique** | `YOUTUBE_API_KEY`                      | Abonnés, vues totales, nombre de vidéos. Aucun revenu. Fonctionne sur n'importe quelle chaîne. |
-| **OAuth**    | `GCP_CLIENT_ID`, `GCP_CLIENT_SECRET` + un refresh token par chaîne | Historique **jour par jour** et revenus AdSense. Uniquement pour tes propres chaînes. |
-| **Manuelle** | rien                                   | Tout est saisi à la main.                                     |
+| Mode         | Ce qu'il faut                                                      | Ce que tu obtiens                                                                              |
+| ------------ | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| **Publique** | `YOUTUBE_API_KEY`                                                  | Abonnés, vues totales, nombre de vidéos. Aucun revenu. Fonctionne sur n'importe quelle chaîne. |
+| **OAuth**    | `GCP_CLIENT_ID`, `GCP_CLIENT_SECRET` + un refresh token par chaîne | Historique **jour par jour** et revenus AdSense. Uniquement pour tes propres chaînes.          |
+| **Manuelle** | rien                                                               | Tout est saisi à la main.                                                                      |
 
 ### Clé API YouTube (mode Publique)
 
@@ -131,17 +135,17 @@ L'interrupteur **CA / Bénéfices** et la case **avantages en nature** sont sur 
 
 Toutes les variables sont facultatives. Voir `.env.example`.
 
-| Variable             | Défaut                        | Rôle                                          |
-| -------------------- | ----------------------------- | --------------------------------------------- |
-| `PORT`               | `3001`                        | Port de l'API                                 |
-| `DATABASE_PATH`      | `./data/creator-studio.db`    | Fichier SQLite                                |
-| `YOUTUBE_API_KEY`    | —                             | Chaînes publiques                             |
-| `GCP_CLIENT_ID`      | —                             | Chaînes OAuth                                 |
-| `GCP_CLIENT_SECRET`  | —                             | Chaînes OAuth                                 |
-| `COLLECT_CRON`       | `0 * * * *`                   | Fréquence de collecte                         |
-| `COLLECT_AT_STARTUP` | `false`                       | Collecter au démarrage                        |
-| `BACKFILL_DAYS`      | `730`                         | Profondeur du rattrapage initial              |
-| `CORS_ORIGINS`       | `http://localhost:5173`       | Origines autorisées (`*` pour tout)           |
+| Variable             | Défaut                     | Rôle                                |
+| -------------------- | -------------------------- | ----------------------------------- |
+| `PORT`               | `3001`                     | Port de l'API                       |
+| `DATABASE_PATH`      | `./data/creator-studio.db` | Fichier SQLite                      |
+| `YOUTUBE_API_KEY`    | —                          | Chaînes publiques                   |
+| `GCP_CLIENT_ID`      | —                          | Chaînes OAuth                       |
+| `GCP_CLIENT_SECRET`  | —                          | Chaînes OAuth                       |
+| `COLLECT_CRON`       | `0 * * * *`                | Fréquence de collecte               |
+| `COLLECT_AT_STARTUP` | `false`                    | Collecter au démarrage              |
+| `BACKFILL_DAYS`      | `730`                      | Profondeur du rattrapage initial    |
+| `CORS_ORIGINS`       | `http://localhost:5173`    | Origines autorisées (`*` pour tout) |
 
 ## Déploiement (Docker / Portainer)
 
@@ -178,7 +182,7 @@ même projet Compose, le même volume et la même valeur de `SECRETS_KEY`. La va
 ```
 apps/
 ├── api/    Node 24 + Express 5 + SQLite (node:sqlite), TypeScript exécuté nativement
-└── web/    React 19 + Vite 6 + shadcn/ui + Tailwind v4 + Recharts
+└── web/    React 19 + Vite 6 + Vibe Design + Tailwind v4 + Recharts (habillé Vibe Design)
 ```
 
 Les deux applications suivent une architecture DDD (`domain` / `application` / `infrastructure` / `presentation`). Les détails techniques, pièges et conventions sont dans [`CLAUDE.md`](./CLAUDE.md).

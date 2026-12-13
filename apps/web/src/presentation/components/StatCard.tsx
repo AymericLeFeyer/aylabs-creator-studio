@@ -62,7 +62,7 @@ export const StatCard = ({
         {hasChange && (
           <span
             className={cn(
-              'flex items-center gap-0.5 text-xs font-medium',
+              'flex shrink-0 items-center gap-0.5 whitespace-nowrap text-xs font-medium',
               positive ? 'text-[var(--positive)]' : 'text-[var(--negative)]',
             )}
           >
@@ -75,8 +75,9 @@ export const StatCard = ({
 
       {details && (
         // Centré sous la carte plutôt qu'aligné à un bord : la même classe convient à
-        // la première comme à la dernière colonne de la grille.
-        <div className="pointer-events-none absolute left-1/2 top-full z-30 mt-1 w-80 max-w-[90vw] -translate-x-1/2 rounded-lg border border-line bg-overlay p-3 text-xs opacity-0 shadow-lg transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+        // la première comme à la dernière colonne de la grille. Masquée (et non transparente)
+        // hors survol : invisible, elle élargirait quand même la page sur la dernière colonne.
+        <div className="chart-tip pointer-events-none absolute left-1/2 top-full z-30 mt-1 hidden w-80 max-w-[90vw] -translate-x-1/2 !p-3 group-focus-within:block group-hover:block">
           {details}
         </div>
       )}

@@ -367,3 +367,36 @@
 .hud-dialog::after {
   content: none;
 }
+
+/* Recharts habillé en Vibe Design : chiffres des axes en mono, grille discrète, infobulles au
+   style de TipBox (cadre cyan, fond overlay flouté). */
+@layer components {
+  .chart-tip {
+    @apply rounded-md border border-hud/40 bg-overlay/95 px-2.5 py-1.5 text-xs shadow-lg shadow-black/30 backdrop-blur;
+  }
+  .chart-tip .tabular,
+  .chart-tip [class*='tabular'] {
+    font-family: var(--font-mono);
+  }
+}
+.recharts-cartesian-axis-tick-value,
+.recharts-label,
+.recharts-polar-angle-axis-tick-value {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--muted);
+}
+.recharts-cartesian-grid line {
+  stroke: var(--line-soft);
+}
+.recharts-cartesian-axis-line,
+.recharts-cartesian-axis-tick-line {
+  stroke: var(--line);
+}
+.recharts-tooltip-cursor {
+  fill: color-mix(in srgb, var(--hud) 8%, transparent);
+}
+.recharts-tooltip-cursor[stroke] {
+  stroke: var(--hud);
+  stroke-opacity: 0.5;
+}

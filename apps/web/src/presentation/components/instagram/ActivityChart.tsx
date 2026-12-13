@@ -82,7 +82,7 @@ export const ActivityChart = ({ series }: { series: InstagramSeriesPoint[] }) =>
           content={({ active, payload, label }) => {
             if (!active || !payload?.length) return null;
             return (
-              <div className="rounded-lg border border-line bg-overlay px-3 py-2 text-xs shadow-md">
+              <div className="chart-tip">
                 <p className="mb-1 text-[11px] text-muted">{formatDate(String(label))}</p>
                 {payload.map((entry) => (
                   <p key={String(entry.name)} className="flex items-center gap-2">

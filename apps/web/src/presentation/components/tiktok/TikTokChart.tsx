@@ -14,7 +14,7 @@ import { usePrivacy } from '../../hooks/usePrivacy.tsx';
 import { formatDate } from '../../../shared/format.ts';
 import { cn } from '../../../shared/cn.ts';
 
-const COLOR = '#000000';
+const COLOR = 'var(--text)'; // le noir de TikTok disparaîtrait sur le fond sombre
 
 type Tab = 'followers' | 'hearts';
 
@@ -107,7 +107,7 @@ export const TikTokChart = ({ series }: { series: TikTokSeriesPoint[] }) => {
                 if (!active || !payload?.length) return null;
                 const value = payload[0]?.value;
                 return (
-                  <div className="rounded-lg border border-line bg-overlay px-3 py-2 text-xs shadow-md">
+                  <div className="chart-tip">
                     <p className="mb-1 text-[11px] text-muted">{formatDate(String(label))}</p>
                     <p className="font-semibold tabular text-text">
                       {typeof value !== 'number' ? '—' : `${formatCount(value)} ${unit}`}

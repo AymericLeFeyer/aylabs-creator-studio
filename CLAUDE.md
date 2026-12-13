@@ -6,22 +6,22 @@ Suivi des statistiques de créateur dans le temps : vues, abonnés, argent gagn�
 
 ## Stack
 
-| Élément    | Choix                                                                                |
-| ---------- | ------------------------------------------------------------------------------------ |
-| Monorepo   | npm workspaces (`apps/*`)                                                            |
-| API        | Node 24 + Express 5 + TypeScript **exécuté nativement** (type stripping)             |
-| Base       | SQLite via `node:sqlite` (module natif, aucune dépendance à compiler)                |
-| Front      | React 19 + Vite 6 + TypeScript strict                                                |
-| Design     | **shadcn/ui + Tailwind v4** — seul design system du projet, ne pas en mêler d'autre  |
-| Graphiques | Recharts 3                                                                           |
-| Éditeur    | **TipTap 3** (ProseMirror) — scripts en WYSIWYG. Chunk isolé **et** chargé en `lazy` |
-| Mails      | `imapflow` (IMAP), `nodemailer` (SMTP), `mailparser` — JS pur, rien à compiler       |
-| IA         | Claude via `@anthropic-ai/sdk` ou GPT via l'API Responses d'OpenAI                   |
-| MCP        | `@modelcontextprotocol/sdk`, Streamable HTTP sans session, dans l'API                |
-| Stockage   | `@aws-sdk/client-s3` + presigner : dépôt éphémère des Reels (R2), liens signés       |
-| Données    | TanStack Query 5                                                                     |
-| PWA        | Manifeste + service worker **écrits à la main**, aucune dépendance de build          |
-| CI/CD      | GitHub Actions → images GHCR → stack Portainer sur VPS                               |
+| Élément    | Choix                                                                                                            |
+| ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| Monorepo   | npm workspaces (`apps/*`)                                                                                        |
+| API        | Node 24 + Express 5 + TypeScript **exécuté nativement** (type stripping)                                         |
+| Base       | SQLite via `node:sqlite` (module natif, aucune dépendance à compiler)                                            |
+| Front      | React 19 + Vite 6 + TypeScript strict                                                                            |
+| Design     | **Vibe Design 1.5.2 + Tailwind v4** — seul design system du projet (voir « Interface »), ne pas en mêler d'autre |
+| Graphiques | Recharts 3                                                                                                       |
+| Éditeur    | **TipTap 3** (ProseMirror) — scripts en WYSIWYG. Chunk isolé **et** chargé en `lazy`                             |
+| Mails      | `imapflow` (IMAP), `nodemailer` (SMTP), `mailparser` — JS pur, rien à compiler                                   |
+| IA         | Claude via `@anthropic-ai/sdk` ou GPT via l'API Responses d'OpenAI                                               |
+| MCP        | `@modelcontextprotocol/sdk`, Streamable HTTP sans session, dans l'API                                            |
+| Stockage   | `@aws-sdk/client-s3` + presigner : dépôt éphémère des Reels (R2), liens signés                                   |
+| Données    | TanStack Query 5                                                                                                 |
+| PWA        | Manifeste + service worker **écrits à la main**, aucune dépendance de build                                      |
+| CI/CD      | GitHub Actions → images GHCR → stack Portainer sur VPS                                                           |
 
 ### Commandes
 
@@ -122,7 +122,7 @@ apps/web/src/
 ├── domain/          types de contrat + calculs purs
 ├── application/<domaine>/usecases/   # hooks TanStack Query
 ├── infrastructure/  http/httpClient.ts + <domaine>/api/
-├── presentation/    AppLayout, pages/, components/, components/ui/ (shadcn), hooks/
+├── presentation/    AppLayout (AppShell), pages/, components/, components/vibe/ (briques Vibe Design), components/control/ (régie), hooks/
 └── shared/          cn, format
 ```
 
@@ -3242,11 +3242,67 @@ Base : `http://localhost:3001`. En prod, nginx proxifie `/api/` vers le conteneu
 
 Erreurs : `{ error, code, details? }`. `401` pour l'export sans clé valide, `422` pour une validation zod (avec `details[].field`), `409` pour un conflit métier, `502` pour une erreur YouTube ou d'une source de l'export.
 
+## Interface : Vibe Design
+
+Le front est entièrement en **Vibe Design** (paquet `vibe-design`, installé depuis son
+`.tgz` en devDependency ; plugin `vibeDesign({ app: 'acs', themeKey: 'acs.theme' })` dans
+`vite.config.ts`, qui injecte `/vibe-theme.js` et les `theme-color` ; `@import
+'vibe-design/theme.css'` dans `index.css`). shadcn/ui et l'ancien thème ont été retirés.
+
+- **Jetons** : `--bg --panel --panel-2 --line --line-soft --text --muted --faint --hud
+--good --warn --bad --overlay` (classes `bg-panel`, `text-muted`, `border-line`…). Le
+  thème est sur `data-theme` (clé `acs.theme`, `ThemePicker` dans Paramètres → Général).
+  Seules les **couleurs de données** restent propres à l'app (`--positive --negative
+--cash --in-kind --expense --now`, définies pour les deux thèmes dans `index.css`).
+- **`components/vibe/`** remplace `components/ui/` : mêmes noms d'export (`Button`,
+  `Card`, `Dialog`, `Select`, `Tabs`, `Table`…) pour ne pas réécrire les pages, mais
+  habillés des classes Vibe (`btn`, `chip`, `panel`, `hud-pop`, `label`, `num`). Radix ne
+  sert plus qu'au comportement (focus, clavier, portails). Les icônes de marque absentes
+  de lucide 1 (YouTube, Instagram) sont dans `components/icons/BrandIcons.ts`.
+- **Cadre** : `AppLayout` monte `AppShell` (barre latérale fixe, barre du bas sur
+  téléphone réglée par `preferences.mobileNav`, « Plus » pour le reste). Les familles du
+  menu n'ont plus d'en-têtes repliables et le menu ne se replie plus (`sidebarCollapsed`,
+  `collapsedNavSections` restent lus mais sans effet). En bas de la barre, **Synchros**
+  (`components/shell/SyncSources.tsx`, `SourceRow`) : YouTube, Instagram, TikTok (retard
+  au-delà de 3 h), mails IMAP (30 min), Amazon, Domadoo, Discord quand ils sont branchés.
+- **Graphiques** : **Recharts reste**, habillé (règles `.recharts-*` et `.chart-tip` en fin
+  d'`index.css` : chiffres des axes en mono, grille `--line-soft`, infobulles au style
+  `TipBox`). Le remplacer par du SVG maison aurait réécrit une quinzaine de graphiques
+  (synchronisation, brush, zones empilées) sans gain visible.
+- **TipTap** reste ; le contenu porte `prose-hud` en plus de `prose-script` (les règles
+  `prose-script`, hors couche, l'emportent).
+- `noUncheckedIndexedAccess` est coupé dans `tsconfig.app.json` : les sources de
+  `vibe-design` sont typées avec celles de l'app et n'y survivent pas.
+
+### Le centre de contrôle (`/`)
+
+`ControlPage` + `components/control/` (`useControlData`, `controlModel`, `MixerScan`,
+`Sparkline`), uniquement à partir des routes existantes, fenêtre de **28 jours** comparée
+à la précédente :
+
+- **Le scan** est une régie : une **piste par chaîne YouTube / compte Instagram / TikTok**
+  avec deux vumètres (vues, abonnés nets ; aux deux tiers = comme la fenêtre d'avant, en
+  haut = +50 %) et un bouton tourné selon l'évolution ; le **master** est le CA (AdSense +
+  cash, + produits reçus selon le filtre) contre l'**habitude** (moyenne des trois fenêtres
+  de 28 j d'avant) ; une **frise** de −14 j à +28 j avec les sorties passées, chaque vidéo
+  en production (clip à la couleur de son étape, qui finit à sa date prévue, cerclé de
+  rouge en retard) et les échéances de sponsos et produits ; deux voyants de **retour**
+  (mails non lus, commentaires nouveaux). Étiquettes reliées : survol = la zone s'allume,
+  clic = `HudPop` détaillée.
+- **En bref** : Audience, Sorties, Production, Revenus, Partenariats, Retours.
+- **Indices** : Élan (50 + évolution des vues en %), Régularité (100 × (1 − coefficient de
+  variation des écarts entre jours de sortie sur 16 semaines), divisé par deux si la
+  dernière sortie dépasse deux écarts habituels), Avancement (avancement moyen de la file
+  − 15 points par vidéo en retard), Revenus (50 × CA ÷ habitude).
+- **Tendances** : vues, abonnés, CA et sorties par semaine sur 16 semaines.
+- Le mode confidentialité (`usePrivacy`) masque comme ailleurs.
+
 ## Routes front
 
 | Route               | Page                   | Contenu                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | ------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                 | `DashboardPage`        | **Composé et vide par défaut** : les blocs posés depuis les autres écrans (icône « + » au survol), en grille de 6. Crayon = édition WYSIWYG (glisser, texte, icône, largeur, retrait), catalogue complet. Sélecteur : chaînes YouTube + comptes Instagram + TikTok, tous cochés par défaut. Voir le domaine `dashboard`                                                                                                                                                                                                                              |
+| `/`                 | `ControlPage`          | **Centre de contrôle** « Régie du studio » : scan en table de mixage (`MixerScan`), « En bref », indices, tendances. Voir « Interface »                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `/tableau-de-bord`  | `DashboardPage`        | **Composé et vide par défaut** : les blocs posés depuis les autres écrans (icône « + » au survol), en grille de 6. Crayon = édition WYSIWYG (glisser, texte, icône, largeur, retrait), catalogue complet. Sélecteur : chaînes YouTube + comptes Instagram + TikTok, tous cochés par défaut. Voir le domaine `dashboard` (ex-`/`, `/dashboard` y redirige)                                                                                                                                                                                            |
 | `/youtube`          | `ContentPage`          | Titré **« YouTube »**. 3 cartes **hors période** (abonnés, vues et vidéos au total, dernier relevé de chaque chaîne), puis 6 cartes d'audience, graphique d'audience, classement + tableau de performance par vidéo — que de la mesure, sur la période. Les **dix dernières sorties** se masquent une à une (œil barré), la liste des masquées est derrière « Masquées »                                                                                                                                                                             |
 | `/instagram`        | `InstagramPage`        | **API Graph**, toujours au jour : alerte de jeton, chiffres clés (Stories, Abonnés, Publications, Portée, Interactions), **dernières publications** (`LatestPostCard` : les 10 dernières hors période — `InstagramOverview.latestMedia` —, aux chevrons ou au glissement, avec vues/portée/j'aime/commentaires/partages/enregistrements), courbes d'abonnés et de portée liées, graphiques en onglets (Activité, Abonnés, Gain par jour), calendrier des publications (vues/portée/j'aime/commentaires/enregistrements au clic)                      |
 | `/tiktok`           | `TikTokPage`           | **Profil public seulement**, toujours au jour : cartes Abonnés/Coeurs/Publications, **dernières vidéos** (carrousel hors période avec leurs stats, comme Instagram), graphique en onglets (Abonnés, Vidéos). N'apparaît dans le menu que si un profil est configuré (Paramètres → Audience → TikTok)                                                                                                                                                                                                                                                 |
@@ -3590,6 +3646,10 @@ sur chaque ligne. Le tableau s'ouvre sur `new` : c'est une boîte de réception,
 l'interrupteur « produits reçus » n'y pilotent quoi que ce soit, et une barre décorative
 au-dessus se lirait comme un filtre qui ne marche pas. Le filtrage propre à l'écran
 (statut, chaîne, recherche) vit dans le tableau, là où il sert.
+
+> Depuis Vibe Design, la barre latérale et la barre du bas sont celles d'`AppShell` (voir
+> « Interface ») : `MobileMenu`, `ThemeToggle` et le menu replié n'existent plus. Le texte
+> ci-dessous garde l'historique des choix de navigation.
 
 `AppLayout` porte la navigation dans une **barre latérale à gauche**, pas dans une rangée
 d'onglets horizontale. Trois raisons : la liste des écrans peut grandir sans se disputer
@@ -4933,19 +4993,21 @@ copié tel quel dans `dist` par Vite) :
 
 ### Les icônes
 
-Les icônes **par défaut** (sans logo personnalisé), toutes générées depuis **un seul PNG 256×256** (l'emoji 🎥 de Microsoft Teams), par un
-script Pillow ponctuel — il n'y a pas de chaîne de génération dans le build, une icône ne
-changeant qu'une fois tous les deux ans.
+Les icônes **par défaut** (sans logo personnalisé) sont toutes rendues depuis
+**`public/logo.svg`** (style Vibe Design : carré arrondi `#05080d`, écran de lecture et
+courbe en traits `#5fd4ff` / `#e8f6ff` ; le tableau de bord Glance pointe sur
+`/logo.svg`), par un rendu Playwright ponctuel — il n'y a pas de chaîne de génération dans
+le build. Le manifeste (`buildManifest`) est en `#05080d`.
 
-| Fichier                 | Taille  | Fond        | Pour qui                                 |
-| ----------------------- | ------- | ----------- | ---------------------------------------- |
-| `favicon.ico`           | 16→64   | transparent | onglet, vieux navigateurs                |
-| `favicon-16/32.png`     | 16, 32  | transparent | onglet, navigateurs modernes             |
-| `icon-192/512.png`      | 192,512 | transparent | manifeste, `purpose: any`                |
-| `icon-maskable-512.png` | 512     | **blanc**   | manifeste, `purpose: maskable` (Android) |
-| `apple-touch-icon.png`  | 180     | **blanc**   | écran d'accueil iOS                      |
+| Fichier                 | Taille  | Fond                              | Pour qui                                 |
+| ----------------------- | ------- | --------------------------------- | ---------------------------------------- |
+| `favicon.ico`           | 16→48   | carré arrondi                     | onglet, vieux navigateurs                |
+| `favicon-16/32.png`     | 16, 32  | carré arrondi                     | onglet, navigateurs modernes             |
+| `icon-192/512.png`      | 192,512 | carré arrondi                     | manifeste, `purpose: any`                |
+| `icon-maskable-512.png` | 512     | **`#05080d` plein**, sujet à 66 % | manifeste, `purpose: maskable` (Android) |
+| `apple-touch-icon.png`  | 180     | **`#05080d` plein**               | écran d'accueil iOS                      |
 
-Deux pièges, d'où les fonds blancs :
+Deux pièges, d'où les fonds pleins :
 
 - **iOS ignore la transparence** et la compose sur du noir : sans fond opaque, l'icône
   d'écran d'accueil sort sur un carré noir. Elle est enregistrée en **RGB**, sans canal

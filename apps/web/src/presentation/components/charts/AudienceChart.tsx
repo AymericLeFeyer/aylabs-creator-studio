@@ -114,7 +114,7 @@ export const AudienceChart = ({ data }: AudienceChartProps) => {
         const value = payload[0]?.value;
         const videos = (payload[0]?.payload as AudienceRow | undefined)?.videos ?? [];
         return (
-          <div className="rounded-lg border border-line bg-overlay px-3 py-2 text-xs shadow-md">
+          <div className="chart-tip">
             <p className="text-[11px] text-muted">{label}</p>
             <p className="text-base font-semibold tabular leading-tight text-text">
               {typeof value === 'number' ? privacy.count(value, maskOf(metric)) : '—'}

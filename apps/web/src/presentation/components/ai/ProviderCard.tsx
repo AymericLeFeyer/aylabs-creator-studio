@@ -68,7 +68,7 @@ export const ProviderCard = ({
             <h3 className="truncate font-semibold leading-tight">{meta.label}</h3>
             <p className="truncate text-xs text-muted">{view.model}</p>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
             {view.enabled && isDefault && <Badge variant="outline">Par défaut</Badge>}
             {view.enabled && (
               <Badge variant={view.configured ? 'positive' : 'secondary'}>

@@ -102,7 +102,7 @@ export function MixerScan({
 
   // --- Géométrie : la console au centre, les étiquettes de part et d'autre.
   const W = size.w;
-  const H = mobile ? Math.max(380, Math.min(W * 1.05, 460)) : size.h;
+  const H = mobile ? Math.max(440, Math.min(W * 1.3, 540)) : size.h;
   const side = mobile ? 12 : 176;
   const cw = Math.max(240, W - 2 * side);
   const x0 = (W - cw) / 2;
@@ -432,11 +432,13 @@ export function MixerScan({
                   </span>
                   <span
                     className={cx(
-                      'num w-16 shrink-0 text-right',
+                      'num w-[4.5rem] shrink-0 whitespace-nowrap text-right',
                       clip.late ? 'text-bad' : 'text-muted',
                     )}
                   >
-                    {clip.plannedDate ? formatDate(clip.plannedDate) : 'sans date'}
+                    {clip.plannedDate
+                      ? formatDate(clip.plannedDate).replace(/ \d{4}$/, '')
+                      : 'sans date'}
                   </span>
                 </li>
               )),
@@ -491,7 +493,7 @@ export function MixerScan({
                   </span>
                   <span
                     className={cx(
-                      'num w-14 shrink-0 text-right',
+                      'num w-[4.5rem] shrink-0 whitespace-nowrap text-right',
                       deal.late ? 'text-bad' : 'text-muted',
                     )}
                   >
@@ -1078,8 +1080,9 @@ export function MixerScan({
                 })}
                 {undated > 0 && (
                   <text
-                    x={x0 + 14}
-                    y={lanes.production + 12}
+                    x={tlX1}
+                    y={timeline.y + timeline.h + 14}
+                    textAnchor="end"
                     className="num"
                     fill="var(--muted)"
                     style={{ fontSize: 8 }}
@@ -1185,24 +1188,29 @@ export function MixerScan({
         <div className="space-y-2 p-3 pt-0">
           <div className="grid grid-cols-2 gap-2">{tags.map(tagButton)}</div>
           {active && (
-            <HudPop
+            <div
               key={active.key}
-              title={active.label}
-              color={active.color}
-              tone={active.tone}
-              icon={active.icon}
-              onClose={() => setPinned(null)}
-              className="relative w-full"
+              ref={(el) => el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })}
+              className="scroll-mb-24"
             >
-              {active.body}
-              <Link
-                to={active.to}
-                className="label mt-3 block hover:text-hud"
-                style={{ color: active.color }}
+              <HudPop
+                title={active.label}
+                color={active.color}
+                tone={active.tone}
+                icon={active.icon}
+                onClose={() => setPinned(null)}
+                className="relative w-full"
               >
-                {active.link} →
-              </Link>
-            </HudPop>
+                {active.body}
+                <Link
+                  to={active.to}
+                  className="label mt-3 block hover:text-hud"
+                  style={{ color: active.color }}
+                >
+                  {active.link} →
+                </Link>
+              </HudPop>
+            </div>
           )}
         </div>
       )}

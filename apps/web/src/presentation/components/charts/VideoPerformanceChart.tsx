@@ -180,7 +180,7 @@ const VideoTooltip = ({
   if (!active || !row) return null;
 
   return (
-    <div className="max-w-xs rounded-lg border border-line bg-overlay px-3 py-2 text-xs shadow-md">
+    <div className="max-w-xs chart-tip">
       <p className="line-clamp-2 font-medium text-text">{row.title}</p>
       <p className="mb-1.5 text-[11px] text-muted">
         {row.channelName} · {formatDate(row.date)}

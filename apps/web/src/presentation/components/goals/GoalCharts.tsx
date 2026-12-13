@@ -40,7 +40,7 @@ import { useGoalValue } from './goalFormat.ts';
 const toTime = (date: string) => Date.parse(`${date}T00:00:00Z`);
 const fromTime = (time: number) => new Date(time).toISOString().slice(0, 10);
 
-const tooltipBox = 'rounded-lg border border-line bg-overlay px-3 py-2 text-xs shadow-md';
+const tooltipBox = 'chart-tip';
 
 const pct = (goal: GoalView, value: number) =>
   goal.targetValue === goal.startValue
