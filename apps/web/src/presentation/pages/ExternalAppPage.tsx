@@ -91,13 +91,17 @@ export const ExternalAppPage = () => {
       </div>
 
       {/* Sur mobile, le cadre va d'un bord à l'autre, comme la grille du planning : les
-          marges de la page amputeraient une app pensée pour la largeur d'un téléphone. */}
+          marges de la page amputeraient une app pensée pour la largeur d'un téléphone.
+          Todo se détecte dans une iframe et passe en mode intégré (Aujourd'hui et Agenda,
+          sans son propre cadre) : il n'a pas besoin de liseré, il fait partie de la page. */}
       <iframe
         key={reloadKey}
         src={frameUrl}
         title={app.name}
         allow="clipboard-read; clipboard-write; fullscreen"
-        className="-mx-3 min-h-0 w-[calc(100%+1.5rem)] flex-1 border-y border-border bg-background sm:-mx-5 sm:w-[calc(100%+2.5rem)] lg:mx-0 lg:w-full lg:rounded-xl lg:border"
+        className={`-mx-3 min-h-0 w-[calc(100%+1.5rem)] flex-1 bg-background sm:-mx-5 sm:w-[calc(100%+2.5rem)] lg:mx-0 lg:w-full ${
+          app.kind === 'todo' ? 'lg:rounded-xl' : 'border-y border-border lg:rounded-xl lg:border'
+        }`}
       />
     </div>
   );
