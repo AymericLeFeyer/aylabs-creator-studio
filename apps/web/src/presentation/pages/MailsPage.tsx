@@ -16,9 +16,9 @@ import {
 } from '../../domain/mail/entities/Mail.ts';
 import { formatDate, formatDateTime } from '../../shared/format.ts';
 import { cn } from '../../shared/cn.ts';
-import { Button } from '../components/ui/button.tsx';
-import { Card } from '../components/ui/card.tsx';
-import { Input } from '../components/ui/input.tsx';
+import { Button } from '../components/vibe/button.tsx';
+import { Card } from '../components/vibe/card.tsx';
+import { Input } from '../components/vibe/input.tsx';
 import { EmptyState } from '../components/EmptyState.tsx';
 import { AppBarActions } from '../hooks/useAppBar.tsx';
 import { MailThreadPanel } from '../components/mail/MailThreadPanel.tsx';
@@ -39,8 +39,8 @@ const ThreadRow = ({
     type="button"
     onClick={onOpen}
     className={cn(
-      'flex w-full min-w-0 flex-col gap-0.5 rounded-md px-3 py-2.5 text-left transition-colors hover:bg-accent',
-      active && 'bg-secondary',
+      'flex w-full min-w-0 flex-col gap-0.5 rounded-md px-3 py-2.5 text-left transition-colors hover:bg-panel-2',
+      active && 'bg-panel-2',
     )}
   >
     <span className="flex min-w-0 items-center gap-2">
@@ -52,13 +52,11 @@ const ThreadRow = ({
       >
         {thread.participants.map(addressLabel).join(', ') || 'Moi'}
         {thread.messageCount > 1 && (
-          <span className="ml-1 text-xs font-normal text-muted-foreground">
-            {thread.messageCount}
-          </span>
+          <span className="ml-1 text-xs font-normal text-muted">{thread.messageCount}</span>
         )}
       </span>
-      {thread.hasAttachments && <Paperclip className="h-3 w-3 shrink-0 text-muted-foreground" />}
-      <span className="shrink-0 text-xs text-muted-foreground">
+      {thread.hasAttachments && <Paperclip className="h-3 w-3 shrink-0 text-muted" />}
+      <span className="shrink-0 text-xs text-muted">
         {isToday(thread.lastDate)
           ? new Date(thread.lastDate).toLocaleTimeString('fr-FR', {
               hour: '2-digit',
@@ -67,15 +65,10 @@ const ThreadRow = ({
           : formatDate(thread.lastDate)}
       </span>
     </span>
-    <span
-      className={cn(
-        'truncate text-sm',
-        thread.unreadCount > 0 ? 'font-medium' : 'text-muted-foreground',
-      )}
-    >
+    <span className={cn('truncate text-sm', thread.unreadCount > 0 ? 'font-medium' : 'text-muted')}>
       {thread.subject}
     </span>
-    <span className="truncate text-xs text-muted-foreground">{thread.snippet}</span>
+    <span className="truncate text-xs text-muted">{thread.snippet}</span>
     {(thread.brandName || thread.productionTitle) && (
       <span className="mt-0.5 flex min-w-0 flex-wrap gap-1">
         {thread.brandName && (
@@ -89,7 +82,7 @@ const ThreadRow = ({
           </span>
         )}
         {thread.productionTitle && (
-          <span className="truncate rounded border border-border px-1.5 py-0.5 text-[0.68rem]">
+          <span className="truncate rounded border border-line px-1.5 py-0.5 text-[0.68rem]">
             🎬 {thread.productionTitle}
           </span>
         )}
@@ -184,14 +177,11 @@ export const MailsPage = () => {
     <div className="flex flex-col gap-4">
       <div className="hidden items-start justify-between gap-4 lg:flex">
         <div>
-          <h1 className="text-lg font-semibold">Mails</h1>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="text-2xl font-semibold md:text-3xl">Mails</h1>
+          <p className="text-sm text-muted">
             {stats?.lastSyncAt ? `Relevé ${formatDateTime(stats.lastSyncAt)}` : 'Jamais relevé'}
             {stats?.lastSyncError && (
-              <span className="text-destructive">
-                {' '}
-                · dernier relevé en échec : {stats.lastSyncError}
-              </span>
+              <span className="text-bad"> · dernier relevé en échec : {stats.lastSyncError}</span>
             )}
           </p>
         </div>
@@ -204,8 +194,8 @@ export const MailsPage = () => {
         {syncButton}
         {composeButton}
       </AppBarActions>
-      {sync.data?.error && <p className="text-sm text-destructive">{sync.data.error}</p>}
-      {sync.error && <p className="text-sm text-destructive">{sync.error.message}</p>}
+      {sync.data?.error && <p className="text-sm text-bad">{sync.data.error}</p>}
+      {sync.error && <p className="text-sm text-bad">{sync.error.message}</p>}
 
       <div className="grid gap-4 lg:grid-cols-[24rem_minmax(0,1fr)]">
         <Card
@@ -215,7 +205,7 @@ export const MailsPage = () => {
           )}
         >
           <div className="relative px-1 pt-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 mt-0.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 mt-0.5 h-4 w-4 -translate-y-1/2 text-muted" />
             <Input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -255,14 +245,12 @@ export const MailsPage = () => {
                 </Button>
               ))}
             </div>
-            {isFetching && (
-              <Loader2 className="h-4 w-4 shrink-0 animate-spin text-muted-foreground" />
-            )}
+            {isFetching && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-muted" />}
           </div>
           {isLoading ? (
-            <p className="px-3 py-6 text-center text-sm text-muted-foreground">Chargement…</p>
+            <p className="px-3 py-6 text-center text-sm text-muted">Chargement…</p>
           ) : threads.length === 0 ? (
-            <p className="px-3 py-6 text-center text-sm text-muted-foreground">
+            <p className="px-3 py-6 text-center text-sm text-muted">
               {search
                 ? 'Aucun fil ne correspond.'
                 : stats?.lastSyncAt
@@ -307,7 +295,7 @@ export const MailsPage = () => {
               onBack={() => open(null)}
             />
           ) : (
-            <Card className="p-10 text-center text-sm text-muted-foreground">
+            <Card className="p-10 text-center text-sm text-muted">
               Choisis une conversation dans la liste.
             </Card>
           )}

@@ -1,110 +1,39 @@
 @import 'tailwindcss';
+@import 'vibe-design/theme.css';
 
 /*
- * La variante `dark:`, alignée sur le projet Todo.
+ * Vibe Design (thème « salle de contrôle ») est le seul design system du projet : jetons,
+ * polices, panneaux et classes (`.panel`, `.btn`, `.chip`, `.label`, `.num`, `.hud-pop`…)
+ * viennent de `vibe-design/theme.css`. Ce fichier n'ajoute que les **couleurs de données**
+ * du studio (une famille = une couleur), le rendu des scripts et quelques réglages.
  *
- * Le thème passe partout ailleurs par des **variables redéclarées sous `.dark`**, et ça
- * reste la règle : une couleur de la palette n'a pas à être écrite deux fois dans un
- * composant. La variante n'existe que pour ce qui n'est **pas** une couleur du thème —
- * la lumière et l'ombre d'un verre sont du blanc et du noir purs, à des opacités qui ne
- * sont les mêmes dans aucun des deux modes. En faire des jetons polluerait la palette
- * d'entrées qui ne servent qu'à un seul panneau.
+ * La variante `dark:` suit le thème réel posé par Vibe Design (`data-theme` sur `<html>`).
+ * Elle ne sert qu'à ce qui n'est pas une couleur du thème (lumière et ombre d'un verre).
  */
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
-/*
- * Thème shadcn/ui adapté à Tailwind v4 : les tokens sont des variables CSS,
- * redéclarées sous `.dark`, et exposées à Tailwind via `@theme inline`.
- * Un seul design system dans le projet : pas de composant Ant / MUI à côté.
- */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --radius: 0.625rem;
-
   /* Sémantique métier, réutilisée par les graphiques et les badges. */
-  --positive: oklch(0.65 0.17 155);
-  --negative: oklch(0.62 0.21 27);
-  --cash: oklch(0.62 0.17 250);
-  --in-kind: oklch(0.62 0.19 305);
-  --expense: oklch(0.68 0.16 55);
-
-  /* Repères de temps du planning. Deux variables plutôt que de détourner `--cash` et
-     `--negative` : elles portent déjà un sens comptable, et un jour ferié en bleu
-     « cash » se lirait comme une information d'argent. */
-  --today: oklch(0.58 0.16 250);
-  --now: oklch(0.62 0.21 27);
+  --positive: #34d399;
+  --negative: #f87171;
+  --cash: #5b9dff;
+  --in-kind: #c084fc;
+  --expense: #fbbf24;
+  /* Repères de temps du planning : aujourd'hui (filet du thème) et maintenant. */
+  --today: var(--hud);
+  --now: #ff6b6b;
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.185 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.185 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.245 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.245 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.55 0.2 25);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.275 0 0);
-  --input: oklch(0.29 0 0);
-  --ring: oklch(0.556 0 0);
-
-  --positive: oklch(0.72 0.17 155);
-  --negative: oklch(0.68 0.2 25);
-  --cash: oklch(0.68 0.16 250);
-  --in-kind: oklch(0.7 0.17 305);
-  --expense: oklch(0.75 0.15 60);
-
-  --today: oklch(0.7 0.15 250);
-  --now: oklch(0.68 0.2 25);
+:root[data-theme='light'] {
+  --positive: #059669;
+  --negative: #dc2626;
+  --cash: #2563eb;
+  --in-kind: #9333ea;
+  --expense: #c2410c;
+  --now: #dc2626;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-
   --color-positive: var(--positive);
   --color-negative: var(--negative);
   --color-cash: var(--cash);
@@ -112,315 +41,362 @@
   --color-expense: var(--expense);
   --color-today: var(--today);
   --color-now: var(--now);
-
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
 }
 
 @layer base {
-  * {
-    border-color: var(--color-border);
+  /* Les bordures sans couleur explicite prennent le filet du thème, pas `currentColor`. */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--line);
   }
 
-  body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    font-feature-settings:
-      'rlig' 1,
-      'calt' 1;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  /* Les chiffres alignés verticalement dans les tableaux et les cartes de stats. */
+  /* Les chiffres alignés verticalement, en monospace, dans les tableaux et les tuiles. */
   .tabular {
+    font-family: var(--font-code);
     font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  /* Les cases à cocher et curseurs natifs prennent la couleur du thème. */
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='range'] {
+    accent-color: var(--hud);
+    /* le style de base des champs (fond, filet, marges) ne vaut que pour les champs texte */
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
   }
 }
 
+/*
+ * Rendu du script, en plus de `.prose-hud` (Vibe Design) posé sur les mêmes éléments.
+ * Hors couche, comme `.prose-hud` : déclarées après lui, ces règles l'emportent là où le
+ * script a besoin d'autre chose (tailles du mode lecture, gabarits, angles de vue).
+ */
+
+/*
+ * Rendu du script. Écrit à la main plutôt qu'avec @tailwindcss/typography : un script
+ * n'a besoin que de titres, listes, gras et tableaux, et la palette doit rester celle
+ * du thème plutôt qu'un gris importé qui jurerait en mode sombre.
+ *
+ * La même feuille habille le rendu ET la zone d'édition WYSIWYG : c'est ce qui fait
+ * qu'on écrit exactement ce qu'on lira, et deux feuilles finiraient par diverger.
+ */
+.prose-script > * + * {
+  margin-top: 0.75rem;
+}
+
+.prose-script h1,
+.prose-script h2,
+.prose-script h3 {
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 1.5rem;
+}
+
+.prose-script h1 {
+  font-size: 1.25rem;
+}
+.prose-script h2 {
+  font-size: 1.1rem;
+}
+.prose-script h3 {
+  font-size: 1rem;
+  color: var(--muted);
+}
+.prose-script h1,
+.prose-script h2,
+.prose-script h3 {
+  font-family: var(--font-head);
+}
+
+.prose-script ul,
+.prose-script ol {
+  padding-left: 1.25rem;
+}
+.prose-script ol {
+  list-style: decimal;
+}
+.prose-script li + li {
+  margin-top: 0.25rem;
+}
+
+/* Les cases à cocher de GFM : une liste de tâches dans un script reste une liste. */
+.prose-script li:has(> input[type='checkbox']) {
+  list-style: none;
+  margin-left: -1.25rem;
+}
+
+.prose-script a {
+  color: var(--hud);
+  text-decoration: underline;
+}
+
+.prose-script blockquote {
+  border-left: 3px solid var(--line);
+  padding-left: 0.75rem;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.prose-script code {
+  background: var(--panel-2);
+  border-radius: 4px;
+  padding: 0.1rem 0.3rem;
+  font-size: 0.9em;
+}
+
+.prose-script pre {
+  background: var(--panel-2);
+  border-radius: 6px;
+  padding: 0.75rem;
+  overflow-x: auto;
+}
+.prose-script pre code {
+  background: transparent;
+  padding: 0;
+}
+
+/* Un tableau large scrolle dans son conteneur, il n'élargit jamais la page. */
+.prose-script table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  width: 100%;
+}
+.prose-script th,
+.prose-script td {
+  border: 1px solid var(--line);
+  padding: 0.35rem 0.6rem;
+  text-align: left;
+}
+.prose-script th {
+  background: var(--panel-2);
+  font-weight: 600;
+}
+
+.prose-script hr {
+  border-top: 1px solid var(--line);
+}
+
+/* L'alignement posé par la barre d'outils est un attribut, pas une classe. */
+.prose-script [style*='text-align'] {
+  text-wrap: pretty;
+}
+
+/* Le surlignage est transparent : il teinte sans jamais toucher au contraste du texte. */
+.prose-script mark {
+  background-color: var(--panel-2);
+  border-radius: 4px;
+  padding: 0.05rem 0.15rem;
+  color: inherit;
+}
+
+/*
+ * Les listes à cocher de TipTap. La case est un vrai `input`, posé hors du flux du
+ * texte pour que les lignes qui reviennent à la ligne s'alignent sous la première.
+ */
+.prose-script ul[data-type='taskList'] {
+  list-style: none;
+  padding-left: 0;
+}
+.prose-script ul[data-type='taskList'] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.prose-script ul[data-type='taskList'] li > label {
+  margin-top: 0.15rem;
+  user-select: none;
+}
+.prose-script ul[data-type='taskList'] li > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.prose-script ul[data-type='taskList'] li[data-checked='true'] > div {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+/*
+ * Le texte d'invite de l'éditeur vide. Il est rendu par un pseudo-élément et non par
+ * un vrai noeud : un placeholder dans le document se retrouverait enregistré.
+ */
+.prose-script p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--muted);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+/* Le curseur de dépôt et le curseur d'espace de ProseMirror, aux couleurs du thème. */
+.prose-script .ProseMirror-gapcursor:after {
+  border-top-color: var(--text);
+}
+
+/*
+ * Un gabarit inséré : rappel d'abonnement, appel à l'action de fin.
+ *
+ * Il doit se distinguer du corps du script **sans en sortir** — on le lit à voix haute
+ * comme le reste. D'où un liseré et un fond très léger plutôt qu'un encadré complet,
+ * qui l'aurait fait passer pour une note de service.
+ *
+ * L'étiquette est un `::before` lisant `data-preset-label` : elle n'est pas dans le
+ * document, donc elle ne se sélectionne pas, ne se copie pas et n'est jamais dite.
+ */
+.prose-script [data-script-preset] {
+  border-left: 3px solid var(--preset-color, var(--line));
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--preset-color, transparent) 8%, transparent);
+  padding: 0.5rem 0.75rem;
+}
+.prose-script [data-script-preset]::before {
+  content: attr(data-preset-label);
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--preset-color, var(--muted));
+}
+/* Un gabarit sans nom n'affiche pas une ligne vide au-dessus de son texte. */
+.prose-script [data-preset-label='']::before {
+  display: none;
+}
+
+/*
+ * Un angle de vue posé sur un passage : « cette phrase se tourne comme ça ».
+ *
+ * Le fond est **translucide** et non opaque, comme le surlignage : une teinte pleine
+ * choisie sur le thème clair rendrait le texte illisible sur le sombre, alors qu'un
+ * voile à 22 % teinte les deux sans jamais toucher au contraste.
+ *
+ * `box-decoration-break: clone` redonne fond et arrondis à chaque ligne quand le
+ * passage se répartit sur plusieurs — sans lui, la teinte s'arrête au bord droit du
+ * bloc et le début de la ligne suivante paraît hors de l'angle.
+ */
+.prose-script [data-shot-angle] {
+  background-color: color-mix(in oklab, var(--shot-color) 22%, transparent);
+  border-bottom: 1px dashed color-mix(in oklab, var(--shot-color) 70%, transparent);
+  border-radius: 4px;
+  padding: 0.05rem 0.15rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+/*
+ * Le nom de l'angle, une fois en fin de passage. Sans lui, six teintes seraient six
+ * couleurs à mémoriser — or c'est précisément ce que le marquage doit éviter.
+ */
+.prose-script [data-shot-angle]::after {
+  content: attr(data-shot-label);
+  margin-left: 0.3rem;
+  font-size: 0.65em;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: 0.25em;
+  color: var(--shot-color);
+}
+.prose-script [data-shot-label='']::after {
+  content: none;
+}
+
+/*
+ * Angles masqués : le texte redevient du texte.
+ *
+ * On éteint le fond, le soulignement et l'étiquette, sans toucher au document — les
+ * marques restent, et décocher la case les rallume telles quelles. La règle est posée
+ * ici plutôt que dans le rendu du composant pour que masquer un angle ne soit jamais
+ * une écriture.
+ *
+ * `data-shot-off` fait la même chose angle par angle : le lecteur (`ScriptReader`) le
+ * pose sur une **copie** du HTML qu'il affiche, jamais dans le script.
+ */
+.script-angles-hidden .prose-script [data-shot-angle],
+.prose-script [data-shot-angle][data-shot-off] {
+  background-color: transparent;
+  border-bottom-color: transparent;
+  padding: 0;
+}
+.script-angles-hidden .prose-script [data-shot-angle]::after,
+.prose-script [data-shot-angle][data-shot-off]::after {
+  content: none;
+}
+
+/*
+ * Le mode lecture (`ScriptReader`) : même feuille, plus gros, plus aéré.
+ *
+ * Les titres de `.prose-script` sont en `rem` — ils ne suivraient pas une taille de base
+ * agrandie, et un titre plus petit que le texte qu'il annonce se lirait à l'envers. On
+ * les repasse donc en `em` ici. Les cases à cocher sont inertes : on lit, on ne coche pas.
+ */
+.script-reader {
+  line-height: 1.7;
+}
+.script-reader-md {
+  font-size: 1.125rem;
+}
+.script-reader-lg {
+  font-size: 1.35rem;
+}
+.script-reader-xl {
+  font-size: 1.7rem;
+}
+.script-reader > * + * {
+  margin-top: 0.9em;
+}
+.script-reader h1 {
+  font-size: 1.5em;
+}
+.script-reader h2 {
+  font-size: 1.3em;
+}
+.script-reader h3 {
+  font-size: 1.1em;
+}
+.script-reader input {
+  pointer-events: none;
+}
+
+/* Fenêtres (dialogues) : la fenêtre HUD de Vibe Design, sans le balayage qui ferait défiler leur contenu. */
+.hud-dialog::after {
+  content: none;
+}
+
+/* Recharts habillé en Vibe Design : chiffres des axes en mono, grille discrète, infobulles au
+   style de TipBox (cadre cyan, fond overlay flouté). */
 @layer components {
-  /*
-   * Rendu du script. Écrit à la main plutôt qu'avec @tailwindcss/typography : un script
-   * n'a besoin que de titres, listes, gras et tableaux, et la palette doit rester celle
-   * du thème plutôt qu'un gris importé qui jurerait en mode sombre.
-   *
-   * La même feuille habille le rendu ET la zone d'édition WYSIWYG : c'est ce qui fait
-   * qu'on écrit exactement ce qu'on lira, et deux feuilles finiraient par diverger.
-   */
-  .prose-script > * + * {
-    margin-top: 0.75rem;
+  .chart-tip {
+    @apply rounded-md border border-hud/40 bg-overlay/95 px-2.5 py-1.5 text-xs shadow-lg shadow-black/30 backdrop-blur;
   }
-
-  .prose-script h1,
-  .prose-script h2,
-  .prose-script h3 {
-    font-weight: 600;
-    line-height: 1.3;
-    margin-top: 1.5rem;
+  .chart-tip .tabular,
+  .chart-tip [class*='tabular'] {
+    font-family: var(--font-mono);
   }
-
-  .prose-script h1 {
-    font-size: 1.25rem;
-  }
-  .prose-script h2 {
-    font-size: 1.1rem;
-  }
-  .prose-script h3 {
-    font-size: 1rem;
-    color: var(--color-muted-foreground);
-  }
-
-  .prose-script ul,
-  .prose-script ol {
-    padding-left: 1.25rem;
-  }
-  .prose-script ul {
-    list-style: disc;
-  }
-  .prose-script ol {
-    list-style: decimal;
-  }
-  .prose-script li + li {
-    margin-top: 0.25rem;
-  }
-
-  /* Les cases à cocher de GFM : une liste de tâches dans un script reste une liste. */
-  .prose-script li:has(> input[type='checkbox']) {
-    list-style: none;
-    margin-left: -1.25rem;
-  }
-
-  .prose-script a {
-    color: var(--color-cash);
-    text-decoration: underline;
-  }
-
-  .prose-script blockquote {
-    border-left: 3px solid var(--color-border);
-    padding-left: 0.75rem;
-    color: var(--color-muted-foreground);
-    font-style: italic;
-  }
-
-  .prose-script code {
-    background: var(--color-muted);
-    border-radius: var(--radius-sm);
-    padding: 0.1rem 0.3rem;
-    font-size: 0.9em;
-  }
-
-  .prose-script pre {
-    background: var(--color-muted);
-    border-radius: var(--radius-md);
-    padding: 0.75rem;
-    overflow-x: auto;
-  }
-  .prose-script pre code {
-    background: transparent;
-    padding: 0;
-  }
-
-  /* Un tableau large scrolle dans son conteneur, il n'élargit jamais la page. */
-  .prose-script table {
-    display: block;
-    overflow-x: auto;
-    border-collapse: collapse;
-    width: 100%;
-  }
-  .prose-script th,
-  .prose-script td {
-    border: 1px solid var(--color-border);
-    padding: 0.35rem 0.6rem;
-    text-align: left;
-  }
-  .prose-script th {
-    background: var(--color-muted);
-    font-weight: 600;
-  }
-
-  .prose-script hr {
-    border-top: 1px solid var(--color-border);
-  }
-
-  /* L'alignement posé par la barre d'outils est un attribut, pas une classe. */
-  .prose-script [style*='text-align'] {
-    text-wrap: pretty;
-  }
-
-  /* Le surlignage est transparent : il teinte sans jamais toucher au contraste du texte. */
-  .prose-script mark {
-    background-color: var(--color-muted);
-    border-radius: var(--radius-sm);
-    padding: 0.05rem 0.15rem;
-    color: inherit;
-  }
-
-  /*
-   * Les listes à cocher de TipTap. La case est un vrai `input`, posé hors du flux du
-   * texte pour que les lignes qui reviennent à la ligne s'alignent sous la première.
-   */
-  .prose-script ul[data-type='taskList'] {
-    list-style: none;
-    padding-left: 0;
-  }
-  .prose-script ul[data-type='taskList'] li {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-  .prose-script ul[data-type='taskList'] li > label {
-    margin-top: 0.15rem;
-    user-select: none;
-  }
-  .prose-script ul[data-type='taskList'] li > div {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-  .prose-script ul[data-type='taskList'] li[data-checked='true'] > div {
-    color: var(--color-muted-foreground);
-    text-decoration: line-through;
-  }
-
-  /*
-   * Le texte d'invite de l'éditeur vide. Il est rendu par un pseudo-élément et non par
-   * un vrai noeud : un placeholder dans le document se retrouverait enregistré.
-   */
-  .prose-script p.is-editor-empty:first-child::before {
-    content: attr(data-placeholder);
-    color: var(--color-muted-foreground);
-    float: left;
-    height: 0;
-    pointer-events: none;
-  }
-
-  /* Le curseur de dépôt et le curseur d'espace de ProseMirror, aux couleurs du thème. */
-  .prose-script .ProseMirror-gapcursor:after {
-    border-top-color: var(--color-foreground);
-  }
-
-  /*
-   * Un gabarit inséré : rappel d'abonnement, appel à l'action de fin.
-   *
-   * Il doit se distinguer du corps du script **sans en sortir** — on le lit à voix haute
-   * comme le reste. D'où un liseré et un fond très léger plutôt qu'un encadré complet,
-   * qui l'aurait fait passer pour une note de service.
-   *
-   * L'étiquette est un `::before` lisant `data-preset-label` : elle n'est pas dans le
-   * document, donc elle ne se sélectionne pas, ne se copie pas et n'est jamais dite.
-   */
-  .prose-script [data-script-preset] {
-    border-left: 3px solid var(--preset-color, var(--color-border));
-    border-radius: var(--radius-sm);
-    background: color-mix(in oklab, var(--preset-color, transparent) 8%, transparent);
-    padding: 0.5rem 0.75rem;
-  }
-  .prose-script [data-script-preset]::before {
-    content: attr(data-preset-label);
-    display: block;
-    margin-bottom: 0.35rem;
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--preset-color, var(--color-muted-foreground));
-  }
-  /* Un gabarit sans nom n'affiche pas une ligne vide au-dessus de son texte. */
-  .prose-script [data-preset-label='']::before {
-    display: none;
-  }
-
-  /*
-   * Un angle de vue posé sur un passage : « cette phrase se tourne comme ça ».
-   *
-   * Le fond est **translucide** et non opaque, comme le surlignage : une teinte pleine
-   * choisie sur le thème clair rendrait le texte illisible sur le sombre, alors qu'un
-   * voile à 22 % teinte les deux sans jamais toucher au contraste.
-   *
-   * `box-decoration-break: clone` redonne fond et arrondis à chaque ligne quand le
-   * passage se répartit sur plusieurs — sans lui, la teinte s'arrête au bord droit du
-   * bloc et le début de la ligne suivante paraît hors de l'angle.
-   */
-  .prose-script [data-shot-angle] {
-    background-color: color-mix(in oklab, var(--shot-color) 22%, transparent);
-    border-bottom: 1px dashed color-mix(in oklab, var(--shot-color) 70%, transparent);
-    border-radius: var(--radius-sm);
-    padding: 0.05rem 0.15rem;
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
-  }
-  /*
-   * Le nom de l'angle, une fois en fin de passage. Sans lui, six teintes seraient six
-   * couleurs à mémoriser — or c'est précisément ce que le marquage doit éviter.
-   */
-  .prose-script [data-shot-angle]::after {
-    content: attr(data-shot-label);
-    margin-left: 0.3rem;
-    font-size: 0.65em;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-    vertical-align: 0.25em;
-    color: var(--shot-color);
-  }
-  .prose-script [data-shot-label='']::after {
-    content: none;
-  }
-
-  /*
-   * Angles masqués : le texte redevient du texte.
-   *
-   * On éteint le fond, le soulignement et l'étiquette, sans toucher au document — les
-   * marques restent, et décocher la case les rallume telles quelles. La règle est posée
-   * ici plutôt que dans le rendu du composant pour que masquer un angle ne soit jamais
-   * une écriture.
-   *
-   * `data-shot-off` fait la même chose angle par angle : le lecteur (`ScriptReader`) le
-   * pose sur une **copie** du HTML qu'il affiche, jamais dans le script.
-   */
-  .script-angles-hidden .prose-script [data-shot-angle],
-  .prose-script [data-shot-angle][data-shot-off] {
-    background-color: transparent;
-    border-bottom-color: transparent;
-    padding: 0;
-  }
-  .script-angles-hidden .prose-script [data-shot-angle]::after,
-  .prose-script [data-shot-angle][data-shot-off]::after {
-    content: none;
-  }
-
-  /*
-   * Le mode lecture (`ScriptReader`) : même feuille, plus gros, plus aéré.
-   *
-   * Les titres de `.prose-script` sont en `rem` — ils ne suivraient pas une taille de base
-   * agrandie, et un titre plus petit que le texte qu'il annonce se lirait à l'envers. On
-   * les repasse donc en `em` ici. Les cases à cocher sont inertes : on lit, on ne coche pas.
-   */
-  .script-reader {
-    line-height: 1.7;
-  }
-  .script-reader-md {
-    font-size: 1.125rem;
-  }
-  .script-reader-lg {
-    font-size: 1.35rem;
-  }
-  .script-reader-xl {
-    font-size: 1.7rem;
-  }
-  .script-reader > * + * {
-    margin-top: 0.9em;
-  }
-  .script-reader h1 {
-    font-size: 1.5em;
-  }
-  .script-reader h2 {
-    font-size: 1.3em;
-  }
-  .script-reader h3 {
-    font-size: 1.1em;
-  }
-  .script-reader input {
-    pointer-events: none;
-  }
+}
+.recharts-cartesian-axis-tick-value,
+.recharts-label,
+.recharts-polar-angle-axis-tick-value {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--muted);
+}
+.recharts-cartesian-grid line {
+  stroke: var(--line-soft);
+}
+.recharts-cartesian-axis-line,
+.recharts-cartesian-axis-tick-line {
+  stroke: var(--line);
+}
+.recharts-tooltip-cursor {
+  fill: color-mix(in srgb, var(--hud) 8%, transparent);
+}
+.recharts-tooltip-cursor[stroke] {
+  stroke: var(--hud);
+  stroke-opacity: 0.5;
 }

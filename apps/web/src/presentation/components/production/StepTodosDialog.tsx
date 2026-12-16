@@ -14,15 +14,15 @@ import type { Production } from '../../../domain/production/entities/Production.
 import { isStepChecked } from '../../../domain/production/entities/Production.ts';
 import type { ProductionStep } from '../../../domain/production/entities/ProductionStep.ts';
 import { todosOfStep } from '../../../domain/production/entities/StepTodo.ts';
-import { Button } from '../ui/button.tsx';
-import { Input } from '../ui/input.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Input } from '../vibe/input.tsx';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
+} from '../vibe/dialog.tsx';
 import { cn } from '../../../shared/cn.ts';
 
 interface StepTodosDialogProps {
@@ -169,7 +169,7 @@ export const StepTodosDialog = ({ open, onOpenChange, production, step }: StepTo
           {todos.map((todo) => (
             <div
               key={todo.id}
-              className="group flex items-center gap-2.5 rounded-md px-1.5 py-1.5 hover:bg-muted/60"
+              className="group flex items-center gap-2.5 rounded-md px-1.5 py-1.5 hover:bg-panel-2/60"
             >
               <button
                 type="button"
@@ -184,7 +184,7 @@ export const StepTodosDialog = ({ open, onOpenChange, production, step }: StepTo
                   'flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors',
                   todo.checked
                     ? 'border-transparent bg-[var(--positive)] text-white'
-                    : 'border-border hover:border-foreground',
+                    : 'border-line hover:border-text',
                 )}
                 aria-pressed={todo.checked}
               >
@@ -193,14 +193,11 @@ export const StepTodosDialog = ({ open, onOpenChange, production, step }: StepTo
               </button>
 
               <span
-                className={cn(
-                  'min-w-0 flex-1 text-sm',
-                  todo.checked && 'text-muted-foreground line-through',
-                )}
+                className={cn('min-w-0 flex-1 text-sm', todo.checked && 'text-muted line-through')}
               >
                 {todo.label}
                 {todo.origin === 'production' && (
-                  <span className="ml-1.5 text-[11px] text-muted-foreground">· ponctuelle</span>
+                  <span className="ml-1.5 text-[11px] text-muted">· ponctuelle</span>
                 )}
               </span>
 
@@ -210,7 +207,7 @@ export const StepTodosDialog = ({ open, onOpenChange, production, step }: StepTo
                 <span className="flex shrink-0 flex-col opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
                   <button
                     type="button"
-                    className="h-3 text-muted-foreground hover:text-foreground disabled:opacity-20"
+                    className="h-3 text-muted hover:text-text disabled:opacity-20"
                     disabled={referentialInStep[0]?.id === todo.id}
                     onClick={() => moveTodo(todo.id, -1)}
                     title="Monter (ordre commun à toutes les vidéos)"
@@ -220,7 +217,7 @@ export const StepTodosDialog = ({ open, onOpenChange, production, step }: StepTo
                   </button>
                   <button
                     type="button"
-                    className="h-3 text-muted-foreground hover:text-foreground disabled:opacity-20"
+                    className="h-3 text-muted hover:text-text disabled:opacity-20"
                     disabled={referentialInStep[referentialInStep.length - 1]?.id === todo.id}
                     onClick={() => moveTodo(todo.id, 1)}
                     title="Descendre (ordre commun à toutes les vidéos)"
@@ -243,7 +240,7 @@ export const StepTodosDialog = ({ open, onOpenChange, production, step }: StepTo
                   }
                   title="Supprimer cette tâche"
                 >
-                  <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                  <Trash2 className="h-3.5 w-3.5 text-bad" />
                   <span className="sr-only">Supprimer {todo.label}</span>
                 </Button>
               )}
@@ -251,7 +248,7 @@ export const StepTodosDialog = ({ open, onOpenChange, production, step }: StepTo
           ))}
         </div>
 
-        <div className="flex items-center gap-2 border-t border-border pt-3">
+        <div className="flex items-center gap-2 border-t border-line pt-3">
           <Input
             value={draft}
             onChange={(event) => setDraft(event.target.value)}

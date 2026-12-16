@@ -57,7 +57,7 @@ export const ActivityChart = ({ series }: { series: InstagramSeriesPoint[] }) =>
 
   if (empty) {
     return (
-      <p className="py-12 text-center text-sm text-muted-foreground">
+      <p className="py-12 text-center text-sm text-muted">
         Rien sur cette période. Déclare tes stories au-dessus : elles apparaîtront ici.
       </p>
     );
@@ -66,31 +66,24 @@ export const ActivityChart = ({ series }: { series: InstagramSeriesPoint[] }) =>
   return (
     <ResponsiveContainer width="100%" height={260}>
       <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
         <XAxis
           dataKey="date"
           tickFormatter={(value: string) => formatDate(value)}
           tick={{ fontSize: 11 }}
-          stroke="var(--muted-foreground)"
+          stroke="var(--muted)"
           minTickGap={24}
         />
-        <YAxis
-          allowDecimals={false}
-          tick={{ fontSize: 11 }}
-          stroke="var(--muted-foreground)"
-          width={32}
-        />
-        <ReferenceLine y={0} stroke="var(--border)" />
+        <YAxis allowDecimals={false} tick={{ fontSize: 11 }} stroke="var(--muted)" width={32} />
+        <ReferenceLine y={0} stroke="var(--line)" />
         <Legend iconSize={8} wrapperStyle={{ fontSize: 11 }} />
         <Tooltip
-          cursor={{ fill: 'var(--muted)', opacity: 0.4 }}
+          cursor={{ fill: 'var(--panel-2)', opacity: 0.4 }}
           content={({ active, payload, label }) => {
             if (!active || !payload?.length) return null;
             return (
-              <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-md">
-                <p className="mb-1 text-[11px] text-muted-foreground">
-                  {formatDate(String(label))}
-                </p>
+              <div className="chart-tip">
+                <p className="mb-1 text-[11px] text-muted">{formatDate(String(label))}</p>
                 {payload.map((entry) => (
                   <p key={String(entry.name)} className="flex items-center gap-2">
                     <span
@@ -98,8 +91,8 @@ export const ActivityChart = ({ series }: { series: InstagramSeriesPoint[] }) =>
                       style={{ backgroundColor: entry.color }}
                       aria-hidden
                     />
-                    <span className="text-muted-foreground">{entry.name}</span>
-                    <span className="ml-auto pl-3 font-semibold tabular text-popover-foreground">
+                    <span className="text-muted">{entry.name}</span>
+                    <span className="ml-auto pl-3 font-semibold tabular text-text">
                       {typeof entry.value === 'number' ? formatCount(entry.value) : '—'}
                     </span>
                   </p>

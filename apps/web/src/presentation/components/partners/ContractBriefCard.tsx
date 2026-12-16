@@ -9,7 +9,7 @@ import {
 } from '../../../domain/contract/entities/ContractBrief.ts';
 import { cn } from '../../../shared/cn.ts';
 import { formatDate } from '../../../shared/format.ts';
-import { Badge } from '../ui/badge.tsx';
+import { Badge } from '../vibe/badge.tsx';
 
 const SEVERITY_BADGES: Record<RedFlagSeverity, 'negative' | 'expense' | 'secondary'> = {
   high: 'negative',
@@ -21,7 +21,7 @@ const SEVERITY_RANK: Record<RedFlagSeverity, number> = { high: 0, medium: 1, low
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <div className="space-y-1">
-    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{title}</p>
+    <p className="text-xs font-medium uppercase tracking-wide text-muted">{title}</p>
     {children}
   </div>
 );
@@ -32,7 +32,7 @@ const Bullets = ({ items, tone }: { items: string[]; tone?: 'positive' | 'negati
       <li key={index} className="flex gap-2">
         <span
           className={cn(
-            'mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground',
+            'mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-muted',
             tone === 'positive' && 'bg-[var(--positive)]',
             tone === 'negative' && 'bg-[var(--negative)]',
           )}
@@ -48,7 +48,7 @@ const ContractBody = ({ contract }: { contract: ContractBrief }) => {
     (a, b) => (SEVERITY_RANK[a.severity] ?? 3) - (SEVERITY_RANK[b.severity] ?? 3),
   );
   return (
-    <div className="space-y-3 rounded-md border border-border bg-muted/30 p-3">
+    <div className="space-y-3 rounded-md border border-line bg-panel-2/30 p-3">
       <div className="flex flex-wrap items-center gap-2">
         <span className="min-w-0 flex-1 truncate text-sm font-medium">{contract.title}</span>
         <Badge variant="outline">
@@ -59,7 +59,7 @@ const ContractBody = ({ contract }: { contract: ContractBrief }) => {
             href={contract.url}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground hover:underline"
+            className="inline-flex items-center gap-1 text-xs text-muted hover:text-text hover:underline"
           >
             Ouvrir dans Fine Print
             <ExternalLink className="h-3 w-3" />
@@ -67,16 +67,14 @@ const ContractBody = ({ contract }: { contract: ContractBrief }) => {
         )}
       </div>
       {(contract.startDate || contract.endDate) && (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           {contract.startDate ? formatDate(contract.startDate) : '…'} →{' '}
           {contract.endDate ? formatDate(contract.endDate) : '…'}
         </p>
       )}
 
       {contract.tldr === null ? (
-        <p className="text-sm text-muted-foreground">
-          Pas encore analysé : lance l’analyse dans Fine Print.
-        </p>
+        <p className="text-sm text-muted">Pas encore analysé : lance l’analyse dans Fine Print.</p>
       ) : (
         <>
           <p className="whitespace-pre-line text-sm">{contract.tldr}</p>
@@ -101,7 +99,7 @@ const ContractBody = ({ contract }: { contract: ContractBrief }) => {
               <ul className="space-y-0.5 text-sm">
                 {contract.deadlines.map((deadline, index) => (
                   <li key={index} className="flex gap-2">
-                    <span className="w-24 shrink-0 tabular text-muted-foreground">
+                    <span className="w-24 shrink-0 tabular text-muted">
                       {deadline.date ? formatDate(deadline.date) : 'sans date'}
                     </span>
                     <span className="min-w-0">{deadline.label}</span>
@@ -117,7 +115,7 @@ const ContractBody = ({ contract }: { contract: ContractBrief }) => {
                 {contract.keyPoints.map((point, index) => (
                   <div key={index}>
                     <dt className="font-medium">{point.label}</dt>
-                    <dd className="text-muted-foreground">{point.detail}</dd>
+                    <dd className="text-muted">{point.detail}</dd>
                   </div>
                 ))}
               </dl>
@@ -137,9 +135,7 @@ const ContractBody = ({ contract }: { contract: ContractBrief }) => {
                     </Badge>
                     <span className="min-w-0">
                       <span className="font-medium">{flag.title}</span>
-                      {flag.detail && (
-                        <span className="text-muted-foreground"> — {flag.detail}</span>
-                      )}
+                      {flag.detail && <span className="text-muted"> — {flag.detail}</span>}
                     </span>
                   </li>
                 ))}
@@ -180,13 +176,11 @@ export const ContractBriefCard = ({
 
   if (data.error) {
     return (
-      <p className={cn('text-xs text-muted-foreground', className)}>
-        Contrat indisponible : {data.error}
-      </p>
+      <p className={cn('text-xs text-muted', className)}>Contrat indisponible : {data.error}</p>
     );
   }
   if (contracts.length === 0) {
-    return <p className={cn('text-xs text-muted-foreground', className)}>Aucun contrat lié.</p>;
+    return <p className={cn('text-xs text-muted', className)}>Aucun contrat lié.</p>;
   }
 
   return (
@@ -194,7 +188,7 @@ export const ContractBriefCard = ({
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="flex w-full items-center gap-2 text-left text-xs font-medium text-muted-foreground hover:text-foreground"
+        className="flex w-full items-center gap-2 text-left text-xs font-medium text-muted hover:text-text"
         aria-expanded={open}
       >
         <FileText className="h-3.5 w-3.5" />

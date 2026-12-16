@@ -3,8 +3,8 @@ import { Heart, Quote, Shuffle } from 'lucide-react';
 import { useComments } from '../../../application/comment/usecases/useComments.ts';
 import { shuffle } from '../../../domain/comment/entities/Comment.ts';
 import { formatDate, formatNumber } from '../../../shared/format.ts';
-import { Button } from '../ui/button.tsx';
-import { Card } from '../ui/card.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card } from '../vibe/card.tsx';
 import { EmptyState } from '../EmptyState.tsx';
 import { CommentAuthor } from './CommentAuthor.tsx';
 import { CommentVideoLink } from './CommentVideoLink.tsx';
@@ -41,7 +41,7 @@ export const WallOfLove = () => {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted">
           <span className="font-semibold text-[var(--positive)]">
             {formatNumber(comments.length)}
           </span>{' '}
@@ -70,18 +70,18 @@ export const WallOfLove = () => {
             />
             <p className="mt-2 text-sm whitespace-pre-line">{comment.text}</p>
 
-            <div className="mt-4 flex items-center gap-2 border-t border-border pt-3">
+            <div className="mt-4 flex items-center gap-2 border-t border-line pt-3">
               <CommentAuthor comment={comment} size={32} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{comment.authorName}</p>
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <div className="flex items-center gap-2 text-xs text-muted">
                   <span className="tabular shrink-0">{formatDate(comment.date)}</span>
                   <span aria-hidden>·</span>
                   <CommentVideoLink comment={comment} className="text-xs" />
                 </div>
               </div>
               {comment.likeCount > 0 && (
-                <span className="tabular flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+                <span className="tabular flex shrink-0 items-center gap-1 text-xs text-muted">
                   <Heart className="h-3 w-3" />
                   {formatNumber(comment.likeCount)}
                 </span>

@@ -15,15 +15,15 @@ import type {
 } from '../../../domain/mail/entities/Mail.ts';
 import { formatDate } from '../../../shared/format.ts';
 import { cn } from '../../../shared/cn.ts';
-import { Button } from '../ui/button.tsx';
-import { Card } from '../ui/card.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card } from '../vibe/card.tsx';
 
 const STATUS: Record<MailDateTask['status'], { label: string; tone: string }> = {
   created: { label: 'tâche créée', tone: 'text-[var(--positive)]' },
-  exists: { label: 'déjà posée', tone: 'text-muted-foreground' },
+  exists: { label: 'déjà posée', tone: 'text-muted' },
   past: { label: 'date dépassée', tone: 'text-[var(--negative)]' },
-  not_connected: { label: 'Todo non connecté', tone: 'text-muted-foreground' },
-  error: { label: 'échec', tone: 'text-destructive' },
+  not_connected: { label: 'Todo non connecté', tone: 'text-muted' },
+  error: { label: 'échec', tone: 'text-bad' },
 };
 
 const FIELD_LABELS: Record<NonNullable<MailDateIncoherence['field']>, string> = {
@@ -71,17 +71,17 @@ export const MailDateCheckPanel = ({
       </div>
 
       {check.tasks.length === 0 ? (
-        <p className="text-xs text-muted-foreground">Aucune échéance qui t’engage dans ce fil.</p>
+        <p className="text-xs text-muted">Aucune échéance qui t’engage dans ce fil.</p>
       ) : (
         <ul className="space-y-1.5">
           {check.tasks.map((task, index) => (
             <li key={index} className="flex items-start gap-2 text-sm">
               {task.kind === 'start' ? (
-                <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
               ) : task.status === 'past' ? (
                 <CircleSlash className="mt-0.5 h-4 w-4 shrink-0 text-[var(--negative)]" />
               ) : (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
               )}
               <div className="min-w-0 flex-1">
                 <p className={cn(task.urgent && task.kind === 'deadline' && 'font-medium')}>
@@ -91,7 +91,7 @@ export const MailDateCheckPanel = ({
                   )}
                 </p>
                 {task.quote && task.kind === 'deadline' && (
-                  <p className="truncate text-xs text-muted-foreground">« {task.quote} »</p>
+                  <p className="truncate text-xs text-muted">« {task.quote} »</p>
                 )}
               </div>
               <span className={cn('shrink-0 text-xs', STATUS[task.status].tone)}>
@@ -102,28 +102,26 @@ export const MailDateCheckPanel = ({
         </ul>
       )}
       {check.tasks.some((task) => task.error) && (
-        <p className="text-xs text-destructive">{check.tasks.find((task) => task.error)?.error}</p>
+        <p className="text-xs text-bad">{check.tasks.find((task) => task.error)?.error}</p>
       )}
       {!check.todoConnected && check.tasks.length > 0 && (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           Connecte l’app Todo (Paramètres → Applications externes) pour que ces échéances deviennent
           des tâches.
         </p>
       )}
       {created > 0 && (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           {created} tâche{created > 1 ? 's' : ''} ajoutée{created > 1 ? 's' : ''} dans Todo —
           visible{created > 1 ? 's' : ''} dans le planning.
         </p>
       )}
 
       {check.incoherences.length > 0 && (
-        <div className="space-y-2 border-t border-border pt-3">
-          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            À vérifier
-          </p>
+        <div className="space-y-2 border-t border-line pt-3">
+          <p className="text-xs font-semibold tracking-wide text-muted uppercase">À vérifier</p>
           {check.incoherences.map((incoherence, index) => (
-            <div key={index} className="space-y-1.5 rounded-md bg-muted/50 p-2.5 text-sm">
+            <div key={index} className="space-y-1.5 rounded-md bg-panel-2/50 p-2.5 text-sm">
               <p>{incoherence.message}</p>
               {incoherence.field && incoherence.suggestedDate && check.productionId && (
                 <Button
@@ -148,7 +146,7 @@ export const MailDateCheckPanel = ({
             <p className="text-xs text-[var(--positive)]">Vidéo mise à jour.</p>
           )}
           {updateProduction.error && (
-            <p className="text-xs text-destructive">{updateProduction.error.message}</p>
+            <p className="text-xs text-bad">{updateProduction.error.message}</p>
           )}
         </div>
       )}

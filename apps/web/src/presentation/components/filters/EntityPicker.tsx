@@ -6,7 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '../ui/dropdown-menu.tsx';
+} from '../vibe/dropdown-menu.tsx';
 import { cn } from '../../../shared/cn.ts';
 import { checkedIn, pickerSummary, type EntityGroup } from './useFilterPicker.ts';
 
@@ -97,8 +97,8 @@ export const EntityPicker = ({
         <button
           type="button"
           className={cn(
-            'flex h-8 items-center gap-2 rounded-lg border border-border px-2 text-xs font-medium transition-colors hover:bg-muted',
-            !all && 'border-primary/40',
+            'flex h-8 items-center gap-2 rounded-lg border border-line px-2 text-xs font-medium transition-colors hover:bg-panel-2',
+            !all && 'border-hud/40',
           )}
         >
           {!all && (
@@ -114,13 +114,13 @@ export const EntityPicker = ({
                     thumbnailUrl: entity.thumbnailUrl,
                   }}
                   size={18}
-                  className="ring-2 ring-background"
+                  className="ring-2 ring-bg"
                 />
               ))}
             </span>
           )}
           <span className="max-w-[10rem] truncate">{label}</span>
-          <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+          <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted" />
         </button>
       </DropdownMenuTrigger>
 
@@ -131,7 +131,7 @@ export const EntityPicker = ({
             if (groups) groups.forEach((group) => group.onChange([]));
             else onChange([]);
           }}
-          className={cn(all && 'bg-secondary')}
+          className={cn(all && 'bg-panel-2')}
         >
           <span className="flex h-4 w-4 items-center justify-center">
             {all && <Check className="h-3.5 w-3.5" />}
@@ -146,7 +146,7 @@ export const EntityPicker = ({
               const checked = new Set(checkedIn(group).map((entity) => entity.id));
               return (
                 <div key={group.label}>
-                  <p className="px-2 pb-0.5 pt-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                  <p className="px-2 pb-0.5 pt-1.5 text-[11px] font-medium uppercase tracking-wide text-muted">
                     {group.label}
                   </p>
                   {group.entities.map((entity) => (

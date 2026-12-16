@@ -16,7 +16,7 @@ export const AffiliationSettingsPage = () => (
   <div className="space-y-4">
     <div>
       <h2 className="font-semibold">Affiliation</h2>
-      <p className="max-w-2xl text-sm text-muted-foreground">
+      <p className="max-w-2xl text-sm text-muted">
         Amazon Partenaires et Domadoo sont collectés automatiquement toutes les heures. Une fois les
         identifiants enregistrés, active la source et lance une première collecte depuis{' '}
         <Link to="/parametres?onglet=api" className="underline underline-offset-2">

@@ -43,7 +43,7 @@ export const MailBody = ({ message }: { message: MailMessage }) => {
         <button
           type="button"
           onClick={() => setShowImages(true)}
-          className="flex items-center gap-1.5 text-xs text-muted-foreground underline-offset-2 hover:underline"
+          className="flex items-center gap-1.5 text-xs text-muted underline-offset-2 hover:underline"
         >
           <ImageOff className="h-3.5 w-3.5" />
           Images distantes bloquées (elles préviennent l’expéditeur que tu as lu) — les afficher
@@ -58,7 +58,7 @@ export const MailBody = ({ message }: { message: MailMessage }) => {
         srcDoc={srcDoc}
         onLoad={measure}
         style={{ height }}
-        className="w-full rounded-md border border-border bg-white"
+        className="w-full rounded-md border border-line bg-white"
       />
     </div>
   );

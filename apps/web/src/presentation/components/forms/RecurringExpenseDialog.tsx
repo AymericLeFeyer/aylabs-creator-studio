@@ -11,7 +11,7 @@ import {
   intervalLabel,
 } from '../../../domain/expense/entities/RecurringExpense.ts';
 import { toIsoDate } from '../../../shared/format.ts';
-import { Button } from '../ui/button.tsx';
+import { Button } from '../vibe/button.tsx';
 import {
   Dialog,
   DialogContent,
@@ -19,10 +19,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
-import { Input, Textarea } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select.tsx';
+} from '../vibe/dialog.tsx';
+import { Input, Textarea } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../vibe/select.tsx';
 import { NONE, fromSelectValue, toSelectValue } from './selectNone.ts';
 
 interface RecurringExpenseDialogProps {
@@ -261,7 +261,7 @@ export const RecurringExpenseDialog = ({
               />
               {/* C'est elle qui ancre le rythme : une règle tous les 2 ans démarrée en
                   mars 2026 retombe en mars 2028, pas en mars 2027. */}
-              <p className="text-xs text-muted-foreground">Elle ancre le rythme.</p>
+              <p className="text-xs text-muted">Elle ancre le rythme.</p>
             </div>
 
             <div className="space-y-1.5">
@@ -285,7 +285,7 @@ export const RecurringExpenseDialog = ({
             />
           </div>
 
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error && <p className="text-sm text-bad">{error}</p>}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

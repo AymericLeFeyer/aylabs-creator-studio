@@ -6,8 +6,8 @@ import {
 } from '../../application/integration/usecases/useIntegrations.ts';
 import { useTikTokOverview } from '../../application/tiktok/usecases/useTikTok.ts';
 import { useFilters } from '../hooks/useFilters.tsx';
-import { Button } from '../components/ui/button.tsx';
-import { Card } from '../components/ui/card.tsx';
+import { Button } from '../components/vibe/button.tsx';
+import { Card } from '../components/vibe/card.tsx';
 import { cn } from '../../shared/cn.ts';
 import { Block } from '../dashboard/Block.tsx';
 
@@ -45,13 +45,13 @@ export const TikTokPage = () => {
   if (!isLoading && accounts.length === 0) {
     return (
       <div className="space-y-4">
-        <h1 className="hidden text-lg font-semibold lg:block">TikTok</h1>
+        <h1 className="text-2xl font-semibold md:text-3xl">TikTok</h1>
         <Card className="space-y-3 p-6 text-center">
-          <Music2 className="mx-auto h-8 w-8 text-muted-foreground" />
+          <Music2 className="mx-auto h-8 w-8 text-muted" />
           <p className="text-sm font-medium">
             {tiktok?.configured ? 'Aucun relevé pour l’instant' : 'Aucun profil TikTok suivi'}
           </p>
-          <p className="mx-auto max-w-lg text-sm text-muted-foreground">
+          <p className="mx-auto max-w-lg text-sm text-muted">
             {tiktok?.configured
               ? 'Le profil est configuré, mais rien n’a encore été collecté. La collecte tourne toutes les heures — ou lance-la maintenant.'
               : 'Renseigne ton nom d’utilisateur : abonnés et coeurs sont relevés chaque jour sur ton profil public, sans compte développeur.'}
@@ -67,9 +67,7 @@ export const TikTokPage = () => {
                 {collect.isPending ? 'Collecte…' : 'Collecter maintenant'}
               </Button>
               {(tiktok.lastError || collect.error) && (
-                <p className="text-sm text-destructive">
-                  {collect.error?.message ?? tiktok.lastError}
-                </p>
+                <p className="text-sm text-bad">{collect.error?.message ?? tiktok.lastError}</p>
               )}
             </>
           ) : (
@@ -85,9 +83,9 @@ export const TikTokPage = () => {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="hidden lg:block">
-          <h1 className="text-lg font-semibold">TikTok</h1>
-          <p className="text-sm text-muted-foreground">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold md:text-3xl">TikTok</h1>
+          <p className="text-sm text-muted">
             {accounts.map((account) => `@${account.username}`).join(', ') || 'Aucun compte'}
           </p>
         </div>

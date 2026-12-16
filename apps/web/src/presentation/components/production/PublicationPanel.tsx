@@ -14,11 +14,11 @@ import {
 } from '../../../application/production/usecases/useProductionAi.ts';
 import { useAiSettings } from '../../../application/ai/usecases/useAi.ts';
 import { formatDate } from '../../../shared/format.ts';
-import { Button } from '../ui/button.tsx';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card.tsx';
-import { Checkbox } from '../ui/checkbox.tsx';
-import { Input, Textarea } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card, CardContent, CardHeader, CardTitle } from '../vibe/card.tsx';
+import { Checkbox } from '../vibe/checkbox.tsx';
+import { Input, Textarea } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
 import { cn } from '../../../shared/cn.ts';
 import { AbTestCard } from './AbTestCard.tsx';
 import type { AutoTodoSignal } from '../../../infrastructure/production/api/productionApi.ts';
@@ -300,7 +300,7 @@ export const PublicationPanel = ({ production }: PublicationPanelProps) => {
               <Label htmlFor="publish-title">Titre</Label>
               <span
                 className={cn(
-                  'tabular text-xs text-muted-foreground',
+                  'tabular text-xs text-muted',
                   title.length > TITLE_MAX && 'font-medium text-[var(--negative)]',
                 )}
               >
@@ -334,7 +334,7 @@ export const PublicationPanel = ({ production }: PublicationPanelProps) => {
                     </Button>
                   )}
                   {aiTitles.error && (
-                    <span className="text-xs text-destructive">{aiTitles.error.message}</span>
+                    <span className="text-xs text-bad">{aiTitles.error.message}</span>
                   )}
                 </div>
                 {titleIdeas.length > 0 && (
@@ -345,8 +345,8 @@ export const PublicationPanel = ({ production }: PublicationPanelProps) => {
                           type="button"
                           onClick={() => edit(setTitle)(idea)}
                           className={cn(
-                            'min-w-0 flex-1 rounded-md border border-border px-3 py-2 text-left text-sm transition-colors hover:bg-accent/50',
-                            idea === title && 'border-primary bg-accent/50',
+                            'min-w-0 flex-1 rounded-md border border-line px-3 py-2 text-left text-sm transition-colors hover:bg-panel-2/50',
+                            idea === title && 'border-hud bg-panel-2/50',
                           )}
                         >
                           {idea}
@@ -388,7 +388,7 @@ export const PublicationPanel = ({ production }: PublicationPanelProps) => {
                 )}
               </div>
             )}
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted">
               {trimmedTitle && trimmedTitle !== production.title ? (
                 <>
                   En enregistrant, la vidéo sera renommée « {trimmedTitle} » dans la file — elle
@@ -406,7 +406,7 @@ export const PublicationPanel = ({ production }: PublicationPanelProps) => {
               <div className="flex items-center gap-2">
                 <span
                   className={cn(
-                    'tabular text-xs text-muted-foreground',
+                    'tabular text-xs text-muted',
                     description.length > DESCRIPTION_MAX && 'font-medium text-[var(--negative)]',
                   )}
                 >
@@ -432,10 +432,10 @@ export const PublicationPanel = ({ production }: PublicationPanelProps) => {
               </div>
             </div>
             {aiDescription.error && (
-              <p className="text-xs text-destructive">{aiDescription.error.message}</p>
+              <p className="text-xs text-bad">{aiDescription.error.message}</p>
             )}
             {descriptionIdea !== null && (
-              <div className="space-y-2 rounded-md border border-border bg-muted/50 p-3">
+              <div className="space-y-2 rounded-md border border-line bg-panel-2/50 p-3">
                 <p className="whitespace-pre-wrap text-sm">{descriptionIdea}</p>
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
@@ -485,11 +485,11 @@ export const PublicationPanel = ({ production }: PublicationPanelProps) => {
               placeholder="Liens, réseaux, chapitres, mentions…"
             />
             {previous.data && (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted">
                 Repris de « {previous.data.title} », publiée le {formatDate(previous.data.date)}.
               </p>
             )}
-            {loadError && <p className="text-xs text-destructive">{loadError}</p>}
+            {loadError && <p className="text-xs text-bad">{loadError}</p>}
           </div>
 
           {aiReady && (
@@ -499,9 +499,7 @@ export const PublicationPanel = ({ production }: PublicationPanelProps) => {
                 onClick={generateTags}
                 label="Générer les tags et hashtags"
               />
-              {aiTags.error && (
-                <span className="text-xs text-destructive">{aiTags.error.message}</span>
-              )}
+              {aiTags.error && <span className="text-xs text-bad">{aiTags.error.message}</span>}
             </div>
           )}
 
@@ -514,7 +512,7 @@ export const PublicationPanel = ({ production }: PublicationPanelProps) => {
                 onChange={(event) => edit(setHashtags)(event.target.value)}
                 placeholder="#tech #tuto #diy"
               />
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted">
                 Les trois premiers s’affichent au-dessus du titre sur YouTube.
               </p>
             </div>
@@ -527,7 +525,7 @@ export const PublicationPanel = ({ production }: PublicationPanelProps) => {
                 onChange={(event) => edit(setTags)(event.target.value)}
                 placeholder="séparés par des virgules"
               />
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted">
                 Invisibles pour le spectateur : ils ne servent qu’au référencement.
               </p>
             </div>
@@ -538,7 +536,7 @@ export const PublicationPanel = ({ production }: PublicationPanelProps) => {
             savoir qu'une sponso est rattachée. */}
           <Label
             htmlFor="publish-paid-promotion"
-            className="flex cursor-pointer items-start gap-3 rounded-md border border-border p-3 font-normal transition-colors hover:bg-accent/50"
+            className="flex cursor-pointer items-start gap-3 rounded-md border border-line p-3 font-normal transition-colors hover:bg-panel-2/50"
           >
             <Checkbox
               id="publish-paid-promotion"
@@ -550,7 +548,7 @@ export const PublicationPanel = ({ production }: PublicationPanelProps) => {
               <span className="block text-sm font-medium">
                 La vidéo contient une communication commerciale
               </span>
-              <span className="block text-xs text-muted-foreground">
+              <span className="block text-xs text-muted">
                 {production.paidPromotion === null
                   ? deducedFromSponsorships
                     ? 'Cochée d’office : une sponso est rattachée à cette vidéo.'

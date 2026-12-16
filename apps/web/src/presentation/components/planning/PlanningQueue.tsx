@@ -5,8 +5,8 @@ import {
   useClearPlanningItems,
   useRemovePlanningItem,
 } from '../../../application/planning/usecases/usePlanning.ts';
-import { Button } from '../ui/button.tsx';
-import { Card } from '../ui/card.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card } from '../vibe/card.tsx';
 import { FormatIcon } from '../production/FormatIcon.tsx';
 import { cn } from '../../../shared/cn.ts';
 
@@ -45,7 +45,7 @@ export const PlanningQueue = ({ items, onPickUp, pendingId = null }: PlanningQue
     return (
       <Card className="p-4">
         <p className="text-sm font-medium">Rien en cours</p>
-        <p className="mt-1 text-xs text-muted-foreground">
+        <p className="mt-1 text-xs text-muted">
           « Ajouter une vidéo » met des étapes dans cette pile et leur trouve des créneaux.
         </p>
       </Card>
@@ -75,7 +75,7 @@ export const PlanningQueue = ({ items, onPickUp, pendingId = null }: PlanningQue
   }
 
   return (
-    <Card className="divide-y divide-border">
+    <Card className="divide-y divide-line">
       <div className="px-4 py-2.5">
         <div className="flex items-center justify-between gap-2">
           <p className="text-sm font-medium">En cours ({items.length})</p>
@@ -85,7 +85,7 @@ export const PlanningQueue = ({ items, onPickUp, pendingId = null }: PlanningQue
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 shrink-0 px-2 text-xs text-muted-foreground hover:text-destructive"
+            className="h-7 shrink-0 px-2 text-xs text-muted hover:text-bad"
             disabled={clear.isPending}
             onClick={() => {
               if (
@@ -104,11 +104,11 @@ export const PlanningQueue = ({ items, onPickUp, pendingId = null }: PlanningQue
             Tout vider
           </Button>
         </div>
-        <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+        <p className="flex items-start gap-1.5 text-xs text-muted">
           <ListOrdered className="mt-0.5 h-3 w-3 shrink-0" aria-hidden />
           <span>
             L’ordre suit la{' '}
-            <Link to="/production" className="underline hover:text-foreground">
+            <Link to="/production" className="underline hover:text-text">
               file des vidéos
             </Link>
             , puis celui des étapes. Une tâche cochée quitte la pile toute seule — et se glisse sur
@@ -127,7 +127,7 @@ export const PlanningQueue = ({ items, onPickUp, pendingId = null }: PlanningQue
             >
               {groupIndex + 1}
             </span>
-            <FormatIcon format={group.format} className="h-3 w-3 shrink-0 text-muted-foreground" />
+            <FormatIcon format={group.format} className="h-3 w-3 shrink-0 text-muted" />
             <Link
               to={`/production/${group.productionId}`}
               className="min-w-0 flex-1 truncate text-xs font-medium hover:underline"
@@ -157,7 +157,7 @@ export const PlanningQueue = ({ items, onPickUp, pendingId = null }: PlanningQue
                 title="Glisser sur la grille pour poser un créneau"
               >
                 <GripVertical
-                  className="mt-1 h-3 w-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-60"
+                  className="mt-1 h-3 w-3 shrink-0 text-muted opacity-0 transition-opacity group-hover:opacity-60"
                   aria-hidden
                 />
                 <span
@@ -168,7 +168,7 @@ export const PlanningQueue = ({ items, onPickUp, pendingId = null }: PlanningQue
 
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm">{item.label}</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-muted">
                     {formatMinutes(item.scheduledMinutes)} posées
                     {item.approvedMinutes > 0 && ` · ${formatMinutes(item.approvedMinutes)} faites`}
                     {uncovered > 0 && (
@@ -197,7 +197,7 @@ export const PlanningQueue = ({ items, onPickUp, pendingId = null }: PlanningQue
                   // afficherait du travail à faire pour une tâche retirée.
                   title="Retirer de la pile"
                 >
-                  <X className="h-3 w-3 text-destructive" />
+                  <X className="h-3 w-3 text-bad" />
                   <span className="sr-only">Retirer</span>
                 </Button>
               </div>

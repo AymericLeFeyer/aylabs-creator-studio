@@ -13,9 +13,9 @@ import {
 } from '../../../domain/production/entities/ProductionNote.ts';
 import { formatDate } from '../../../shared/format.ts';
 import { cn } from '../../../shared/cn.ts';
-import { Button } from '../ui/button.tsx';
-import { Card } from '../ui/card.tsx';
-import { Input } from '../ui/input.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card } from '../vibe/card.tsx';
+import { Input } from '../vibe/input.tsx';
 import { ScriptEditor } from './ScriptEditor.tsx';
 
 /**
@@ -52,7 +52,7 @@ export const ProductionNotesPanel = ({ productionId }: { productionId: string })
   };
 
   if (isLoading) {
-    return <Card className="p-5 text-sm text-muted-foreground">Chargement…</Card>;
+    return <Card className="p-5 text-sm text-muted">Chargement…</Card>;
   }
 
   return (
@@ -69,7 +69,7 @@ export const ProductionNotesPanel = ({ productionId }: { productionId: string })
         </div>
 
         {notes.length === 0 ? (
-          <p className="px-2 py-6 text-center text-sm text-muted-foreground">
+          <p className="px-2 py-6 text-center text-sm text-muted">
             Aucune note. Une par sujet : angle, références, retours…
           </p>
         ) : (
@@ -80,12 +80,12 @@ export const ProductionNotesPanel = ({ productionId }: { productionId: string })
                   type="button"
                   onClick={() => setSelectedId(note.id)}
                   className={cn(
-                    'flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-muted',
+                    'flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-panel-2',
                     // Au large, la note ouverte est celle d'office quand rien n'est choisi.
-                    active?.id === note.id && 'lg:bg-muted lg:font-medium',
+                    active?.id === note.id && 'lg:bg-panel-2 lg:font-medium',
                   )}
                 >
-                  <FileText className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                  <FileText className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
                   <span className="min-w-0 flex-1">
                     <span
                       className={cn('block truncate', !note.title.trim() && 'italic')}
@@ -93,7 +93,7 @@ export const ProductionNotesPanel = ({ productionId }: { productionId: string })
                     >
                       {noteTitle(note)}
                     </span>
-                    <span className="block text-xs font-normal text-muted-foreground">
+                    <span className="block text-xs font-normal text-muted">
                       {formatDate(note.updatedAt)}
                     </span>
                   </span>
@@ -117,7 +117,7 @@ export const ProductionNotesPanel = ({ productionId }: { productionId: string })
             onDelete={() => deleteNote(active)}
           />
         ) : (
-          <Card className="flex flex-col items-center gap-3 p-10 text-center text-sm text-muted-foreground">
+          <Card className="flex flex-col items-center gap-3 p-10 text-center text-sm text-muted">
             <FileText className="h-8 w-8" />
             Aucune note sur cette vidéo.
             <Button size="sm" onClick={addNote} disabled={create.isPending}>
@@ -159,7 +159,7 @@ const NoteAttachments = ({ content }: { content: string }) => {
         <a
           key={link.href}
           href={link.href}
-          className="flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs hover:bg-accent"
+          className="flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1 text-xs hover:bg-panel-2"
         >
           <Paperclip className="h-3.5 w-3.5" />
           {link.name}
@@ -212,7 +212,7 @@ const NoteEditor = ({ productionId, note, autoFocusTitle, onBack, onDelete }: No
         <Button
           variant="ghost"
           size="icon"
-          className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive"
+          className="h-9 w-9 shrink-0 text-muted hover:text-bad"
           onClick={onDelete}
           title="Supprimer la note"
         >

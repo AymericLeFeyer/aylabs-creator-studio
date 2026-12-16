@@ -9,9 +9,9 @@ import {
   SPONSORSHIP_STATUSES,
 } from '../../../domain/sponsorship/entities/Sponsorship.ts';
 import { usePrivacy } from '../../hooks/usePrivacy.tsx';
-import { Input } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select.tsx';
+import { Input } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../vibe/select.tsx';
 import { NONE } from './selectNone.ts';
 import { NEW_SPONSORSHIP, type SponsorshipDraft } from './partnerLinks.ts';
 
@@ -63,7 +63,7 @@ export const SponsorshipLinkField = ({
   ).length;
 
   return (
-    <div className="space-y-3 rounded-md border border-border p-3">
+    <div className="space-y-3 rounded-md border border-line p-3">
       <div className="space-y-1.5">
         <Label htmlFor="product-sponsorship" className="flex items-center gap-2">
           <Handshake className="h-3.5 w-3.5" aria-hidden />
@@ -95,7 +95,7 @@ export const SponsorshipLinkField = ({
             ))}
           </SelectContent>
         </Select>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           {relevant > 0
             ? `${relevant} sponso(s) de la même marque ou de la même vidéo en tête de liste.`
             : 'Facultatif. La valeur du produit et le montant de la sponso restent comptés séparément.'}
@@ -103,7 +103,7 @@ export const SponsorshipLinkField = ({
       </div>
 
       {value === NEW_SPONSORSHIP && (
-        <div className="grid gap-3 border-t border-border pt-3 sm:grid-cols-[1fr_8rem_9rem]">
+        <div className="grid gap-3 border-t border-line pt-3 sm:grid-cols-[1fr_8rem_9rem]">
           <div className="space-y-1.5">
             <Label htmlFor="new-sponsorship-label">Libellé de la sponso</Label>
             <Input
@@ -146,7 +146,7 @@ export const SponsorshipLinkField = ({
               </SelectContent>
             </Select>
           </div>
-          <p className="text-xs text-muted-foreground sm:col-span-3">
+          <p className="text-xs text-muted sm:col-span-3">
             Elle héritera de la marque, de la vidéo et de la chaîne saisies ci-dessus. Le reste se
             complète dans l'onglet Sponsors.
           </p>

@@ -6,10 +6,10 @@ import {
   PRODUCT_STATUSES,
 } from '../../../domain/product/entities/Product.ts';
 import { usePrivacy } from '../../hooks/usePrivacy.tsx';
-import { Button } from '../ui/button.tsx';
-import { Input } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Input } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../vibe/select.tsx';
 import { NONE } from './selectNone.ts';
 import { EMPTY_PRODUCT_DRAFT, type ProductLinkState } from './partnerLinks.ts';
 
@@ -77,7 +77,7 @@ export const ProductLinkField = ({
     );
 
   return (
-    <div className="space-y-3 rounded-md border border-border p-3">
+    <div className="space-y-3 rounded-md border border-line p-3">
       <Label className="flex items-center gap-2">
         <Gift className="h-3.5 w-3.5" aria-hidden />
         Produits venus avec cette sponso
@@ -88,16 +88,14 @@ export const ProductLinkField = ({
           {shown.map((product) => (
             <li
               key={product.id}
-              className="flex items-center gap-1.5 rounded-full border border-border py-0.5 pl-2.5 pr-1 text-xs"
+              className="flex items-center gap-1.5 rounded-full border border-line py-0.5 pl-2.5 pr-1 text-xs"
             >
               <span>{product.name}</span>
-              <span className="text-muted-foreground">
-                {privacy.money(product.valueCents, 'inKind')}
-              </span>
+              <span className="text-muted">{privacy.money(product.valueCents, 'inKind')}</span>
               <button
                 type="button"
                 onClick={() => remove(product)}
-                className="rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                className="rounded-full p-0.5 text-muted transition-colors hover:bg-panel-2 hover:text-text"
                 title="Détacher"
               >
                 <X className="h-3 w-3" aria-hidden />
@@ -148,7 +146,7 @@ export const ProductLinkField = ({
       </div>
 
       {state.draft && (
-        <div className="grid gap-3 border-t border-border pt-3 sm:grid-cols-[1fr_8rem_9rem]">
+        <div className="grid gap-3 border-t border-line pt-3 sm:grid-cols-[1fr_8rem_9rem]">
           <div className="space-y-1.5">
             <Label htmlFor="new-product-name">Produit</Label>
             <Input
@@ -195,7 +193,7 @@ export const ProductLinkField = ({
               </SelectContent>
             </Select>
           </div>
-          <p className="text-xs text-muted-foreground sm:col-span-3">
+          <p className="text-xs text-muted sm:col-span-3">
             Il héritera de la marque, de la vidéo et de la chaîne saisies ci-dessus. En « Reçu », il
             créera son revenu en nature — la valeur du produit et le montant de la sponso restent
             comptés séparément.
@@ -204,7 +202,7 @@ export const ProductLinkField = ({
       )}
 
       {shown.length === 0 && !state.draft && (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           Facultatif : beaucoup de sponsos n'arrivent avec aucun colis.
         </p>
       )}

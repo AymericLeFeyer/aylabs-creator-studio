@@ -4,15 +4,15 @@ import {
   achievementEntityKey,
   useVisibleAchievements,
 } from '../../../application/achievement/usecases/useAchievements.ts';
-import { Button } from '../ui/button.tsx';
-import { Checkbox } from '../ui/checkbox.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Checkbox } from '../vibe/checkbox.tsx';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from '../ui/dropdown-menu.tsx';
+} from '../vibe/dropdown-menu.tsx';
 import { PLATFORM_LABELS, PLATFORMS } from './achievementFormat.ts';
 
 /**

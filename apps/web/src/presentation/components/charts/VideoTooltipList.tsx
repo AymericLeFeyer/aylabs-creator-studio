@@ -5,8 +5,8 @@ export const VideoTooltipList = ({ videos }: { videos: TooltipVideo[] }) => {
   if (videos.length === 0) return null;
 
   return (
-    <div className="mt-2 space-y-1.5 border-t border-border pt-2">
-      <p className="text-[11px] font-medium text-popover-foreground">
+    <div className="mt-2 space-y-1.5 border-t border-line pt-2">
+      <p className="text-[11px] font-medium text-text">
         {videos.length} vidéo{videos.length > 1 ? 's' : ''} publiée{videos.length > 1 ? 's' : ''}
       </p>
       {videos.slice(0, 3).map((video) => (
@@ -19,14 +19,12 @@ export const VideoTooltipList = ({ videos }: { videos: TooltipVideo[] }) => {
               className="h-9 w-16 shrink-0 rounded object-cover"
             />
           )}
-          <span className="line-clamp-2 text-muted-foreground" style={{ maxWidth: 180 }}>
+          <span className="line-clamp-2 text-muted" style={{ maxWidth: 180 }}>
             {video.title}
           </span>
         </div>
       ))}
-      {videos.length > 3 && (
-        <p className="text-muted-foreground">et {videos.length - 3} de plus…</p>
-      )}
+      {videos.length > 3 && <p className="text-muted">et {videos.length - 3} de plus…</p>}
     </div>
   );
 };

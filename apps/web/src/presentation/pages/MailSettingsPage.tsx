@@ -12,17 +12,17 @@ import {
   type MailSettingsView,
   type SecretSource,
 } from '../../domain/mail/entities/Mail.ts';
-import { Button } from '../components/ui/button.tsx';
+import { Button } from '../components/vibe/button.tsx';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '../components/ui/card.tsx';
-import { Input, Textarea } from '../components/ui/input.tsx';
-import { Label } from '../components/ui/label.tsx';
-import { Switch } from '../components/ui/switch.tsx';
+} from '../components/vibe/card.tsx';
+import { Input, Textarea } from '../components/vibe/input.tsx';
+import { Label } from '../components/vibe/label.tsx';
+import { Switch } from '../components/vibe/switch.tsx';
 import { MailAddressesCard } from '../components/mail/MailAddressesCard.tsx';
 import { MailFoldersCard } from '../components/mail/MailFoldersCard.tsx';
 
@@ -193,11 +193,11 @@ const Form = ({ view }: { view: MailSettingsView }) => {
               </Button>
             ))}
           </div>
-          {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+          {hint && <p className="text-xs text-muted">{hint}</p>}
 
           {gmailMode ? (
             <div className="space-y-3">
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-muted">
                 Gmail utilise ses serveurs IMAP et SMTP avec TLS. Saisis le client OAuth de ton
                 projet Google Cloud et le jeton obtenu en autorisant ton compte dans OAuth
                 Playground.
@@ -292,7 +292,7 @@ const Form = ({ view }: { view: MailSettingsView }) => {
                 />
                 <span>
                   Accepter un certificat auto-signé
-                  <span className="block text-xs text-muted-foreground">
+                  <span className="block text-xs text-muted">
                     Pour Proton Mail Bridge, joint par le réseau interne de la stack. La connexion
                     reste chiffrée, seule la vérification du certificat saute : à ne jamais cocher
                     pour un serveur sur Internet.
@@ -361,7 +361,7 @@ const Form = ({ view }: { view: MailSettingsView }) => {
             </div>
           </div>
           {secretsLocked && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted">
               Configure <code>SECRETS_KEY</code> côté serveur pour enregistrer des secrets depuis
               cet écran.
             </p>
@@ -411,7 +411,7 @@ const Form = ({ view }: { view: MailSettingsView }) => {
               onChange={(e) => set({ shippingAddress: e.target.value })}
               placeholder={'Prénom Nom\n12 rue Exemple\n75000 Paris\nFrance\nTél. : 06 00 00 00 00'}
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted">
               Insérées dans un brouillon par le bouton « Voici mon adresse de livraison ».
             </p>
           </div>
@@ -431,8 +431,8 @@ const Form = ({ view }: { view: MailSettingsView }) => {
           {test.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
           Tester la connexion
         </Button>
-        {update.error && <span className="text-sm text-destructive">{update.error.message}</span>}
-        {test.error && <span className="text-sm text-destructive">{test.error.message}</span>}
+        {update.error && <span className="text-sm text-bad">{update.error.message}</span>}
+        {test.error && <span className="text-sm text-bad">{test.error.message}</span>}
         {test.data && (
           <span className="flex items-center gap-1 text-sm text-[var(--positive)]">
             <CheckCircle2 className="h-4 w-4" /> Connexion OK : {test.data.folders.join(', ')}
@@ -450,11 +450,11 @@ export const MailSettingsPage = () => {
     <div className="space-y-4">
       <div>
         <h2 className="text-lg font-semibold">Mails</h2>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted">
           La boîte relevée dans Admin → Mails. Le studio n’envoie jamais rien tout seul.
         </p>
       </div>
-      {data ? <Form view={data} /> : <p className="text-sm text-muted-foreground">Chargement…</p>}
+      {data ? <Form view={data} /> : <p className="text-sm text-muted">Chargement…</p>}
     </div>
   );
 };

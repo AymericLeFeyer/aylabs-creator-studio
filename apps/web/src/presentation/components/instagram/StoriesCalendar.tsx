@@ -5,7 +5,7 @@ import type {
   InstagramStory,
 } from '../../../domain/instagram/entities/Instagram.ts';
 import { formatCount } from '../../../domain/instagram/entities/Instagram.ts';
-import { Card } from '../ui/card.tsx';
+import { Card } from '../vibe/card.tsx';
 import { cn } from '../../../shared/cn.ts';
 
 export interface StoriesCalendarProps {
@@ -73,7 +73,7 @@ export const StoriesCalendar = ({ stories, from, to, accounts }: StoriesCalendar
 
   if (days.length > 400) {
     return (
-      <Card className="p-6 text-center text-sm text-muted-foreground">
+      <Card className="p-6 text-center text-sm text-muted">
         Période trop longue pour le calendrier. Choisis une fenêtre d’un an au maximum.
       </Card>
     );
@@ -98,7 +98,7 @@ export const StoriesCalendar = ({ stories, from, to, accounts }: StoriesCalendar
                     className={cn(
                       'h-4 w-4 rounded-sm border transition-transform hover:scale-110',
                       count === 0
-                        ? 'border-border bg-muted/40'
+                        ? 'border-line bg-panel-2/40'
                         : 'border-transparent cursor-pointer',
                       selected === date && 'ring-2 ring-offset-1 ring-[#e1306c]',
                     )}
@@ -118,16 +118,16 @@ export const StoriesCalendar = ({ stories, from, to, accounts }: StoriesCalendar
           ))}
         </div>
 
-        <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="mt-3 flex items-center gap-2 text-xs text-muted">
           <span>Moins</span>
           {[0, 1, 2, 3, 4].map((intensity) => (
             <span
               key={intensity}
-              className={cn('h-3 w-3 rounded-sm', intensity === 0 && 'border border-border')}
+              className={cn('h-3 w-3 rounded-sm', intensity === 0 && 'border border-line')}
               style={
                 intensity > 0
                   ? { backgroundColor: `rgba(225, 48, 108, ${0.25 + intensity * 0.19})` }
-                  : { background: 'var(--muted)' }
+                  : { background: 'var(--panel-2)' }
               }
             />
           ))}
@@ -147,7 +147,7 @@ export const StoriesCalendar = ({ stories, from, to, accounts }: StoriesCalendar
               return (
                 <div
                   key={story.id}
-                  className="flex items-center gap-2 rounded-md border border-border p-2"
+                  className="flex items-center gap-2 rounded-md border border-line p-2"
                 >
                   {story.thumbnailUrl ? (
                     <img
@@ -168,7 +168,7 @@ export const StoriesCalendar = ({ stories, from, to, accounts }: StoriesCalendar
                     <p className="truncate font-medium">{story.postedAt.slice(11, 16)}</p>
                     {/* `insightsAt` à null : Meta refuse les statistiques d'une story vue
                         par moins de cinq comptes. On affiche « — », jamais un zéro faux. */}
-                    <p className="truncate text-muted-foreground">
+                    <p className="truncate text-muted">
                       {story.insightsAt === null
                         ? 'Pas de statistiques'
                         : `${formatCount(story.views)} vues · ${formatCount(story.reach)} comptes`}
@@ -180,7 +180,7 @@ export const StoriesCalendar = ({ stories, from, to, accounts }: StoriesCalendar
                       href={story.permalink}
                       target="_blank"
                       rel="noreferrer"
-                      className="shrink-0 text-muted-foreground hover:text-foreground"
+                      className="shrink-0 text-muted hover:text-text"
                       title="Ouvrir sur Instagram"
                     >
                       <ExternalLink className="h-3.5 w-3.5" />

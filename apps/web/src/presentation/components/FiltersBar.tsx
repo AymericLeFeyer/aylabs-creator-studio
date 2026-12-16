@@ -1,9 +1,9 @@
 import { useFilters } from '../hooks/useFilters.tsx';
 import type { Granularity } from '../../domain/analytics/entities/Analytics.ts';
-import { Checkbox } from './ui/checkbox.tsx';
-import { Label } from './ui/label.tsx';
-import { Switch } from './ui/switch.tsx';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select.tsx';
+import { Checkbox } from './vibe/checkbox.tsx';
+import { Label } from './vibe/label.tsx';
+import { Switch } from './vibe/switch.tsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './vibe/select.tsx';
 import { PeriodPicker } from './filters/PeriodPicker.tsx';
 import { ContextualEntityPicker } from './filters/ContextualEntityPicker.tsx';
 import { CollectAction } from './filters/CollectAction.tsx';
@@ -46,7 +46,7 @@ export const FiltersBar = ({
         <ContextualEntityPicker />
 
         <div className="flex items-center gap-1.5">
-          <Label className="text-xs text-muted-foreground">Pas</Label>
+          <Label className="text-xs text-muted">Pas</Label>
           <Select
             value={filters.granularity}
             onValueChange={(value) => filters.set({ granularity: value as Granularity | 'auto' })}
@@ -70,7 +70,7 @@ export const FiltersBar = ({
               htmlFor="money-mode"
               className={cn(
                 'text-xs font-normal',
-                filters.moneyMode === 'revenue' ? 'text-foreground' : 'text-muted-foreground',
+                filters.moneyMode === 'revenue' ? 'text-text' : 'text-muted',
               )}
             >
               CA
@@ -86,7 +86,7 @@ export const FiltersBar = ({
               htmlFor="money-mode"
               className={cn(
                 'text-xs font-normal',
-                filters.moneyMode === 'profit' ? 'text-foreground' : 'text-muted-foreground',
+                filters.moneyMode === 'profit' ? 'text-text' : 'text-muted',
               )}
             >
               Bénéfices
@@ -99,7 +99,7 @@ export const FiltersBar = ({
               checked={filters.includeInKind}
               onCheckedChange={(checked) => filters.set({ includeInKind: checked === true })}
             />
-            <Label htmlFor="include-in-kind" className="text-xs font-normal text-muted-foreground">
+            <Label htmlFor="include-in-kind" className="text-xs font-normal text-muted">
               Produits reçus
             </Label>
           </div>

@@ -10,9 +10,9 @@ import { faviconOf, hostOf } from '../../../domain/legal/entities/Legal.ts';
 import { useFilters } from '../../hooks/useFilters.tsx';
 import { usePrivacy } from '../../hooks/usePrivacy.tsx';
 import { readableTextColor } from '../../../shared/contrast.ts';
-import { Badge } from '../ui/badge.tsx';
-import { Button } from '../ui/button.tsx';
-import { Card } from '../ui/card.tsx';
+import { Badge } from '../vibe/badge.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card } from '../vibe/card.tsx';
 import { EmptyState } from '../EmptyState.tsx';
 import { PlatformDialog } from './PlatformDialog.tsx';
 import { cn } from '../../../shared/cn.ts';
@@ -35,7 +35,7 @@ const PlatformLogo = ({ platform }: { platform: AffiliatePlatform }) => {
         alt=""
         loading="lazy"
         onError={() => setFailed(true)}
-        className="h-10 w-10 shrink-0 rounded-lg border border-border bg-background object-contain p-1"
+        className="h-10 w-10 shrink-0 rounded-lg border border-line bg-bg object-contain p-1"
       />
     );
   }
@@ -138,7 +138,7 @@ export const PlatformsPanel = () => {
                     <span className="block tabular font-semibold text-[var(--positive)]">
                       {privacy.money(platform.earnedCents, 'affiliation')}
                     </span>
-                    <span className="block text-[11px] text-muted-foreground">
+                    <span className="block text-[11px] text-muted">
                       {platform.entriesCount} revenu(s) ·{' '}
                       {privacy.money(platform.totalEarnedCents, 'affiliation')} au total
                     </span>
@@ -146,9 +146,7 @@ export const PlatformsPanel = () => {
                 </div>
 
                 {platform.description && (
-                  <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-                    {platform.description}
-                  </p>
+                  <p className="mt-0.5 line-clamp-2 text-xs text-muted">{platform.description}</p>
                 )}
 
                 {platform.url && (
@@ -156,7 +154,7 @@ export const PlatformsPanel = () => {
                     href={platform.url}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground hover:underline"
+                    className="mt-1 flex items-center gap-1 text-[11px] text-muted hover:text-text hover:underline"
                   >
                     {hostOf(platform.url)}
                     <ExternalLink className="h-3 w-3" aria-hidden />
@@ -169,7 +167,7 @@ export const PlatformsPanel = () => {
                 l'affiliation de telle marque », l'autre moitié de la question. */}
             {platform.brands.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5">
-                <Link2 className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
+                <Link2 className="h-3 w-3 shrink-0 text-muted" aria-hidden />
                 {platform.brands.map((brand) => (
                   <span
                     key={brand.id}
@@ -182,7 +180,7 @@ export const PlatformsPanel = () => {
               </div>
             )}
 
-            <div className="mt-auto flex justify-end gap-1 border-t border-border pt-2">
+            <div className="mt-auto flex justify-end gap-1 border-t border-line pt-2">
               <Button
                 variant="ghost"
                 size="icon"
@@ -224,7 +222,7 @@ export const PlatformsPanel = () => {
                   }
                 }}
               >
-                <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                <Trash2 className="h-3.5 w-3.5 text-bad" />
                 <span className="sr-only">Supprimer</span>
               </Button>
             </div>
@@ -232,7 +230,7 @@ export const PlatformsPanel = () => {
         ))}
       </div>
 
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted">
         Les montants viennent des revenus rattachés à chaque plateforme, via le champ « Plateforme »
         du formulaire de revenu. Une plateforme à 0 € n'a pas forcément rien rapporté : elle n'a
         peut-être aucun revenu rattaché.

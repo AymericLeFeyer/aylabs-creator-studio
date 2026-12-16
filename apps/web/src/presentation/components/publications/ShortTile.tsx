@@ -2,14 +2,13 @@ import { useState, type DragEvent, type PointerEvent } from 'react';
 import {
   AlertTriangle,
   GripVertical,
-  Instagram,
   Loader2,
   MessageCircle,
   Music2,
   RotateCcw,
   Video,
-  Youtube,
 } from 'lucide-react';
+import { Instagram, Youtube } from '../icons/BrandIcons.ts';
 import {
   usePublishDraftNow,
   useUploadDraftVideo,
@@ -139,10 +138,10 @@ export const ShortTile = ({
         }
       }}
       className={cn(
-        'group/tile relative aspect-[9/16] w-full cursor-pointer overflow-hidden rounded-lg border bg-muted',
-        failed ? 'border-destructive' : online ? 'border-[var(--positive)]' : 'border-border',
-        highlighted && 'ring-2 ring-primary',
-        over && 'ring-2 ring-primary',
+        'group/tile relative aspect-[9/16] w-full cursor-pointer overflow-hidden rounded-lg border bg-panel-2',
+        failed ? 'border-bad' : online ? 'border-[var(--positive)]' : 'border-line',
+        highlighted && 'ring-2 ring-hud',
+        over && 'ring-2 ring-hud',
         archived && 'opacity-55',
         dragging && 'opacity-40',
       )}
@@ -159,7 +158,7 @@ export const ShortTile = ({
           className="pointer-events-none absolute inset-0 h-full w-full object-cover"
         />
       ) : (
-        <div className="absolute inset-0 flex items-center justify-center text-muted-foreground/50">
+        <div className="absolute inset-0 flex items-center justify-center text-muted/50">
           <Video className="h-8 w-8" />
         </div>
       )}
@@ -191,7 +190,7 @@ export const ShortTile = ({
       {/* Une vidéo est déjà là : lâcher un fichier propose deux cibles, la principale (YouTube,
           TikTok) en haut et la version Instagram en bas. */}
       {over && !draft.video && (
-        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-primary/80 p-2 text-center text-xs font-medium text-primary-foreground">
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-hud/80 p-2 text-center text-xs font-medium text-bg">
           Vidéo pour toutes les plateformes. Pour une version Instagram différente, dépose une
           seconde vidéo ensuite (moitié basse).
         </div>
@@ -201,7 +200,7 @@ export const ShortTile = ({
           <div
             className={cn(
               'flex flex-1 items-center justify-center p-2',
-              over === 'main' ? 'bg-primary/80 text-primary-foreground' : 'bg-black/60 text-white',
+              over === 'main' ? 'bg-hud/80 text-bg' : 'bg-black/60 text-white',
             )}
           >
             Remplacer la vidéo (YouTube, TikTok)
@@ -209,9 +208,7 @@ export const ShortTile = ({
           <div
             className={cn(
               'flex flex-1 items-center justify-center p-2',
-              over === 'instagram'
-                ? 'bg-primary/80 text-primary-foreground'
-                : 'bg-black/60 text-white',
+              over === 'instagram' ? 'bg-hud/80 text-bg' : 'bg-black/60 text-white',
             )}
           >
             Version Instagram
@@ -233,7 +230,7 @@ export const ShortTile = ({
         </div>
       )}
       {failed && !running && (
-        <div className="absolute right-1 top-1 rounded-full bg-destructive p-1 text-white">
+        <div className="absolute right-1 top-1 rounded-full bg-bad p-1 text-white">
           <AlertTriangle className="h-3 w-3" />
         </div>
       )}
@@ -248,7 +245,7 @@ export const ShortTile = ({
             event.stopPropagation();
             publishNow.mutate(draft.id);
           }}
-          className="absolute right-1 top-8 z-10 flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-destructive shadow disabled:opacity-60"
+          className="absolute right-1 top-8 z-10 flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-bad shadow disabled:opacity-60"
         >
           <RotateCcw className="h-3 w-3" />
           Réessayer

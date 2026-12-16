@@ -11,7 +11,10 @@ import { DEFAULT_MOBILE_NAV } from '../navigation.ts';
  * Le stockage est local au navigateur : ce sont des choix d'affichage, pas des données.
  */
 export interface AppPreferences {
-  /** Barre latérale repliée sur ses seules icônes. */
+  /**
+   * Barre latérale repliée sur ses seules icônes. Sans effet depuis le passage à Vibe Design
+   * (la barre latérale commune ne se replie pas) : gardé pour lire les préférences enregistrées.
+   */
   sidebarCollapsed: boolean;
   /** File d'attente en cartes compactes : une ligne par vidéo au lieu d'un bloc. */
   compactQueue: boolean;
@@ -29,7 +32,7 @@ export interface AppPreferences {
    * Les familles du menu repliées (leurs intitulés : « Production », « Revenus »…). On
    * retient les **repliées** : une famille ajoutée plus tard arrive dépliée.
    */
-  collapsedNavSections: string[];
+  collapsedNavSections: string[]; // sans effet depuis Vibe Design (menu sans familles repliables)
 }
 
 const DEFAULTS: AppPreferences = {

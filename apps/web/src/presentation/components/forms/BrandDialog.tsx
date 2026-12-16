@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useCreateBrand, useUpdateBrand } from '../../../application/brand/usecases/useBrands.ts';
 import type { Brand } from '../../../domain/brand/entities/Brand.ts';
-import { Button } from '../ui/button.tsx';
+import { Button } from '../vibe/button.tsx';
 import {
   Dialog,
   DialogContent,
@@ -9,9 +9,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
-import { Input, Textarea } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
+} from '../vibe/dialog.tsx';
+import { Input, Textarea } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
 
 interface BrandDialogProps {
   open: boolean;
@@ -137,7 +137,7 @@ export const BrandDialog = ({ open, onOpenChange, brand, onCreated }: BrandDialo
             />
           </div>
 
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error && <p className="text-sm text-bad">{error}</p>}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

@@ -6,8 +6,8 @@ import {
 } from '../../../domain/production/entities/Production.ts';
 import { formatDate, toIsoDate } from '../../../shared/format.ts';
 import { cn } from '../../../shared/cn.ts';
-import { Checkbox } from '../ui/checkbox.tsx';
-import { Label } from '../ui/label.tsx';
+import { Checkbox } from '../vibe/checkbox.tsx';
+import { Label } from '../vibe/label.tsx';
 
 /**
  * Les cellules communes aux tables des produits et des sponsors — deux écrans depuis que
@@ -20,15 +20,10 @@ import { Label } from '../ui/label.tsx';
  * demande aucune interprétation. Une fois reçu ou payé, la date n'a plus rien d'urgent.
  */
 export const DeadlineCell = ({ date, pending }: { date: string | null; pending: boolean }) => {
-  if (!date) return <span className="text-muted-foreground">—</span>;
+  if (!date) return <span className="text-muted">—</span>;
   const late = pending && date < toIsoDate(new Date());
   return (
-    <span
-      className={cn(
-        'tabular',
-        late ? 'font-medium text-[var(--negative)]' : 'text-muted-foreground',
-      )}
-    >
+    <span className={cn('tabular', late ? 'font-medium text-[var(--negative)]' : 'text-muted')}>
       {formatDate(date)}
     </span>
   );
@@ -107,7 +102,7 @@ export const OutstandingToggle = ({
 }) => (
   <div className="flex items-center gap-2">
     <Checkbox id={id} checked={checked} onCheckedChange={(value) => onChange(value === true)} />
-    <Label htmlFor={id} className="text-xs font-normal text-muted-foreground" title={hint}>
+    <Label htmlFor={id} className="text-xs font-normal text-muted" title={hint}>
       Reste à faire uniquement
     </Label>
   </div>

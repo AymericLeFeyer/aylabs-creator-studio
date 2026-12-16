@@ -8,17 +8,17 @@ import {
   useWorkHours,
 } from '../../application/planning/usecases/usePlanning.ts';
 import { WEEKDAY_LABELS, type WorkHoursInput } from '../../domain/planning/entities/Planning.ts';
-import { Button } from '../components/ui/button.tsx';
+import { Button } from '../components/vibe/button.tsx';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '../components/ui/card.tsx';
-import { Checkbox } from '../components/ui/checkbox.tsx';
-import { Input } from '../components/ui/input.tsx';
-import { Label } from '../components/ui/label.tsx';
+} from '../components/vibe/card.tsx';
+import { Checkbox } from '../components/vibe/checkbox.tsx';
+import { Input } from '../components/vibe/input.tsx';
+import { Label } from '../components/vibe/label.tsx';
 import { cn } from '../../shared/cn.ts';
 
 /** Journée proposée quand on ouvre un jour vide : c'est la plus courante. */
@@ -35,7 +35,7 @@ export const PlanningSettingsPage = () => (
   <div className="space-y-4">
     <div>
       <h2 className="font-semibold">Planning</h2>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-muted">
         Quand tu travailles, et l’agenda que le planning doit respecter.
       </p>
     </div>
@@ -129,14 +129,14 @@ const WorkHoursSettings = () => {
             <div
               key={label}
               className={cn(
-                'rounded-md border border-border p-2.5',
-                dayRanges.length === 0 && 'bg-muted/30',
+                'rounded-md border border-line p-2.5',
+                dayRanges.length === 0 && 'bg-panel-2/30',
               )}
             >
               <div className="flex items-center gap-2">
                 <span className="w-24 shrink-0 text-sm font-medium">{label}</span>
                 {dayRanges.length === 0 && (
-                  <span className="flex-1 text-xs text-muted-foreground">Non travaillé</span>
+                  <span className="flex-1 text-xs text-muted">Non travaillé</span>
                 )}
                 <div className="ml-auto flex gap-0.5">
                   {weekday <= 4 && dayRanges.length > 0 && (
@@ -173,7 +173,7 @@ const WorkHoursSettings = () => {
                     className="h-8 w-28"
                     aria-label={`Début de plage, ${label}`}
                   />
-                  <span className="text-muted-foreground">→</span>
+                  <span className="text-muted">→</span>
                   <Input
                     type="time"
                     value={range.endTime}
@@ -187,7 +187,7 @@ const WorkHoursSettings = () => {
                     className="h-7 w-7"
                     onClick={() => setDraft(ranges.filter((_, i) => i !== index))}
                   >
-                    <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                    <Trash2 className="h-3.5 w-3.5 text-bad" />
                     <span className="sr-only">Retirer cette plage</span>
                   </Button>
                 </div>
@@ -297,7 +297,7 @@ const CalendarSettings = () => {
             value={token}
             onChange={(event) => setToken(event.target.value)}
           />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted">
             Profil Home Assistant → Sécurité → « Créer un jeton ». Laisse vide pour conserver celui
             qui est enregistré.
           </p>
@@ -331,16 +331,16 @@ const CalendarSettings = () => {
         </div>
 
         {error && (
-          <p className="text-sm text-destructive">
+          <p className="text-sm text-bad">
             {error instanceof Error ? error.message : 'Lecture impossible'}
           </p>
         )}
 
         {calendars.length > 0 && (
           <>
-            <div className="space-y-1.5 border-t border-border pt-3">
+            <div className="space-y-1.5 border-t border-line pt-3">
               <Label>Calendriers à respecter</Label>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted">
                 Leurs événements bloquent le placement. Les journées entières sont affichées mais
                 n’occupent rien : « congés » ne doit pas rendre la journée impossible.
               </p>
@@ -365,11 +365,11 @@ const CalendarSettings = () => {
               </div>
             </div>
 
-            <div className="space-y-1.5 border-t border-border pt-3">
+            <div className="space-y-1.5 border-t border-line pt-3">
               <Label htmlFor="target-calendar">Calendrier où publier</Label>
               <select
                 id="target-calendar"
-                className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+                className="h-9 w-full rounded-md border border-line bg-bg px-3 text-sm"
                 value={settings?.targetCalendarId ?? ''}
                 onChange={(event) =>
                   update.mutate({ targetCalendarId: event.target.value || null })
@@ -382,7 +382,7 @@ const CalendarSettings = () => {
                   </option>
                 ))}
               </select>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted">
                 Seuls les créneaux <strong>approuvés</strong> y sont écrits. Home Assistant sait
                 créer un événement, pas le modifier ni le supprimer : y publier des suggestions
                 laisserait au premier replacement une traînée d’événements fantômes.
@@ -420,7 +420,7 @@ const EngineSettings = () => {
         }}
         className="h-8"
       />
-      <p className="text-xs text-muted-foreground">{hint}</p>
+      <p className="text-xs text-muted">{hint}</p>
     </div>
   );
 
@@ -474,7 +474,7 @@ const EngineSettings = () => {
             <Label htmlFor="push-calendar" className="font-normal">
               Publier les créneaux approuvés dans l’agenda
             </Label>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted">
               Décoché, tout reste dans l’outil : les rendez-vous sont toujours lus, rien n’est
               écrit.
             </p>

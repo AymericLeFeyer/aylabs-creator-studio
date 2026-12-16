@@ -16,7 +16,7 @@ const MAX_ITEMS = 5;
 /** Les sorties de la période, avec leur miniature. */
 export const VideoList = ({ videos }: { videos: VideoPerformanceRow[] }) => {
   if (videos.length === 0) {
-    return <p className="text-muted-foreground">Aucune sortie sur cette période.</p>;
+    return <p className="text-muted">Aucune sortie sur cette période.</p>;
   }
 
   return (
@@ -38,13 +38,13 @@ export const VideoList = ({ videos }: { videos: VideoPerformanceRow[] }) => {
             />
           )}
           <span className="min-w-0">
-            <span className="line-clamp-2 text-popover-foreground">{video.title}</span>
-            <span className="text-[11px] text-muted-foreground">{formatDate(video.date)}</span>
+            <span className="line-clamp-2 text-text">{video.title}</span>
+            <span className="text-[11px] text-muted">{formatDate(video.date)}</span>
           </span>
         </div>
       ))}
       {videos.length > MAX_ITEMS && (
-        <p className="text-muted-foreground">et {videos.length - MAX_ITEMS} de plus…</p>
+        <p className="text-muted">et {videos.length - MAX_ITEMS} de plus…</p>
       )}
     </div>
   );
@@ -55,7 +55,7 @@ export const InKindList = ({ entries }: { entries: RevenueEntry[] }) => {
   const privacy = usePrivacy();
 
   if (entries.length === 0) {
-    return <p className="text-muted-foreground">Aucun produit reçu sur cette période.</p>;
+    return <p className="text-muted">Aucun produit reçu sur cette période.</p>;
   }
 
   const total = entries.reduce((sum, entry) => sum + entry.amountCents, 0);
@@ -65,8 +65,8 @@ export const InKindList = ({ entries }: { entries: RevenueEntry[] }) => {
       {entries.slice(0, MAX_ITEMS).map((entry) => (
         <div key={entry.id} className="flex items-baseline justify-between gap-3">
           <span className="min-w-0">
-            <span className="line-clamp-1 text-popover-foreground">{entry.label}</span>
-            <span className="text-[11px] text-muted-foreground">{formatDate(entry.date)}</span>
+            <span className="line-clamp-1 text-text">{entry.label}</span>
+            <span className="text-[11px] text-muted">{formatDate(entry.date)}</span>
           </span>
           <span className="shrink-0 tabular text-[var(--in-kind)]">
             {privacy.money(entry.amountCents, 'inKind')}
@@ -74,10 +74,10 @@ export const InKindList = ({ entries }: { entries: RevenueEntry[] }) => {
         </div>
       ))}
       {entries.length > MAX_ITEMS && (
-        <p className="text-muted-foreground">et {entries.length - MAX_ITEMS} de plus…</p>
+        <p className="text-muted">et {entries.length - MAX_ITEMS} de plus…</p>
       )}
-      <div className="flex items-baseline justify-between gap-3 border-t border-border pt-1 font-medium">
-        <span className="text-muted-foreground">Total</span>
+      <div className="flex items-baseline justify-between gap-3 border-t border-line pt-1 font-medium">
+        <span className="text-muted">Total</span>
         <span className="tabular">{privacy.money(total, 'inKind')}</span>
       </div>
     </div>

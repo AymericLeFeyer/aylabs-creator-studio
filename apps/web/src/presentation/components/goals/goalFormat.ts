@@ -71,11 +71,11 @@ export const goalMask = (metric: string): PrivacyTarget | null => METRIC_MASKS[m
 
 /** Couleur de la pastille de statut, dans les teintes du thème. */
 export const STATUS_TONES: Record<GoalStatus, string> = {
-  upcoming: 'bg-muted text-muted-foreground',
+  upcoming: 'bg-panel-2 text-muted',
   achieved: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
   on_track: 'bg-[var(--cash)]/15 text-[var(--cash)]',
   behind: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
-  missed: 'bg-destructive/10 text-destructive',
+  missed: 'bg-bad/10 text-bad',
 };
 
 export const percent = (value: number | null): string =>

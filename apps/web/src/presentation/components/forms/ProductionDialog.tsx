@@ -17,7 +17,7 @@ import {
   STATUS_HINTS,
   STATUS_LABELS,
 } from '../../../domain/production/entities/Production.ts';
-import { Button } from '../ui/button.tsx';
+import { Button } from '../vibe/button.tsx';
 import {
   Dialog,
   DialogContent,
@@ -25,10 +25,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
-import { Input } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select.tsx';
+} from '../vibe/dialog.tsx';
+import { Input } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../vibe/select.tsx';
 import { fromSelectValue, NONE, toSelectValue } from './selectNone.ts';
 
 interface ProductionDialogProps {
@@ -225,9 +225,7 @@ export const ProductionDialog = ({
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground">
-                Ça peut changer jusqu'à la publication.
-              </p>
+              <p className="text-xs text-muted">Ça peut changer jusqu'à la publication.</p>
             </div>
 
             <div className="space-y-1.5">
@@ -249,7 +247,7 @@ export const ProductionDialog = ({
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground">{STATUS_HINTS[form.status]}</p>
+              <p className="text-xs text-muted">{STATUS_HINTS[form.status]}</p>
             </div>
 
             <div className="space-y-1.5">
@@ -285,7 +283,7 @@ export const ProductionDialog = ({
             </div>
           )}
 
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error && <p className="text-sm text-bad">{error}</p>}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

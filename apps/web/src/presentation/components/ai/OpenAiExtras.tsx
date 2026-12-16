@@ -12,10 +12,10 @@ import {
   type ThumbnailQuality,
   type ThumbnailSettingsView,
 } from '../../../domain/thumbnail/entities/Thumbnail.ts';
-import { Button } from '../ui/button.tsx';
-import { Input } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Input } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../vibe/select.tsx';
 
 const adminPlaceholder = (view: AiProviderView, secretsKeyConfigured: boolean): string => {
   if (view.adminKeySource === 'env') return 'Définie par OPENAI_ADMIN_KEY';
@@ -66,20 +66,20 @@ export const AdminKeyField = ({
         {view.adminKeySource === 'app' && (
           <button
             type="button"
-            className="text-xs text-muted-foreground underline-offset-2 hover:underline"
+            className="text-xs text-muted underline-offset-2 hover:underline"
             onClick={() => update.mutate({ provider: 'openai', adminKey: null })}
           >
             Effacer
           </button>
         )}
       </div>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted">
         OpenAI ne rend aucun solde par l’API. Avec une clé <em>admin</em> (créée dans les réglages
         de l’organisation), le studio lit la dépense réelle et en déduit ce qu’il reste du solde
         noté ci-dessous.
       </p>
-      {spend.data?.error && <p className="text-xs text-destructive">{spend.data.error}</p>}
-      {update.error && <p className="text-sm text-destructive">{update.error.message}</p>}
+      {spend.data?.error && <p className="text-xs text-bad">{spend.data.error}</p>}
+      {update.error && <p className="text-sm text-bad">{update.error.message}</p>}
     </div>
   );
 };
@@ -93,7 +93,7 @@ const ThumbnailForm = ({ view }: { view: ThumbnailSettingsView }) => {
     <div className="space-y-3 border-t pt-4">
       <div>
         <h4 className="text-sm font-medium">Miniatures (images)</h4>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           La même clé génère les miniatures. Les images et le script d’une vidéo ne partent chez
           OpenAI qu’au clic sur « Générer ».
         </p>
@@ -140,7 +140,7 @@ const ThumbnailForm = ({ view }: { view: ThumbnailSettingsView }) => {
           {update.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
           Enregistrer
         </Button>
-        {update.error && <span className="text-sm text-destructive">{update.error.message}</span>}
+        {update.error && <span className="text-sm text-bad">{update.error.message}</span>}
       </div>
     </div>
   );

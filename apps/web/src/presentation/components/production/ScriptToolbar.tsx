@@ -37,7 +37,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '../ui/dropdown-menu.tsx';
+} from '../vibe/dropdown-menu.tsx';
 import {
   useCreateProductionShotAngle,
   useProductionShotAngles,
@@ -76,16 +76,16 @@ const ToolButton = ({
     onMouseDown={(event) => event.preventDefault()}
     onClick={onClick}
     className={cn(
-      'flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors',
-      'hover:bg-accent hover:text-foreground disabled:opacity-40 disabled:hover:bg-transparent',
-      active && 'bg-background text-foreground shadow-sm',
+      'flex h-8 w-8 items-center justify-center rounded-md text-muted transition-colors',
+      'hover:bg-panel-2 hover:text-text disabled:opacity-40 disabled:hover:bg-transparent',
+      active && 'bg-bg text-text shadow-sm',
     )}
   >
     {children}
   </button>
 );
 
-const Divider = () => <span className="mx-1 h-5 w-px shrink-0 bg-border" aria-hidden />;
+const Divider = () => <span className="mx-1 h-5 w-px shrink-0 bg-line" aria-hidden />;
 
 /** Une grille de pastilles : on choisit une couleur en la voyant, pas en lisant son nom. */
 const SwatchGrid = ({
@@ -113,8 +113,8 @@ const SwatchGrid = ({
           onClick={() => onPick(swatch.value)}
           style={{ [property]: swatch.value }}
           className={cn(
-            'flex h-7 w-7 items-center justify-center rounded-md border border-border text-sm font-bold',
-            current === swatch.value && 'ring-2 ring-ring ring-offset-1 ring-offset-popover',
+            'flex h-7 w-7 items-center justify-center rounded-md border border-line text-sm font-bold',
+            current === swatch.value && 'ring-2 ring-hud ring-offset-1 ring-offset-overlay',
           )}
         >
           A
@@ -125,7 +125,7 @@ const SwatchGrid = ({
       type="button"
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClear}
-      className="w-full rounded-md px-2 py-1 text-left text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+      className="w-full rounded-md px-2 py-1 text-left text-xs text-muted transition-colors hover:bg-panel-2 hover:text-text"
     >
       Aucune couleur
     </button>
@@ -241,9 +241,9 @@ const MenuButton = forwardRef<
     // la commande ne parte. Radix ouvre sur `pointerdown`, que ceci ne touche pas.
     onMouseDown={(event) => event.preventDefault()}
     className={cn(
-      'flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors',
-      'hover:bg-accent hover:text-foreground',
-      active && 'bg-background text-foreground shadow-sm',
+      'flex h-8 w-8 items-center justify-center rounded-md text-muted transition-colors',
+      'hover:bg-panel-2 hover:text-text',
+      active && 'bg-bg text-text shadow-sm',
     )}
   >
     {children}
@@ -293,7 +293,7 @@ const PresetMenu = ({ editor }: { editor: Editor }) => {
       <DropdownMenuContent align="start" className="max-h-80 min-w-64 overflow-y-auto">
         <DropdownMenuLabel>Insérer un gabarit</DropdownMenuLabel>
         {presets?.length === 0 && (
-          <p className="px-2 py-1.5 text-xs text-muted-foreground">
+          <p className="px-2 py-1.5 text-xs text-muted">
             Aucun gabarit. Ça se crée dans Paramètres → Script.
           </p>
         )}
@@ -307,9 +307,7 @@ const PresetMenu = ({ editor }: { editor: Editor }) => {
             <span className="min-w-0 flex-1">
               <span className="block truncate">{preset.label}</span>
               {preset.description && (
-                <span className="block truncate text-xs text-muted-foreground">
-                  {preset.description}
-                </span>
+                <span className="block truncate text-xs text-muted">{preset.description}</span>
               )}
             </span>
           </DropdownMenuItem>
@@ -328,7 +326,7 @@ const AngleItem = ({
   active: boolean;
   onPick: (angle: { id: string; label: string; color: string }) => void;
 }) => (
-  <DropdownMenuItem onSelect={() => onPick(angle)} className={cn(active && 'bg-secondary')}>
+  <DropdownMenuItem onSelect={() => onPick(angle)} className={cn(active && 'bg-panel-2')}>
     <span
       className="h-2.5 w-2.5 shrink-0 rounded-full"
       style={{ backgroundColor: angle.color }}
@@ -337,7 +335,7 @@ const AngleItem = ({
     <span className="min-w-0 flex-1">
       <span className="block truncate">{angle.label}</span>
       {angle.description && (
-        <span className="block truncate text-xs text-muted-foreground">{angle.description}</span>
+        <span className="block truncate text-xs text-muted">{angle.description}</span>
       )}
     </span>
   </DropdownMenuItem>
@@ -426,7 +424,7 @@ const ShotAngleMenu = ({
         )}
         <DropdownMenuItem
           onSelect={() => editor.chain().focus().unsetShotAngle().run()}
-          className="text-muted-foreground"
+          className="text-muted"
         >
           Retirer l'angle
         </DropdownMenuItem>
@@ -490,7 +488,7 @@ export const ScriptToolbar = ({
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-0.5 rounded-lg border border-border bg-muted/60 p-1">
+    <div className="flex flex-wrap items-center gap-0.5 rounded-lg border border-line bg-panel-2/60 p-1">
       <ToolButton label="Annuler" disabled={!state.canUndo} onClick={() => chain().undo().run()}>
         <Undo2 className="h-4 w-4" />
       </ToolButton>

@@ -40,11 +40,21 @@ export const BRANDING_ICON_KEYS = [
 ] as const;
 export type BrandingIconKey = (typeof BRANDING_ICON_KEYS)[number];
 
+/**
+ * La version du jeu d'icônes **livré avec le front** (`public/`), ajoutée à leur adresse
+ * (`?v=`). Leurs noms ne portent pas de hash : sans elle, un navigateur (cache HTTP de
+ * 7 jours sur les PNG, fraîcheur devinée sur `logo.svg`) ou le service worker (icônes en
+ * cache d'abord) garderait l'ancien dessin après un changement de logo par défaut. À
+ * changer, **des deux côtés** (API et front) et dans `index.html` / `sw.js`, à chaque
+ * nouveau dessin.
+ */
+export const DEFAULT_ICONS_VERSION = 'vibe1';
+
 /** Le fichier livré avec le front pour chaque emplacement, quand aucun logo n'est posé. */
 export const DEFAULT_ICON_PATHS: Record<BrandingIconKey, string> = {
-  'favicon-32': '/favicon-32.png',
-  'icon-192': '/icon-192.png',
-  'icon-512': '/icon-512.png',
-  'maskable-512': '/icon-maskable-512.png',
-  'apple-180': '/apple-touch-icon.png',
+  'favicon-32': `/favicon-32.png?v=${DEFAULT_ICONS_VERSION}`,
+  'icon-192': `/icon-192.png?v=${DEFAULT_ICONS_VERSION}`,
+  'icon-512': `/icon-512.png?v=${DEFAULT_ICONS_VERSION}`,
+  'maskable-512': `/icon-maskable-512.png?v=${DEFAULT_ICONS_VERSION}`,
+  'apple-180': `/apple-touch-icon.png?v=${DEFAULT_ICONS_VERSION}`,
 };

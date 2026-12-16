@@ -10,7 +10,7 @@ import {
   workspaceImageUrl,
   type WorkspaceSlot,
 } from '../../../domain/thumbnail/entities/Thumbnail.ts';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card.tsx';
+import { Card, CardContent, CardHeader, CardTitle } from '../vibe/card.tsx';
 import { prepareImage } from './prepareImage.ts';
 
 /**
@@ -41,7 +41,7 @@ export const WorkspaceCard = ({ productionId }: { productionId: string }) => {
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="text-sm">Espace de travail</CardTitle>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           Envoyées par défaut pour générer la miniature de cette vidéo.
         </p>
       </CardHeader>
@@ -60,13 +60,13 @@ export const WorkspaceCard = ({ productionId }: { productionId: string }) => {
                     <img
                       src={workspaceImageUrl(productionId, slot.id, entry.version)}
                       alt={slot.label}
-                      className="h-full w-full rounded-md border bg-muted object-contain"
+                      className="h-full w-full rounded-md border bg-panel-2 object-contain"
                     />
                   ) : (
                     <button
                       type="button"
                       onClick={() => inputs.current[slot.id]?.click()}
-                      className="flex h-full w-full flex-col items-center justify-center gap-1 rounded-md border border-dashed px-2 text-center text-xs text-muted-foreground hover:bg-muted"
+                      className="flex h-full w-full flex-col items-center justify-center gap-1 rounded-md border border-dashed px-2 text-center text-xs text-muted hover:bg-panel-2"
                     >
                       <ImagePlus className="h-5 w-5" />
                       {slot.hint}
@@ -77,14 +77,14 @@ export const WorkspaceCard = ({ productionId }: { productionId: string }) => {
                       <button
                         type="button"
                         aria-label={`Retirer : ${slot.label}`}
-                        className="absolute right-1 top-1 rounded-full bg-background/90 p-1 shadow-sm"
+                        className="absolute right-1 top-1 rounded-full bg-bg/90 p-1 shadow-sm"
                         onClick={() => remove.mutate(slot.id)}
                       >
                         <X className="h-3 w-3" />
                       </button>
                       <button
                         type="button"
-                        className="absolute inset-x-1 bottom-1 rounded bg-background/90 px-2 py-0.5 text-xs shadow-sm"
+                        className="absolute inset-x-1 bottom-1 rounded bg-bg/90 px-2 py-0.5 text-xs shadow-sm"
                         onClick={() => inputs.current[slot.id]?.click()}
                       >
                         Remplacer
@@ -92,7 +92,7 @@ export const WorkspaceCard = ({ productionId }: { productionId: string }) => {
                     </>
                   )}
                   {busy && (
-                    <div className="absolute inset-0 flex items-center justify-center rounded-md bg-background/60">
+                    <div className="absolute inset-0 flex items-center justify-center rounded-md bg-bg/60">
                       <Loader2 className="h-5 w-5 animate-spin" />
                     </div>
                   )}
@@ -110,9 +110,7 @@ export const WorkspaceCard = ({ productionId }: { productionId: string }) => {
             );
           })}
         </div>
-        {(error || set.error) && (
-          <p className="text-xs text-destructive">{error ?? set.error?.message}</p>
-        )}
+        {(error || set.error) && <p className="text-xs text-bad">{error ?? set.error?.message}</p>}
       </CardContent>
     </Card>
   );

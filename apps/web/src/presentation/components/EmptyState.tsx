@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Inbox } from 'lucide-react';
-import { Button } from './ui/button.tsx';
-import { Card } from './ui/card.tsx';
+import { Button } from './vibe/button.tsx';
+import { Card } from './vibe/card.tsx';
 
 interface EmptyStateProps {
   title: string;
@@ -20,12 +20,12 @@ export const EmptyState = ({
   onAction,
 }: EmptyStateProps) => (
   <Card className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
-    <span className="rounded-full bg-muted p-3 text-muted-foreground">
+    <span className="rounded-full bg-panel-2 p-3 text-muted">
       <Inbox className="h-6 w-6" />
     </span>
     <div>
       <h2 className="font-semibold">{title}</h2>
-      <p className="mt-1 max-w-md text-sm text-muted-foreground">{description}</p>
+      <p className="mt-1 max-w-md text-sm text-muted">{description}</p>
     </div>
     {actionLabel && actionTo && (
       <Button asChild size="sm">

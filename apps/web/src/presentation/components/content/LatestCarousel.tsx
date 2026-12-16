@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Card } from '../ui/card.tsx';
+import { Card } from '../vibe/card.tsx';
 
 /** Au-delà, un glissement horizontal change d'élément ; en deçà, c'est un tapotement. */
 const SWIPE_THRESHOLD = 48;
@@ -76,11 +76,11 @@ export const LatestCarousel = <T,>({ items, children, noun, actions }: LatestCar
         start.current = null;
       }}
     >
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
+      <div className="flex flex-col gap-4 2xl:flex-row 2xl:items-center">
         {main}
         {stats}
         {(actions || items.length > 1) && (
-          <div className="flex shrink-0 items-center gap-1 self-end lg:self-center lg:border-l lg:border-border lg:pl-4">
+          <div className="flex shrink-0 items-center gap-1 self-end 2xl:self-center 2xl:border-l 2xl:border-line 2xl:pl-4">
             {actions?.(item)}
             {items.length > 1 && (
               <Pager index={index} total={items.length} onChange={go} noun={noun} />
@@ -94,10 +94,10 @@ export const LatestCarousel = <T,>({ items, children, noun, actions }: LatestCar
 
 /** La grille de compteurs, à droite sur grand écran, sous la fiche en dessous. */
 export const CarouselStats = ({ stats }: { stats: Array<{ label: string; value: string }> }) => (
-  <dl className="grid shrink-0 grid-cols-3 gap-x-6 gap-y-3 lg:grid-cols-6 lg:border-l lg:border-border lg:pl-6">
+  <dl className="grid shrink-0 grid-cols-3 gap-x-6 gap-y-3 sm:grid-cols-6 2xl:border-l 2xl:border-line 2xl:pl-6">
     {stats.map((stat) => (
       <div key={stat.label}>
-        <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">{stat.label}</dt>
+        <dt className="label">{stat.label}</dt>
         <dd className="text-base font-semibold tabular">{stat.value}</dd>
       </div>
     ))}
@@ -121,11 +121,11 @@ const Pager = ({
       onClick={() => onChange(index - 1)}
       disabled={index === 0}
       aria-label={`${noun} plus récente`}
-      className="rounded-md border border-border p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
+      className="rounded-md border border-line p-1.5 text-muted transition-colors hover:bg-panel-2 hover:text-text disabled:pointer-events-none disabled:opacity-40"
     >
       <ChevronLeft className="h-4 w-4" aria-hidden />
     </button>
-    <span className="w-10 text-center text-xs tabular text-muted-foreground">
+    <span className="w-10 text-center text-xs tabular text-muted">
       {index + 1} / {total}
     </span>
     <button
@@ -133,7 +133,7 @@ const Pager = ({
       onClick={() => onChange(index + 1)}
       disabled={index === total - 1}
       aria-label={`${noun} précédente`}
-      className="rounded-md border border-border p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
+      className="rounded-md border border-line p-1.5 text-muted transition-colors hover:bg-panel-2 hover:text-text disabled:pointer-events-none disabled:opacity-40"
     >
       <ChevronRight className="h-4 w-4" aria-hidden />
     </button>

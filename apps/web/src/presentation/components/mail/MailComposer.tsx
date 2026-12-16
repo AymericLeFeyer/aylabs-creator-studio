@@ -11,8 +11,8 @@ import {
   parseAddresses,
   type MailDraftIntent,
 } from '../../../domain/mail/entities/Mail.ts';
-import { Button } from '../ui/button.tsx';
-import { Card } from '../ui/card.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card } from '../vibe/card.tsx';
 import {
   Dialog,
   DialogContent,
@@ -20,10 +20,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
-import { Input, Textarea } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select.tsx';
+} from '../vibe/dialog.tsx';
+import { Input, Textarea } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../vibe/select.tsx';
 
 export interface MailDraft {
   /** L'adresse d'expédition, parmi `senders`. Vide = celle par défaut. */
@@ -209,8 +209,8 @@ export const MailComposer = ({
       </div>
 
       {threadId && aiConfigured && (
-        <div className="space-y-2 rounded-md border border-dashed border-border p-3">
-          <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        <div className="space-y-2 rounded-md border border-dashed border-line p-3">
+          <p className="flex items-center gap-1.5 text-xs font-medium text-muted">
             <Sparkles className="h-3.5 w-3.5" />
             Pré-remplir avec l’IA — dans la langue de l’interlocuteur, à compléter ensuite
           </p>
@@ -339,10 +339,10 @@ export const MailComposer = ({
         </div>
       )}
 
-      {ai.error && <p className="text-xs text-destructive">{ai.error.message}</p>}
+      {ai.error && <p className="text-xs text-bad">{ai.error.message}</p>}
 
       <div className="space-y-1.5">
-        <Label htmlFor="mail-signature" className="text-xs text-muted-foreground">
+        <Label htmlFor="mail-signature" className="text-xs text-muted">
           Signature (ajoutée à la fin, jamais traduite)
         </Label>
         <Textarea
@@ -372,22 +372,22 @@ export const MailComposer = ({
           <dl className="grid grid-cols-[4rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
             {senders.length > 0 && (
               <>
-                <dt className="text-muted-foreground">De</dt>
+                <dt className="text-muted">De</dt>
                 <dd className="break-words">{draft.from || senders[0]}</dd>
               </>
             )}
-            <dt className="text-muted-foreground">À</dt>
+            <dt className="text-muted">À</dt>
             <dd className="break-words">{formatAddresses(to)}</dd>
             {cc.length > 0 && (
               <>
-                <dt className="text-muted-foreground">Cc</dt>
+                <dt className="text-muted">Cc</dt>
                 <dd className="break-words">{formatAddresses(cc)}</dd>
               </>
             )}
-            <dt className="text-muted-foreground">Objet</dt>
+            <dt className="text-muted">Objet</dt>
             <dd className="break-words">{draft.subject || '(sans objet)'}</dd>
           </dl>
-          <pre className="max-h-72 overflow-y-auto rounded-md border border-border bg-muted/40 p-3 font-sans text-sm whitespace-pre-wrap">
+          <pre className="max-h-72 overflow-y-auto rounded-md border border-line bg-panel-2/40 p-3 font-sans text-sm whitespace-pre-wrap">
             {fullText(draft)}
           </pre>
           {/\[[^\]]+\]/.test(draft.body) && (
@@ -395,7 +395,7 @@ export const MailComposer = ({
               Le message contient encore des champs entre crochets à compléter.
             </p>
           )}
-          {send.error && <p className="text-sm text-destructive">{send.error.message}</p>}
+          {send.error && <p className="text-sm text-bad">{send.error.message}</p>}
           <DialogFooter>
             <Button
               variant="outline"

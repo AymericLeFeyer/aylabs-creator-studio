@@ -4,7 +4,6 @@ import {
   Gift,
   Handshake,
   ImagePlus,
-  Instagram,
   Link2,
   Mail,
   Tags,
@@ -15,9 +14,9 @@ import {
   ScrollText,
   Smartphone,
   Wallet,
-  Youtube,
   type LucideIcon,
 } from 'lucide-react';
+import { Instagram, Youtube } from './components/icons/BrandIcons.ts';
 import { FORMAT_ICONS } from './components/production/formatIcons.ts';
 import {
   EXTERNAL_APP_SECTIONS,

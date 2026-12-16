@@ -10,7 +10,7 @@ import {
 import { localToday } from '../../../application/planning/usecases/usePlanning.ts';
 import { goalTitle, type GoalCategory, type GoalView } from '../../../domain/goal/entities/Goal.ts';
 import { formatDate } from '../../../shared/format.ts';
-import { Button } from '../ui/button.tsx';
+import { Button } from '../vibe/button.tsx';
 import {
   Dialog,
   DialogContent,
@@ -18,10 +18,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
-import { Input } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select.tsx';
+} from '../vibe/dialog.tsx';
+import { Input } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../vibe/select.tsx';
 import { fromSelectValue, NONE, toSelectValue } from '../forms/selectNone.ts';
 import { formatGoalValue, fromFieldValue, roundForecast, toFieldValue } from './goalFormat.ts';
 
@@ -248,13 +248,13 @@ export const GoalDialog = ({ open, onOpenChange, goal }: GoalDialogProps) => {
             </div>
           </div>
 
-          {metric && <p className="-mt-2 text-xs text-muted-foreground">{metric.description}</p>}
+          {metric && <p className="-mt-2 text-xs text-muted">{metric.description}</p>}
 
           {metric?.entity && (
             <div className="space-y-1.5">
               <Label>{metric.entity === 'youtube' ? 'Chaîne' : 'Compte'}</Label>
               {entities.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-muted">
                   Aucun{metric.entity === 'youtube' ? 'e chaîne' : ' compte'} connecté
                   {metric.entity === 'youtube' ? 'e' : ''} pour l'instant.
                 </p>
@@ -314,7 +314,7 @@ export const GoalDialog = ({ open, onOpenChange, goal }: GoalDialogProps) => {
             </div>
           </div>
           {metric && preview && (
-            <p className="-mt-2 text-xs text-muted-foreground">
+            <p className="-mt-2 text-xs text-muted">
               {preview.startValue === null
                 ? "Aucun relevé à cette date : l'historique commence plus tard. Saisis la valeur à la main."
                 : 'Relevée automatiquement dans l’historique.'}
@@ -366,7 +366,7 @@ export const GoalDialog = ({ open, onOpenChange, goal }: GoalDialogProps) => {
             </div>
           </div>
           {metric && preview?.projected != null && (
-            <p className="-mt-2 text-xs text-muted-foreground">
+            <p className="-mt-2 text-xs text-muted">
               Au rythme des 90 derniers jours
               {preview.dailyRate !== null &&
                 ` (${formatGoalValue(preview.dailyRate, metric.unit)} par jour)`}
@@ -392,14 +392,14 @@ export const GoalDialog = ({ open, onOpenChange, goal }: GoalDialogProps) => {
             />
           </div>
 
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error && <p className="text-sm text-bad">{error}</p>}
 
           <DialogFooter>
             {goal && (
               <Button
                 type="button"
                 variant="ghost"
-                className="mr-auto text-destructive"
+                className="mr-auto text-bad"
                 disabled={remove.isPending}
                 onClick={() => {
                   if (!window.confirm(`Supprimer l'objectif « ${goalTitle(goal)} » ?`)) return;

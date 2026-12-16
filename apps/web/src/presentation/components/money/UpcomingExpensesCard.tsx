@@ -35,9 +35,7 @@ export const UpcomingExpensesCard = () => {
       accent={summary.totalCents > 0 ? 'var(--expense)' : undefined}
       details={
         summary.count === 0 ? (
-          <p className="text-muted-foreground">
-            Rien de daté dans les {UPCOMING_MONTHS} prochains mois.
-          </p>
+          <p className="text-muted">Rien de daté dans les {UPCOMING_MONTHS} prochains mois.</p>
         ) : (
           <div className="space-y-2">
             <p className="font-medium">
@@ -59,7 +57,7 @@ export const UpcomingExpensesCard = () => {
                 </li>
               ))}
             </ul>
-            <p className="text-muted-foreground">
+            <p className="text-muted">
               Ces montants ne sont pas comptés dans les totaux de la période : ils ne sont pas
               encore arrivés.
             </p>

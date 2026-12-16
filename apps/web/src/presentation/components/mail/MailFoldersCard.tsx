@@ -4,9 +4,9 @@ import {
   useUpdateMailSettings,
 } from '../../../application/mail/usecases/useMails.ts';
 import type { MailSettingsView } from '../../../domain/mail/entities/Mail.ts';
-import { Button } from '../ui/button.tsx';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card.tsx';
-import { Checkbox } from '../ui/checkbox.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../vibe/card.tsx';
+import { Checkbox } from '../vibe/checkbox.tsx';
 
 /**
  * Les dossiers de rangement : on charge la liste du serveur (les dossiers se créent dans
@@ -62,12 +62,12 @@ export const MailFoldersCard = ({ view }: { view: MailSettingsView }) => {
           )}
           {folders.data ? 'Recharger les dossiers' : 'Charger les dossiers du serveur'}
         </Button>
-        {folders.error && <p className="text-sm text-destructive">{folders.error.message}</p>}
+        {folders.error && <p className="text-sm text-bad">{folders.error.message}</p>}
         {rows.length > 0 && (
           <ul className="max-h-80 space-y-1 overflow-y-auto">
             {rows.map((folder) => (
               <li key={folder.path}>
-                <label className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent">
+                <label className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-panel-2">
                   <Checkbox
                     checked={selected.has(folder.path)}
                     disabled={update.isPending}
@@ -75,7 +75,7 @@ export const MailFoldersCard = ({ view }: { view: MailSettingsView }) => {
                   />
                   <span className="min-w-0 flex-1 truncate">{folder.path}</span>
                   {folder.specialUse && (
-                    <span className="shrink-0 text-xs text-muted-foreground">
+                    <span className="shrink-0 text-xs text-muted">
                       {folder.specialUse.replace('\\', '')}
                     </span>
                   )}
@@ -84,7 +84,7 @@ export const MailFoldersCard = ({ view }: { view: MailSettingsView }) => {
             ))}
           </ul>
         )}
-        {update.error && <p className="text-sm text-destructive">{update.error.message}</p>}
+        {update.error && <p className="text-sm text-bad">{update.error.message}</p>}
       </CardContent>
     </Card>
   );

@@ -56,14 +56,14 @@ export const videoMarkerLines = (rows: MarkerRow[]) =>
       <ReferenceLine
         key={row.bucket}
         x={row.label}
-        stroke="var(--color-muted-foreground)"
+        stroke="var(--color-muted)"
         strokeDasharray="4 4"
         strokeOpacity={0.65}
         label={{
           value: row.videos.length > 1 ? `▾ ${row.videos.length}` : '▾',
           position: 'top',
           fontSize: 10,
-          fill: 'var(--color-muted-foreground)',
+          fill: 'var(--color-muted)',
         }}
       />
     ));

@@ -21,7 +21,7 @@ import { usePrivacy } from '../hooks/usePrivacy.tsx';
 import { StatCard } from '../components/StatCard.tsx';
 import { StatDetails, type DetailRow } from '../components/StatDetails.tsx';
 import { AmazonChart } from '../components/amazon/AmazonChart.tsx';
-import { Card } from '../components/ui/card.tsx';
+import { Card } from '../components/vibe/card.tsx';
 import { BlockHeading } from '../dashboard/BlockHeading.tsx';
 import {
   AMAZON_METRICS,
@@ -261,9 +261,7 @@ export const AmazonFunnelBlock = () => {
         className="mb-3"
       />
       {!current ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">
-          Aucun relevé pour l’instant.
-        </p>
+        <p className="py-6 text-center text-sm text-muted">Aucun relevé pour l’instant.</p>
       ) : (
         <div className="space-y-3">
           {steps.map((step, index) => {
@@ -275,34 +273,33 @@ export const AmazonFunnelBlock = () => {
             return (
               <div key={step.key} className="space-y-1">
                 <div className="flex items-baseline justify-between gap-2 text-sm">
-                  <span className="text-muted-foreground">{step.label}</span>
+                  <span className="text-muted">{step.label}</span>
                   <span className="tabular">
                     <span className="font-semibold">
                       {step.value === null ? '—' : formatNumber(step.value)}
                     </span>
                     {rate !== null && (
-                      <span className="ml-2 text-xs text-muted-foreground">
+                      <span className="ml-2 text-xs text-muted">
                         {rate.toLocaleString('fr-FR')} %
                       </span>
                     )}
                   </span>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-muted">
+                <div className="h-2 overflow-hidden rounded-full bg-panel-2">
                   <div
                     className="h-full rounded-full"
                     style={{
                       width: `${((step.value ?? 0) / max) * 100}%`,
                       minWidth: step.value ? 4 : 0,
-                      backgroundColor:
-                        step.key === 'returned' ? 'var(--negative)' : 'var(--primary)',
+                      backgroundColor: step.key === 'returned' ? 'var(--negative)' : 'var(--hud)',
                     }}
                   />
                 </div>
               </div>
             );
           })}
-          <div className="flex items-baseline justify-between border-t border-border pt-2 text-sm">
-            <span className="text-muted-foreground">
+          <div className="flex items-baseline justify-between border-t border-line pt-2 text-sm">
+            <span className="text-muted">
               Commissions sur{' '}
               {current.shippedRevenueCents === null
                 ? '—'
@@ -333,14 +330,12 @@ export const AmazonMonthsBlock = () => {
     <Card className="p-4">
       <BlockHeading title="Mois par mois" description="Hors période choisie" className="mb-3" />
       {months.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">
-          Aucun mois relevé pour l’instant.
-        </p>
+        <p className="py-6 text-center text-sm text-muted">Aucun mois relevé pour l’instant.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs text-muted-foreground">
+              <tr className="text-left text-xs text-muted">
                 <th className="pb-2 font-medium">Mois</th>
                 <th className="pb-2 text-right font-medium">Clics</th>
                 <th className="pb-2 text-right font-medium">Commandés</th>
@@ -348,13 +343,13 @@ export const AmazonMonthsBlock = () => {
                 <th className="pb-2 text-right font-medium">Gains</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/60">
+            <tbody className="divide-y divide-line/60">
               {months.map((month) => (
                 <tr key={month.month}>
                   <td className="py-1.5">
                     {formatMonth(month.month)}
                     {month.month === data?.current?.month && (
-                      <span className="ml-1.5 text-xs text-muted-foreground">en cours</span>
+                      <span className="ml-1.5 text-xs text-muted">en cours</span>
                     )}
                   </td>
                   <td className="py-1.5 text-right tabular">

@@ -85,7 +85,7 @@ export const STATUS_COLORS: Record<LegalItemStatus, string> = {
   done: 'var(--positive)',
   late: 'var(--negative)',
   due_soon: 'var(--expense)',
-  pending: 'var(--muted-foreground)',
+  pending: 'var(--muted)',
 };
 
 export const STATUS_LABELS: Record<LegalItemStatus, string> = {

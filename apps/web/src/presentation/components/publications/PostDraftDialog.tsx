@@ -30,8 +30,8 @@ import {
 } from '../../../domain/publish/entities/Publish.ts';
 import { cn } from '../../../shared/cn.ts';
 import { fromSelectValue, NONE, toSelectValue } from '../forms/selectNone.ts';
-import { Button } from '../ui/button.tsx';
-import { Checkbox } from '../ui/checkbox.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Checkbox } from '../vibe/checkbox.tsx';
 import {
   Dialog,
   DialogContent,
@@ -39,10 +39,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
-import { Input, Textarea } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select.tsx';
+} from '../vibe/dialog.tsx';
+import { Input, Textarea } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../vibe/select.tsx';
 import { useThumbnails } from '../../../application/thumbnail/usecases/useThumbnails.ts';
 import { CoverPicker } from './CoverPicker.tsx';
 import { ShortStrip } from './ShortStrip.tsx';
@@ -86,9 +86,9 @@ const Section = ({
   hint?: string;
   children: ReactNode;
 }) => (
-  <fieldset className="space-y-3 rounded-lg border border-border p-3">
+  <fieldset className="space-y-3 rounded-lg border border-line p-3">
     <legend className="px-1 text-sm font-medium">{title}</legend>
-    {hint && <p className="-mt-1 text-xs text-muted-foreground">{hint}</p>}
+    {hint && <p className="-mt-1 text-xs text-muted">{hint}</p>}
     {children}
   </fieldset>
 );
@@ -113,17 +113,15 @@ const PlatformSection = ({
   hint?: string;
   children: ReactNode;
 }) => (
-  <fieldset className="space-y-3 rounded-lg border border-border p-3">
+  <fieldset className="space-y-3 rounded-lg border border-line p-3">
     <legend className="px-1">
       <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
         <Checkbox checked={checked} disabled={locked} onCheckedChange={onToggle} />
         {PLATFORM_LABELS[platform]}
-        {!checked && (
-          <span className="text-xs font-normal text-muted-foreground">· n’y part pas</span>
-        )}
+        {!checked && <span className="text-xs font-normal text-muted">· n’y part pas</span>}
       </label>
     </legend>
-    {hint && <p className="-mt-1 text-xs text-muted-foreground">{hint}</p>}
+    {hint && <p className="-mt-1 text-xs text-muted">{hint}</p>}
     <div className={cn('space-y-3', !checked && 'pointer-events-none opacity-40')}>{children}</div>
   </fieldset>
 );
@@ -146,12 +144,7 @@ const Check = ({
 );
 
 const Counter = ({ value, max }: { value: number; max: number }) => (
-  <span
-    className={cn(
-      'text-xs tabular text-muted-foreground',
-      value > max && 'font-medium text-destructive',
-    )}
-  >
+  <span className={cn('text-xs tabular text-muted', value > max && 'font-medium text-bad')}>
     {value} / {max}
   </span>
 );
@@ -351,7 +344,7 @@ export const PostDraftForm = ({
           value={options.hashtags}
           onChange={(event) => setOptions((o) => ({ ...o, hashtags: event.target.value }))}
         />
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           Ajoutés à la fin de la description YouTube et de la légende Instagram.
         </p>
       </div>
@@ -362,7 +355,7 @@ export const PostDraftForm = ({
       >
         <CoverPicker value={cover} onChange={setCoverValue} productionId={productionId} />
         {suggestion && cover === suggestion && (
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted">
             ★ Proposée : la miniature enregistrée sur la vidéo. Un clic dessus la retire.
           </p>
         )}
@@ -470,7 +463,7 @@ export const PostDraftForm = ({
             </SelectContent>
           </Select>
           {options.instagram.trial && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted">
               Un Reel d’essai n’est montré qu’aux non-abonnés. Instagram le réserve aux comptes
               professionnels éligibles : s’il le refuse, l’erreur s’affiche sur la ligne.
             </p>
@@ -517,7 +510,7 @@ export const PostDraftForm = ({
           Aussi dans la grille du profil
         </Check>
 
-        <div className="space-y-3 rounded-md border border-dashed border-border p-3">
+        <div className="space-y-3 rounded-md border border-dashed border-line p-3">
           <Check
             id="draft-autodm"
             checked={options.instagram.autoDm.enabled}
@@ -550,7 +543,7 @@ export const PostDraftForm = ({
                   value={options.instagram.autoDm.captionOverride}
                   onChange={(event) => autoDm({ captionOverride: event.target.value })}
                 />
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-muted">
                   Remplace la description, sur Instagram seulement (YouTube et TikTok gardent la
                   leur). Vide : la description est utilisée.
                 </p>
@@ -573,7 +566,7 @@ export const PostDraftForm = ({
                   value={options.instagram.autoDm.message}
                   onChange={(event) => autoDm({ message: event.target.value })}
                 />
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-muted">
                   {'{prenom}'} devient le pseudo du commentateur. Envoyé une fois par personne, dans
                   les 7 jours qui suivent son commentaire, une fois le reel en ligne.
                 </p>
@@ -598,7 +591,7 @@ export const PostDraftForm = ({
                     }}
                   />
                 ))}
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-muted">
                   Une réponse visible sous chaque commentaire qui déclenche le DM, les variantes
                   servies à tour de rôle (1, 2, 3, 1…). Vide : aucune réponse publique. {'{prenom}'}{' '}
                   y fonctionne aussi.
@@ -609,11 +602,11 @@ export const PostDraftForm = ({
                   autoDmStats.failed > 0 ||
                   autoDmStats.replied > 0 ||
                   autoDmStats.replyFailed > 0) && (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-muted">
                     {autoDmStats.sent} DM envoyé(s)
                     {autoDmStats.replied > 0 && ` · ${autoDmStats.replied} réponse(s) publique(s)`}
                     {autoDmStats.failed + autoDmStats.replyFailed > 0 && (
-                      <span className="text-destructive">
+                      <span className="text-bad">
                         {' '}
                         · {autoDmStats.failed + autoDmStats.replyFailed} refusé(s) —{' '}
                         {autoDmStats.lastError}
@@ -632,7 +625,7 @@ export const PostDraftForm = ({
         locked={platformsLocked}
         onToggle={() => togglePlatform('tiktok')}
       >
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           La vidéo arrive en <strong>brouillon</strong> dans la boîte de réception de l’app TikTok :
           légende, hashtags, son et couverture se règlent sur le téléphone, avant de publier. Le
           bouton « copier » de la ligne copie la légende complète.
@@ -645,12 +638,12 @@ export const PostDraftForm = ({
         </p>
       )}
       {platformsLocked && (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           La mise en ligne est lancée : les plateformes ne se changent plus.
         </p>
       )}
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && <p className="text-sm text-bad">{error}</p>}
 
       <DialogFooter>
         {/* Supprimer vit ici et non sur la ligne : on archive une publication faite, on
@@ -659,7 +652,7 @@ export const PostDraftForm = ({
           <Button
             type="button"
             variant="ghost"
-            className="mr-auto text-destructive"
+            className="mr-auto text-bad"
             disabled={remove.isPending}
             onClick={() => {
               if (!window.confirm(`Supprimer « ${draft.title} » ? Rien ne permet de la retrouver.`))

@@ -12,9 +12,9 @@ import { formatDate, formatDateTime } from '../../shared/format.ts';
 import { cn } from '../../shared/cn.ts';
 import { useFilters } from '../hooks/useFilters.tsx';
 import { PeriodPicker } from '../components/filters/PeriodPicker.tsx';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs.tsx';
-import { Button } from '../components/ui/button.tsx';
-import { Card } from '../components/ui/card.tsx';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/vibe/tabs.tsx';
+import { Button } from '../components/vibe/button.tsx';
+import { Card } from '../components/vibe/card.tsx';
 import { Block } from '../dashboard/Block.tsx';
 import { DomadooWindowCard } from '../blocks/domadooBlocks.tsx';
 
@@ -44,9 +44,9 @@ export const AffiliationsPage = () => {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="hidden lg:block">
-          <h1 className="text-lg font-semibold">Affiliations</h1>
-          <p className="text-sm text-muted-foreground">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold md:text-3xl">Affiliations</h1>
+          <p className="text-sm text-muted">
             Domadoo et Amazon, collectés automatiquement, et les autres plateformes rattachées à la
             main sur chaque revenu.
           </p>
@@ -89,9 +89,9 @@ const DomadooTab = ({ from, to }: { from: string; to: string }) => {
   if (integrations && !domadoo?.configured) {
     return (
       <Card className="space-y-3 p-6 text-center">
-        <Wallet className="mx-auto h-8 w-8 text-muted-foreground" />
+        <Wallet className="mx-auto h-8 w-8 text-muted" />
         <p className="text-sm font-medium">Domadoo n'est pas configuré</p>
-        <p className="mx-auto max-w-lg text-sm text-muted-foreground">
+        <p className="mx-auto max-w-lg text-sm text-muted">
           Renseigne tes identifiants Domadoo : clics, ventes et solde sont relevés chaque heure, et
           l'onglet se remplit tout seul.
         </p>
@@ -108,7 +108,7 @@ const DomadooTab = ({ from, to }: { from: string; to: string }) => {
 
   const header = (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted">
         {overview?.firstSnapshotDate
           ? `Historique depuis le ${formatDate(overview.firstSnapshotDate)}`
           : "Aucun relevé pour l'instant : le premier passage de la collecte horaire l'écrira."}
@@ -133,9 +133,9 @@ const DomadooTab = ({ from, to }: { from: string; to: string }) => {
       <div className="space-y-4">
         {header}
         <Card className="space-y-3 p-6 text-center">
-          <Wallet className="mx-auto h-8 w-8 text-muted-foreground" />
+          <Wallet className="mx-auto h-8 w-8 text-muted" />
           <p className="text-sm font-medium">Aucune collecte pour l'instant</p>
-          <p className="mx-auto max-w-lg text-sm text-muted-foreground">
+          <p className="mx-auto max-w-lg text-sm text-muted">
             Domadoo est configuré, mais rien n'a encore été relevé. La collecte tourne toutes les
             heures — ou lance-la maintenant avec le bouton ci-dessus.
           </p>
@@ -178,9 +178,9 @@ const AmazonTab = ({ from, to }: { from: string; to: string }) => {
   if (integrations && !amazon?.configured) {
     return (
       <Card className="space-y-3 p-6 text-center">
-        <ShoppingCart className="mx-auto h-8 w-8 text-muted-foreground" />
+        <ShoppingCart className="mx-auto h-8 w-8 text-muted" />
         <p className="text-sm font-medium">Amazon n'est pas configuré</p>
-        <p className="mx-auto max-w-lg text-sm text-muted-foreground">
+        <p className="mx-auto max-w-lg text-sm text-muted">
           Renseigne tes identifiants Amazon Partenaires : clics, commandes et gains du mois sont
           relevés chaque heure, et l'onglet se remplit tout seul.
         </p>
@@ -194,7 +194,7 @@ const AmazonTab = ({ from, to }: { from: string; to: string }) => {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           {overview?.firstSnapshotDate
             ? `Historique depuis le ${formatDate(overview.firstSnapshotDate)}`
             : "Aucun relevé pour l'instant : le premier passage de la collecte horaire l'écrira."}

@@ -8,9 +8,9 @@ import {
 } from '../../../application/idea/usecases/useIdeas.ts';
 import type { Idea } from '../../../domain/idea/entities/Idea.ts';
 import type { ProductionFormat } from '../../../domain/production/entities/Production.ts';
-import { Button } from '../ui/button.tsx';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card.tsx';
-import { Input } from '../ui/input.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card, CardContent, CardHeader, CardTitle } from '../vibe/card.tsx';
+import { Input } from '../vibe/input.tsx';
 
 interface IdeaBoxProps {
   /**
@@ -54,9 +54,7 @@ export const IdeaBox = ({ format, onPromote }: IdeaBoxProps) => {
         <CardTitle className="flex items-center gap-2 text-sm">
           <Lightbulb className="h-4 w-4" />
           Idées en vrac
-          {ideas.length > 0 && (
-            <span className="font-normal text-muted-foreground">· {ideas.length}</span>
-          )}
+          {ideas.length > 0 && <span className="font-normal text-muted">· {ideas.length}</span>}
         </CardTitle>
       </CardHeader>
 
@@ -75,7 +73,7 @@ export const IdeaBox = ({ format, onPromote }: IdeaBoxProps) => {
         </form>
 
         {ideas.length === 0 ? (
-          <p className="py-2 text-xs text-muted-foreground">
+          <p className="py-2 text-xs text-muted">
             Note ici ce qui te passe par la tête. Une idée devient une vidéo d'un clic, avec son
             titre déjà rempli.
           </p>
@@ -92,7 +90,7 @@ export const IdeaBox = ({ format, onPromote }: IdeaBoxProps) => {
                       update.mutate({ id: idea.id, input: { text } });
                     }
                   }}
-                  className="h-8 border-transparent bg-transparent px-2 text-sm shadow-none hover:border-input focus-visible:border-input"
+                  className="h-8 border-transparent bg-transparent px-2 text-sm shadow-none hover:border-line focus-visible:border-line"
                 />
                 <Button
                   variant="ghost"
@@ -111,7 +109,7 @@ export const IdeaBox = ({ format, onPromote }: IdeaBoxProps) => {
                   title="Supprimer"
                   onClick={() => remove.mutate(idea.id)}
                 >
-                  <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                  <Trash2 className="h-3.5 w-3.5 text-bad" />
                   <span className="sr-only">Supprimer « {idea.text} »</span>
                 </Button>
               </li>

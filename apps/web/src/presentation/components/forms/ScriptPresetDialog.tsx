@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ScriptPreset } from '../../../domain/script/entities/ScriptPreset.ts';
-import { Button } from '../ui/button.tsx';
+import { Button } from '../vibe/button.tsx';
 import {
   Dialog,
   DialogContent,
@@ -8,7 +8,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
+} from '../vibe/dialog.tsx';
 import { ScriptField } from '../production/ScriptEditor.tsx';
 
 /**

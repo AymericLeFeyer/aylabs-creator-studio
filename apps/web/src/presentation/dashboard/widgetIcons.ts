@@ -16,7 +16,6 @@ import {
   Gift,
   Handshake,
   Heart,
-  Instagram,
   Layers,
   Lightbulb,
   Link2,
@@ -40,9 +39,9 @@ import {
   Users,
   Video,
   Wallet,
-  Youtube,
   type LucideIcon,
 } from 'lucide-react';
+import { Instagram, Youtube } from '../components/icons/BrandIcons.ts';
 
 /**
  * Les icônes qu'on peut donner à un bloc du dashboard. Un **jeu fermé** : l'API ne stocke

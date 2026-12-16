@@ -10,15 +10,15 @@ import {
 } from '../../application/thumbnail/usecases/useThumbnails.ts';
 import { thumbnailAssetUrl } from '../../domain/thumbnail/entities/Thumbnail.ts';
 import { prepareImage } from '../components/thumbnails/prepareImage.ts';
-import { Button } from '../components/ui/button.tsx';
+import { Button } from '../components/vibe/button.tsx';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '../components/ui/card.tsx';
-import { Textarea } from '../components/ui/input.tsx';
+} from '../components/vibe/card.tsx';
+import { Textarea } from '../components/vibe/input.tsx';
 
 const GeneralPrompt = ({ initial }: { initial: string }) => {
   const update = useUpdateThumbnailSettings();
@@ -46,7 +46,7 @@ const GeneralPrompt = ({ initial }: { initial: string }) => {
           >
             Enregistrer
           </Button>
-          {update.error && <span className="text-sm text-destructive">{update.error.message}</span>}
+          {update.error && <span className="text-sm text-bad">{update.error.message}</span>}
         </div>
       </CardContent>
     </Card>
@@ -98,7 +98,7 @@ const Bank = () => {
               <button
                 type="button"
                 aria-label={`Retirer ${asset.label}`}
-                className="absolute right-1 top-1 rounded-full bg-background/90 p-1 shadow-sm"
+                className="absolute right-1 top-1 rounded-full bg-bg/90 p-1 shadow-sm"
                 onClick={() => remove.mutate(asset.id)}
               >
                 <X className="h-3.5 w-3.5" />
@@ -109,7 +109,7 @@ const Bank = () => {
             type="button"
             disabled={busy}
             onClick={() => input.current?.click()}
-            className="flex aspect-square items-center justify-center rounded-md border border-dashed text-muted-foreground hover:bg-muted"
+            className="flex aspect-square items-center justify-center rounded-md border border-dashed text-muted hover:bg-panel-2"
             aria-label="Ajouter des images"
           >
             {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Plus className="h-5 w-5" />}
@@ -123,7 +123,7 @@ const Bank = () => {
           hidden
           onChange={(event) => void upload(event)}
         />
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        {error && <p className="text-sm text-bad">{error}</p>}
       </CardContent>
     </Card>
   );
@@ -136,7 +136,7 @@ export const ThumbnailSettingsPage = () => {
     <div className="space-y-4">
       <div>
         <h2 className="text-lg font-semibold">Miniatures</h2>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted">
           Ce qui sert à toutes les générations.
           {data && !data.configured && (
             <>

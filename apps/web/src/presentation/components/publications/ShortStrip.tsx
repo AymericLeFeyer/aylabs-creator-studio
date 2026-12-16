@@ -30,7 +30,7 @@ import {
   type PublishPlatform,
 } from '../../../domain/publish/entities/Publish.ts';
 import { cn } from '../../../shared/cn.ts';
-import { Button } from '../ui/button.tsx';
+import { Button } from '../vibe/button.tsx';
 
 const WHEN = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
 
@@ -130,7 +130,7 @@ export const ShortStrip = ({ draft, today, onSchedule, hideVideo }: ShortStripPr
       {...dropProps}
       className={cn(
         'flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-md text-xs',
-        over && 'bg-primary/10 ring-2 ring-primary',
+        over && 'bg-hud/10 ring-2 ring-hud',
       )}
     >
       <input
@@ -163,7 +163,7 @@ export const ShortStrip = ({ draft, today, onSchedule, hideVideo }: ShortStripPr
           src={draft.cover.url}
           alt=""
           title="Couverture (miniature YouTube, couverture Instagram)"
-          className="h-8 w-auto rounded-sm border border-border"
+          className="h-8 w-auto rounded-sm border border-line"
         />
       )}
 
@@ -171,12 +171,12 @@ export const ShortStrip = ({ draft, today, onSchedule, hideVideo }: ShortStripPr
       {!hideVideo && (
         <>
           {progress !== null ? (
-            <span className="flex items-center gap-2 text-muted-foreground">
+            <span className="flex items-center gap-2 text-muted">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
               Envoi {Math.round(progress * 100)} %
-              <span className="h-1.5 w-24 overflow-hidden rounded-full bg-muted">
+              <span className="h-1.5 w-24 overflow-hidden rounded-full bg-panel-2">
                 <span
-                  className="block h-full bg-primary transition-[width]"
+                  className="block h-full bg-hud transition-[width]"
                   style={{ width: `${progress * 100}%` }}
                 />
               </span>
@@ -193,12 +193,12 @@ export const ShortStrip = ({ draft, today, onSchedule, hideVideo }: ShortStripPr
               >
                 {draft.video.fileName}
               </a>
-              <span className="text-muted-foreground">{formatSize(draft.video.sizeBytes)}</span>
+              <span className="text-muted">{formatSize(draft.video.sizeBytes)}</span>
               {canDrop && (
                 <>
                   <button
                     type="button"
-                    className="text-muted-foreground hover:text-foreground"
+                    className="text-muted hover:text-text"
                     title="Remplacer la vidéo"
                     onClick={() => inputRef.current?.click()}
                   >
@@ -206,7 +206,7 @@ export const ShortStrip = ({ draft, today, onSchedule, hideVideo }: ShortStripPr
                   </button>
                   <button
                     type="button"
-                    className="text-muted-foreground hover:text-destructive"
+                    className="text-muted hover:text-bad"
                     title="Retirer la vidéo"
                     disabled={removeVideo.isPending}
                     onClick={() => {
@@ -230,7 +230,7 @@ export const ShortStrip = ({ draft, today, onSchedule, hideVideo }: ShortStripPr
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              className="flex items-center gap-1.5 rounded-md border border-dashed border-border px-2 py-1 text-muted-foreground hover:border-primary hover:text-foreground"
+              className="flex items-center gap-1.5 rounded-md border border-dashed border-line px-2 py-1 text-muted hover:border-hud hover:text-text"
             >
               <Upload className="h-3.5 w-3.5" />
               {over ? 'Lâcher la vidéo' : 'Glisser la vidéo ici'}
@@ -242,7 +242,7 @@ export const ShortStrip = ({ draft, today, onSchedule, hideVideo }: ShortStripPr
           {progress === null && draft.video && canDrop && draft.instagramVideo && (
             <span className="flex min-w-0 items-center gap-1.5">
               <Video className="h-3.5 w-3.5 shrink-0 text-[var(--positive)]" />
-              <span className="text-muted-foreground">Instagram :</span>
+              <span className="text-muted">Instagram :</span>
               <a
                 href={draft.instagramVideo.url}
                 target="_blank"
@@ -252,12 +252,10 @@ export const ShortStrip = ({ draft, today, onSchedule, hideVideo }: ShortStripPr
               >
                 {draft.instagramVideo.fileName}
               </a>
-              <span className="text-muted-foreground">
-                {formatSize(draft.instagramVideo.sizeBytes)}
-              </span>
+              <span className="text-muted">{formatSize(draft.instagramVideo.sizeBytes)}</span>
               <button
                 type="button"
-                className="text-muted-foreground hover:text-foreground"
+                className="text-muted hover:text-text"
                 title="Remplacer la version Instagram"
                 onClick={() => instagramInputRef.current?.click()}
               >
@@ -265,7 +263,7 @@ export const ShortStrip = ({ draft, today, onSchedule, hideVideo }: ShortStripPr
               </button>
               <button
                 type="button"
-                className="text-muted-foreground hover:text-destructive"
+                className="text-muted hover:text-bad"
                 title="Retirer la version Instagram"
                 disabled={removeVideo.isPending}
                 onClick={() => {
@@ -283,14 +281,14 @@ export const ShortStrip = ({ draft, today, onSchedule, hideVideo }: ShortStripPr
               type="button"
               onClick={() => instagramInputRef.current?.click()}
               title="Instagram reçoit la vidéo principale ; ajoute une version différente si besoin (YouTube et TikTok gardent la principale)"
-              className="flex items-center gap-1.5 rounded-md border border-dashed border-border px-2 py-1 text-muted-foreground hover:border-primary hover:text-foreground"
+              className="flex items-center gap-1.5 rounded-md border border-dashed border-line px-2 py-1 text-muted hover:border-hud hover:text-text"
             >
               <Upload className="h-3.5 w-3.5" />
               Version Instagram (facultatif)
             </button>
           )}
           {started && draft.instagramVideo && (
-            <span className="text-muted-foreground">
+            <span className="text-muted">
               Instagram : <span title={draft.instagramVideo.fileName}>version dédiée</span>
             </span>
           )}
@@ -317,11 +315,11 @@ export const ShortStrip = ({ draft, today, onSchedule, hideVideo }: ShortStripPr
         </Button>
       )}
 
-      {error && <span className="text-destructive">{error}</span>}
+      {error && <span className="text-bad">{error}</span>}
 
       {/* Pourquoi ça a échoué, en clair : l'infobulle des pastilles ne se lit pas au doigt. */}
       {failures.length > 0 && !archived && (
-        <ul className="basis-full space-y-0.5 text-destructive">
+        <ul className="basis-full space-y-0.5 text-bad">
           {failures.map((attempt) => (
             <li key={attempt.id} className="flex items-start gap-1.5">
               <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
@@ -355,11 +353,11 @@ const ScheduleChip = ({
   const late = draft.scheduledAt !== null && localDateOf(draft.scheduledAt) < today;
   const noPlatform = draft.platforms.length === 0;
   let label: ReactNode = 'Programmer';
-  let tone = 'text-muted-foreground';
+  let tone = 'text-muted';
   let title = 'Choisir l’heure de mise en ligne et les plateformes';
   if (draft.scheduledAt) {
     label = formatWhen(draft.scheduledAt, today);
-    tone = draft.video ? 'text-[var(--positive)]' : 'text-foreground';
+    tone = draft.video ? 'text-[var(--positive)]' : 'text-text';
     title = draft.video
       ? 'Partira à cette heure. Cliquer pour changer.'
       : late
@@ -372,7 +370,7 @@ const ScheduleChip = ({
       onClick={onClick}
       title={title}
       className={cn(
-        'flex items-center gap-1.5 rounded-md border border-border px-2 py-1 hover:bg-muted',
+        'flex items-center gap-1.5 rounded-md border border-line px-2 py-1 hover:bg-panel-2',
         tone,
       )}
     >
@@ -403,10 +401,7 @@ export const PlatformBadges = ({ draft }: { draft: PostDraft }) => {
         draft.publishStartedAt ? (
           <PlatformChip key={platform} platform={platform} attempt={lastAttempt(draft, platform)} />
         ) : (
-          <span
-            key={platform}
-            className="rounded-full border border-border px-2 py-0.5 text-muted-foreground"
-          >
+          <span key={platform} className="rounded-full border border-line px-2 py-0.5 text-muted">
             {PLATFORM_LABELS[platform]}
             {platform === 'instagram' && draft.options.instagram.trial ? ' · essai' : ''}
           </span>
@@ -442,8 +437,8 @@ const PlatformChip = ({
   );
   const className = cn(
     'flex items-center gap-1 rounded-full border px-2 py-0.5',
-    running && 'border-border text-muted-foreground',
-    failed && 'border-destructive/50 text-destructive',
+    running && 'border-line text-muted',
+    failed && 'border-bad/50 text-bad',
     !running && !failed && 'border-[var(--positive)]/50 text-[var(--positive)]',
   );
   const title = [attempt?.targetName, attempt?.error].filter(Boolean).join(' — ') || undefined;

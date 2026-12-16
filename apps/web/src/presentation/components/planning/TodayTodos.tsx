@@ -5,8 +5,8 @@ import {
   todoMinutes,
   type TodoTask,
 } from '../../../domain/planning/entities/Planning.ts';
-import { Card } from '../ui/card.tsx';
-import { Checkbox } from '../ui/checkbox.tsx';
+import { Card } from '../vibe/card.tsx';
+import { Checkbox } from '../vibe/checkbox.tsx';
 import { cn } from '../../../shared/cn.ts';
 
 export interface TodayTodosProps {
@@ -54,19 +54,17 @@ export const TodayTodos = ({
   const total = open.reduce((sum, task) => sum + todoMinutes(task), 0);
 
   return (
-    <Card className="divide-y divide-border">
+    <Card className="divide-y divide-line">
       <div className="px-4 py-2.5">
         <p className="flex items-center gap-1.5 text-sm font-medium">
-          <CalendarCheck className="h-4 w-4 text-muted-foreground" aria-hidden />À faire aujourd’hui
-          ({open.length})
+          <CalendarCheck className="h-4 w-4 text-muted" aria-hidden />À faire aujourd’hui (
+          {open.length})
           {open.length > 0 && (
-            <span className="ml-auto text-xs font-normal text-muted-foreground">
-              {formatMinutes(total)}
-            </span>
+            <span className="ml-auto text-xs font-normal text-muted">{formatMinutes(total)}</span>
           )}
         </p>
         {open.length === 0 && (
-          <p className="mt-1 text-xs text-muted-foreground">Tout est fait pour aujourd’hui.</p>
+          <p className="mt-1 text-xs text-muted">Tout est fait pour aujourd’hui.</p>
         )}
       </div>
 
@@ -83,7 +81,7 @@ export const TodayTodos = ({
               title="Glisser sur la grille pour lui donner une heure"
             >
               <GripVertical
-                className="mt-1 h-3 w-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-60"
+                className="mt-1 h-3 w-3 shrink-0 text-muted opacity-0 transition-opacity group-hover:opacity-60"
                 aria-hidden
               />
               {/* La case neutralise son `pointerdown` : sans ça, cocher démarrerait aussi
@@ -102,7 +100,7 @@ export const TodayTodos = ({
               />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm">{task.title}</p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-muted">
                   {task.placement ? `à ${task.placement.startTime.slice(0, 5)}` : 'à caler'}
                   {' · '}
                   {formatMinutes(todoMinutes(task))}

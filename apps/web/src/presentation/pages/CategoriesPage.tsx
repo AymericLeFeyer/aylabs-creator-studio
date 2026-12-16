@@ -14,18 +14,18 @@ import {
   SCOPE_LABELS,
   usesNature,
 } from '../../domain/category/entities/Category.ts';
-import { Button } from '../components/ui/button.tsx';
-import { Badge } from '../components/ui/badge.tsx';
-import { Card, CardHeader, CardTitle } from '../components/ui/card.tsx';
-import { Input } from '../components/ui/input.tsx';
-import { Label } from '../components/ui/label.tsx';
+import { Button } from '../components/vibe/button.tsx';
+import { Badge } from '../components/vibe/badge.tsx';
+import { Card, CardHeader, CardTitle } from '../components/vibe/card.tsx';
+import { Input } from '../components/vibe/input.tsx';
+import { Label } from '../components/vibe/label.tsx';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '../components/ui/select.tsx';
+} from '../components/vibe/select.tsx';
 import {
   Dialog,
   DialogContent,
@@ -33,7 +33,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../components/ui/dialog.tsx';
+} from '../components/vibe/dialog.tsx';
 import {
   Table,
   TableBody,
@@ -41,7 +41,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '../components/ui/table.tsx';
+} from '../components/vibe/table.tsx';
 import { cn } from '../../shared/cn.ts';
 
 export const CategoriesPage = () => {
@@ -55,7 +55,7 @@ export const CategoriesPage = () => {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="font-semibold">Catégories</h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted">
             Chaque catégorie sert aux revenus, aux dépenses, ou aux deux. La nature ne concerne que
             les revenus : elle dit si l'argent est encaissé ou reçu sous forme de produit.
           </p>
@@ -103,10 +103,10 @@ export const CategoriesPage = () => {
                       {NATURE_LABELS[category.nature]}
                     </Badge>
                   ) : (
-                    <span className="text-sm text-muted-foreground">—</span>
+                    <span className="text-sm text-muted">—</span>
                   )}
                 </TableCell>
-                <TableCell className="text-sm text-muted-foreground">
+                <TableCell className="text-sm text-muted">
                   {category.isAuto ? 'Collecte automatique' : 'Saisie manuelle'}
                 </TableCell>
                 <TableCell>
@@ -144,7 +144,7 @@ export const CategoriesPage = () => {
                           }
                         }}
                       >
-                        <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                        <Trash2 className="h-3.5 w-3.5 text-bad" />
                       </Button>
                     )}
                   </div>
@@ -260,7 +260,7 @@ const CategoryDialog = ({
             </div>
           )}
 
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error && <p className="text-sm text-bad">{error}</p>}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

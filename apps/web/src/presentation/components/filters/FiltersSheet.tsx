@@ -3,17 +3,17 @@ import { SlidersHorizontal } from 'lucide-react';
 import { useFilters } from '../../hooks/useFilters.tsx';
 import type { Granularity } from '../../../domain/analytics/entities/Analytics.ts';
 import { formatDate } from '../../../shared/format.ts';
-import { Button } from '../ui/button.tsx';
-import { Checkbox } from '../ui/checkbox.tsx';
-import { Switch } from '../ui/switch.tsx';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Checkbox } from '../vibe/checkbox.tsx';
+import { Switch } from '../vibe/switch.tsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../vibe/select.tsx';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
+} from '../vibe/dialog.tsx';
 import { PeriodPicker } from './PeriodPicker.tsx';
 import { EntityPicker } from './EntityPicker.tsx';
 import { pickerSummary, useFilterPicker } from './useFilterPicker.ts';
@@ -35,10 +35,10 @@ const Row = ({
   hint?: string;
   children: React.ReactNode;
 }) => (
-  <div className="flex items-center justify-between gap-3 border-b border-border py-3 last:border-0">
+  <div className="flex items-center justify-between gap-3 border-b border-line py-3 last:border-0">
     <div className="min-w-0">
       <p className="text-sm font-medium">{label}</p>
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {hint && <p className="text-xs text-muted">{hint}</p>}
     </div>
     <div className="shrink-0">{children}</div>
   </div>

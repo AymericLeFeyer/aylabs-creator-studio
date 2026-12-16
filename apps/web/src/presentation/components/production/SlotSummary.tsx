@@ -38,7 +38,7 @@ export const SlotSummary = ({ slot, showProduction, strikeWhenDone }: SlotSummar
         {slot.stepName ?? 'Créneau'}
       </span>
       {slot.label && <span className="block truncate text-xs">{slot.label}</span>}
-      <span className="block truncate text-xs text-muted-foreground">
+      <span className="block truncate text-xs text-muted">
         {isToday ? (
           <span className="font-medium text-[var(--negative)]">Aujourd'hui</span>
         ) : (

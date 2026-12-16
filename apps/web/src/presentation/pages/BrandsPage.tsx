@@ -33,10 +33,10 @@ import {
 } from '../../domain/sponsorship/entities/Sponsorship.ts';
 import { formatDate } from '../../shared/format.ts';
 import { cn } from '../../shared/cn.ts';
-import { Badge } from '../components/ui/badge.tsx';
-import { Button } from '../components/ui/button.tsx';
-import { Card, CardHeader, CardTitle } from '../components/ui/card.tsx';
-import { Input } from '../components/ui/input.tsx';
+import { Badge } from '../components/vibe/badge.tsx';
+import { Button } from '../components/vibe/button.tsx';
+import { Card, CardHeader, CardTitle } from '../components/vibe/card.tsx';
+import { Input } from '../components/vibe/input.tsx';
 import { EmptyState } from '../components/EmptyState.tsx';
 import { BrandDialog } from '../components/forms/BrandDialog.tsx';
 import { BrandContactDialog } from '../components/brand/BrandContactDialog.tsx';
@@ -120,8 +120,8 @@ export const BrandsPage = () => {
     <div className="flex flex-col gap-4">
       <div className="hidden items-start justify-between gap-4 lg:flex">
         <div>
-          <h1 className="text-lg font-semibold">Marques</h1>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="text-2xl font-semibold md:text-3xl">Marques</h1>
+          <p className="text-sm text-muted">
             Leurs contacts, vos échanges et ce qu'elles t'ont envoyé ou payé. Associer une marque à
             un fil de mails range ses interlocuteurs dans le carnet.
           </p>
@@ -138,7 +138,7 @@ export const BrandsPage = () => {
           )}
         >
           <div className="relative px-1 pt-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 mt-0.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 mt-0.5 h-4 w-4 -translate-y-1/2 text-muted" />
             <Input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -147,7 +147,7 @@ export const BrandsPage = () => {
             />
           </div>
           {!query && (
-            <label className="flex items-center gap-2 px-2 text-xs text-muted-foreground">
+            <label className="flex items-center gap-2 px-2 text-xs text-muted">
               <input
                 type="checkbox"
                 checked={showArchived}
@@ -157,7 +157,7 @@ export const BrandsPage = () => {
             </label>
           )}
           {visible.length === 0 ? (
-            <p className="px-3 py-6 text-center text-sm text-muted-foreground">
+            <p className="px-3 py-6 text-center text-sm text-muted">
               Aucune marque ni contact ne correspond.
             </p>
           ) : (
@@ -171,8 +171,8 @@ export const BrandsPage = () => {
                       type="button"
                       onClick={() => open(brand.id)}
                       className={cn(
-                        'flex w-full min-w-0 flex-col gap-0.5 rounded-md px-3 py-2 text-left transition-colors hover:bg-accent',
-                        brand.id === brandId && 'bg-secondary',
+                        'flex w-full min-w-0 flex-col gap-0.5 rounded-md px-3 py-2 text-left transition-colors hover:bg-panel-2',
+                        brand.id === brandId && 'bg-panel-2',
                         brand.isArchived && 'opacity-60',
                       )}
                     >
@@ -187,16 +187,13 @@ export const BrandsPage = () => {
                         </span>
                         {brand.isArchived && <Badge variant="outline">Archivée</Badge>}
                         {count > 0 && (
-                          <span className="shrink-0 text-xs text-muted-foreground">
+                          <span className="shrink-0 text-xs text-muted">
                             {count} contact{count > 1 ? 's' : ''}
                           </span>
                         )}
                       </span>
                       {hits.map((hit) => (
-                        <span
-                          key={hit.id}
-                          className="truncate pl-4.5 text-xs text-muted-foreground"
-                        >
+                        <span key={hit.id} className="truncate pl-4.5 text-xs text-muted">
                           ↳ {contactLabel(hit)}
                           {hit.name && ` · ${hit.email}`}
                         </span>
@@ -223,7 +220,7 @@ export const BrandsPage = () => {
               onDeleted={() => open(null)}
             />
           ) : (
-            <Card className="p-10 text-center text-sm text-muted-foreground">
+            <Card className="p-10 text-center text-sm text-muted">
               Choisis une marque dans la liste.
             </Card>
           )}
@@ -303,7 +300,7 @@ const BrandDetail = ({
               href={brand.website}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:underline"
+              className="inline-flex items-center gap-1 text-xs text-muted hover:underline"
             >
               {brand.website.replace(/^https?:\/\//, '')}
               <ExternalLink className="h-3 w-3" />
@@ -348,15 +345,13 @@ const BrandDetail = ({
               });
             }}
           >
-            <Trash2 className="h-4 w-4 text-destructive" />
+            <Trash2 className="h-4 w-4 text-bad" />
           </Button>
         </div>
       </div>
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
-      {brand.notes && (
-        <p className="text-sm whitespace-pre-wrap text-muted-foreground">{brand.notes}</p>
-      )}
+      {error && <p className="text-sm text-bad">{error}</p>}
+      {brand.notes && <p className="text-sm whitespace-pre-wrap text-muted">{brand.notes}</p>}
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-2">
@@ -367,19 +362,19 @@ const BrandDetail = ({
           </Button>
         </CardHeader>
         {contacts.length === 0 ? (
-          <p className="px-6 pb-6 text-sm text-muted-foreground">
+          <p className="px-6 pb-6 text-sm text-muted">
             Personne pour l'instant. Associe cette marque à un fil dans Mails : ses interlocuteurs
             arrivent ici tout seuls.
           </p>
         ) : (
-          <ul className="divide-y divide-border border-t border-border">
+          <ul className="divide-y divide-line border-t border-line">
             {contacts.map((contact) => {
               const count = threadCount(contact.email);
               const active = focus === contact.email;
               return (
                 <li
                   key={contact.id}
-                  className={cn('flex items-start gap-3 px-6 py-3', active && 'bg-secondary')}
+                  className={cn('flex items-start gap-3 px-6 py-3', active && 'bg-panel-2')}
                 >
                   <button
                     type="button"
@@ -390,15 +385,13 @@ const BrandDetail = ({
                     <span className="block truncate text-sm font-medium">
                       {contactLabel(contact)}
                       {contact.role && (
-                        <span className="font-normal text-muted-foreground"> · {contact.role}</span>
+                        <span className="font-normal text-muted"> · {contact.role}</span>
                       )}
                     </span>
                     {contact.name && (
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {contact.email}
-                      </span>
+                      <span className="block truncate text-xs text-muted">{contact.email}</span>
                     )}
-                    <span className="mt-0.5 block text-xs text-muted-foreground">
+                    <span className="mt-0.5 block text-xs text-muted">
                       {contact.lastContactAt
                         ? `Dernier échange le ${formatDate(contact.lastContactAt)}`
                         : 'Ajouté à la main'}
@@ -441,7 +434,7 @@ const BrandDetail = ({
                         removeContact.mutate(contact.id);
                       }}
                     >
-                      <UserMinus className="h-3.5 w-3.5 text-destructive" />
+                      <UserMinus className="h-3.5 w-3.5 text-bad" />
                     </Button>
                   </div>
                 </li>
@@ -462,20 +455,20 @@ const BrandDetail = ({
           )}
         </CardHeader>
         {threadsLoading ? (
-          <p className="px-6 pb-6 text-sm text-muted-foreground">Chargement…</p>
+          <p className="px-6 pb-6 text-sm text-muted">Chargement…</p>
         ) : shownThreads.length === 0 ? (
-          <p className="px-6 pb-6 text-sm text-muted-foreground">
+          <p className="px-6 pb-6 text-sm text-muted">
             {focused
               ? 'Aucun fil avec ce contact.'
               : 'Aucun fil rattaché. Dans Mails, choisis cette marque sur un fil pour le retrouver ici.'}
           </p>
         ) : (
-          <ul className="divide-y divide-border border-t border-border">
+          <ul className="divide-y divide-line border-t border-line">
             {shownThreads.map((thread) => (
               <li key={thread.id}>
                 <Link
                   to={`/mails?fil=${thread.id}`}
-                  className="flex min-w-0 flex-col gap-0.5 px-6 py-2.5 hover:bg-accent"
+                  className="flex min-w-0 flex-col gap-0.5 px-6 py-2.5 hover:bg-panel-2"
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <span
@@ -486,11 +479,11 @@ const BrandDetail = ({
                     >
                       {thread.subject}
                     </span>
-                    <span className="shrink-0 text-xs text-muted-foreground">
+                    <span className="shrink-0 text-xs text-muted">
                       {formatDate(thread.lastDate)}
                     </span>
                   </span>
-                  <span className="truncate text-xs text-muted-foreground">
+                  <span className="truncate text-xs text-muted">
                     {thread.participants.map(addressLabel).join(', ') || 'Moi'} ·{' '}
                     {thread.messageCount} message{thread.messageCount > 1 ? 's' : ''}
                     {thread.productionTitle && ` · 🎬 ${thread.productionTitle}`}
@@ -511,13 +504,13 @@ const BrandDetail = ({
             </Button>
           </CardHeader>
           {brandProducts.length === 0 ? (
-            <p className="px-6 pb-6 text-sm text-muted-foreground">Aucun produit.</p>
+            <p className="px-6 pb-6 text-sm text-muted">Aucun produit.</p>
           ) : (
-            <ul className="divide-y divide-border border-t border-border">
+            <ul className="divide-y divide-line border-t border-line">
               {brandProducts.map((product) => (
                 <li key={product.id} className="flex items-center gap-2 px-6 py-2 text-sm">
                   <span className="min-w-0 flex-1 truncate">{product.name}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground">
+                  <span className="shrink-0 text-xs text-muted">
                     {PRODUCT_STATUS_LABELS[product.status]}
                   </span>
                   <span className="shrink-0 tabular">
@@ -536,9 +529,9 @@ const BrandDetail = ({
             </Button>
           </CardHeader>
           {brandSponsorships.length === 0 ? (
-            <p className="px-6 pb-6 text-sm text-muted-foreground">Aucune sponso.</p>
+            <p className="px-6 pb-6 text-sm text-muted">Aucune sponso.</p>
           ) : (
-            <ul className="divide-y divide-border border-t border-border">
+            <ul className="divide-y divide-line border-t border-line">
               {brandSponsorships.map((sponsorship) => (
                 <li key={sponsorship.id} className="flex items-center gap-2 px-6 py-2 text-sm">
                   <span className="min-w-0 flex-1 truncate">{sponsorship.label}</span>

@@ -19,8 +19,8 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      // Les fichiers de shadcn/ui exportent composants et variantes côte à côte :
-      // c'est le format officiel, on autorise les exports constants.
+      // Les briques Vibe Design (`components/vibe`) exportent composants et variantes
+      // côte à côte : on autorise les exports constants.
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
       // Les préfixes `_` marquent les paramètres volontairement inutilisés (middlewares Express, handlers).
       '@typescript-eslint/no-unused-vars': [
@@ -30,12 +30,12 @@ export default tseslint.config(
     },
   },
   {
-    // Les composants shadcn/ui exportent volontairement leurs variantes (`buttonVariants`)
+    // Les briques Vibe Design exportent volontairement leurs variantes (`buttonVariants`)
     // et réexportent les primitives Radix aux côtés des composants. Les contextes de
     // filtres et de confidentialité exposent de la même façon leur provider et leurs
     // hooks. C'est le format attendu : la règle de Fast Refresh ne s'y applique pas.
     files: [
-      'src/presentation/components/ui/**/*.tsx',
+      'src/presentation/components/vibe/**/*.tsx',
       'src/presentation/hooks/useFilters.tsx',
       'src/presentation/hooks/usePrivacy.tsx',
       'src/presentation/hooks/useAppBar.tsx',

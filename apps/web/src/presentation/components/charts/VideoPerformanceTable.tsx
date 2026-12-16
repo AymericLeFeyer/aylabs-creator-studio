@@ -7,8 +7,8 @@ import { useFilters } from '../../hooks/useFilters.tsx';
 import { usePrivacy } from '../../hooks/usePrivacy.tsx';
 import { formatDate } from '../../../shared/format.ts';
 import { cn } from '../../../shared/cn.ts';
-import { Card, CardHeader, CardDescription, CardTitle } from '../ui/card.tsx';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table.tsx';
+import { Card, CardHeader, CardDescription, CardTitle } from '../vibe/card.tsx';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../vibe/table.tsx';
 import { sumVideoRows, withMoney, type VideoRow } from './videoPerformance.ts';
 
 type SortKey =
@@ -162,7 +162,7 @@ export const VideoPerformanceTable = ({
         <CardHeader>
           <CardTitle>{title}</CardTitle>
         </CardHeader>
-        <p className="px-5 pb-8 text-center text-sm text-muted-foreground">{emptyLabel}</p>
+        <p className="px-5 pb-8 text-center text-sm text-muted">{emptyLabel}</p>
       </Card>
     );
   }
@@ -171,7 +171,7 @@ export const VideoPerformanceTable = ({
     <Card className="flex flex-col overflow-hidden">
       <CardHeader className="pb-3">
         <CardTitle>{title}</CardTitle>
-        <CardDescription className="text-xs text-muted-foreground">
+        <CardDescription className="text-xs text-muted">
           {subtitle ??
             `${rows.length} sortie${rows.length > 1 ? 's' : ''} · clique un en-tête pour trier`}
         </CardDescription>
@@ -189,9 +189,9 @@ export const VideoPerformanceTable = ({
                     onClick={() => toggleSort(column.key)}
                     aria-sort={isActive ? (activeSort.desc ? 'descending' : 'ascending') : 'none'}
                     className={cn(
-                      'inline-flex items-center gap-1 whitespace-nowrap rounded transition-colors hover:text-foreground',
+                      'inline-flex items-center gap-1 whitespace-nowrap rounded transition-colors hover:text-text',
                       column.numeric && 'flex-row-reverse',
-                      isActive && 'text-foreground',
+                      isActive && 'text-text',
                     )}
                   >
                     {column.label}
@@ -233,9 +233,9 @@ export const VideoPerformanceTable = ({
                       title={row.title}
                     >
                       <span className="line-clamp-1 max-w-[18rem]">{row.title}</span>
-                      <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground" />
+                      <ExternalLink className="h-3 w-3 shrink-0 text-muted" />
                     </a>
-                    <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <span className="flex items-center gap-1.5 text-xs text-muted">
                       <span
                         className="h-2 w-2 shrink-0 rounded-full"
                         style={{ backgroundColor: row.channelColor }}
@@ -261,16 +261,16 @@ export const VideoPerformanceTable = ({
                   {row.periodViews === null ? '—' : privacy.count(row.periodViews, 'views')}
                 </TableCell>
               )}
-              <TableCell className="text-right tabular text-muted-foreground">
+              <TableCell className="text-right tabular text-muted">
                 {row.hasStats ? privacy.count(row.views, 'views') : '—'}
               </TableCell>
               <TableCell className="text-right tabular">
                 {row.hasStats ? privacy.signed(row.subscribersGained, 'subscribers') : '—'}
               </TableCell>
-              <TableCell className="text-right tabular text-muted-foreground">
+              <TableCell className="text-right tabular text-muted">
                 {privacy.money(row.adsenseCents, 'adsense')}
               </TableCell>
-              <TableCell className="text-right tabular text-muted-foreground">
+              <TableCell className="text-right tabular text-muted">
                 {privacy.money(row.manualCashCents, 'manualCash')}
               </TableCell>
               {includeInKind && (
@@ -299,7 +299,7 @@ export const VideoPerformanceTable = ({
         </TableBody>
 
         <tfoot>
-          <TableRow className="border-t-2 border-border font-medium hover:bg-transparent">
+          <TableRow className="border-t-2 border-line font-medium hover:bg-transparent">
             <TableCell className="whitespace-nowrap">Total ({rows.length})</TableCell>
             {showPeriodViews && (
               <TableCell className="text-right tabular">

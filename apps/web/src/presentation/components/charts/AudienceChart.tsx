@@ -18,8 +18,8 @@ import { compareTotals } from '../../../domain/analytics/services/revenueMath.ts
 import { useFilters } from '../../hooks/useFilters.tsx';
 import { usePrivacy } from '../../hooks/usePrivacy.tsx';
 import { formatBucketLabel, formatNumberCompact, formatPercent } from '../../../shared/format.ts';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card.tsx';
-import { Tabs, TabsList, TabsTrigger } from '../ui/tabs.tsx';
+import { Card, CardContent, CardHeader, CardTitle } from '../vibe/card.tsx';
+import { Tabs, TabsList, TabsTrigger } from '../vibe/tabs.tsx';
 import {
   groupVideosByBucket,
   videoMarkerLines,
@@ -102,7 +102,7 @@ export const AudienceChart = ({ data }: AudienceChartProps) => {
   const change = compareTotals(data.totals, data.previousTotals, pick);
 
   const axisProps = {
-    tick: { fontSize: 11, fill: 'var(--color-muted-foreground)' },
+    tick: { fontSize: 11, fill: 'var(--color-muted)' },
     tickLine: false,
     axisLine: false,
   } as const;
@@ -114,11 +114,11 @@ export const AudienceChart = ({ data }: AudienceChartProps) => {
         const value = payload[0]?.value;
         const videos = (payload[0]?.payload as AudienceRow | undefined)?.videos ?? [];
         return (
-          <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-md">
-            <p className="text-[11px] text-muted-foreground">{label}</p>
-            <p className="text-base font-semibold tabular leading-tight text-popover-foreground">
+          <div className="chart-tip">
+            <p className="text-[11px] text-muted">{label}</p>
+            <p className="text-base font-semibold tabular leading-tight text-text">
               {typeof value === 'number' ? privacy.count(value, maskOf(metric)) : '—'}
-              <span className="ml-1.5 text-[11px] font-normal text-muted-foreground">
+              <span className="ml-1.5 text-[11px] font-normal text-muted">
                 {METRIC_LABELS[metric]}
               </span>
             </p>
@@ -152,7 +152,7 @@ export const AudienceChart = ({ data }: AudienceChartProps) => {
           {/* Toujours rendue, même sans point de comparaison : c'est cette troisième
               ligne qui donne à l'en-tête la hauteur de celui du graphique d'argent,
               pour que les deux tracés démarrent au même niveau côte à côte. */}
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted">
             {privacy.change(change, maskOf(metric)) === null
               ? 'pas de période de comparaison'
               : `${formatPercent(change)} vs période précédente`}
@@ -174,7 +174,7 @@ export const AudienceChart = ({ data }: AudienceChartProps) => {
         <ResponsiveContainer width="100%" height={320}>
           {metric === 'subscribers' ? (
             <LineChart {...chartProps}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-line)" vertical={false} />
               <XAxis dataKey="label" minTickGap={16} {...axisProps} />
               <YAxis width={52} tickFormatter={formatNumberCompact} {...axisProps} />
               {tooltip}
@@ -189,7 +189,7 @@ export const AudienceChart = ({ data }: AudienceChartProps) => {
             </LineChart>
           ) : (
             <BarChart {...chartProps}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-line)" vertical={false} />
               <XAxis dataKey="label" minTickGap={16} {...axisProps} />
               <YAxis width={52} tickFormatter={formatNumberCompact} {...axisProps} />
               {tooltip}

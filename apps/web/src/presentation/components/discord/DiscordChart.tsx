@@ -46,43 +46,32 @@ export const DiscordChart = ({ snapshots }: { snapshots: DiscordSnapshot[] }) =>
   const empty = rows.every((row) => row.members === null && row.membersOnline === null);
 
   if (empty) {
-    return (
-      <p className="py-12 text-center text-sm text-muted-foreground">
-        Aucun relevé sur cette période.
-      </p>
-    );
+    return <p className="py-12 text-center text-sm text-muted">Aucun relevé sur cette période.</p>;
   }
 
   return (
     <ResponsiveContainer width="100%" height={260}>
       <LineChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
         <XAxis
           dataKey="fetchedAt"
           tickFormatter={formatTick}
           tick={{ fontSize: 11 }}
-          stroke="var(--muted-foreground)"
+          stroke="var(--muted)"
           minTickGap={32}
         />
-        <YAxis
-          allowDecimals={false}
-          tick={{ fontSize: 11 }}
-          stroke="var(--muted-foreground)"
-          width={48}
-        />
+        <YAxis allowDecimals={false} tick={{ fontSize: 11 }} stroke="var(--muted)" width={48} />
         <Tooltip
-          cursor={{ stroke: 'var(--muted-foreground)', strokeDasharray: '3 3' }}
+          cursor={{ stroke: 'var(--muted)', strokeDasharray: '3 3' }}
           content={({ active, payload, label }) => {
             if (!active || !payload?.length) return null;
             return (
-              <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-md">
-                <p className="mb-1 text-[11px] text-muted-foreground">
-                  {formatTick(String(label))}
-                </p>
+              <div className="chart-tip">
+                <p className="mb-1 text-[11px] text-muted">{formatTick(String(label))}</p>
                 {payload.map((entry, index) => (
-                  <p key={index} className="font-semibold tabular text-popover-foreground">
+                  <p key={index} className="font-semibold tabular text-text">
                     {typeof entry.value !== 'number' ? '—' : formatNumber(entry.value)}{' '}
-                    <span className="font-normal text-muted-foreground">
+                    <span className="font-normal text-muted">
                       {entry.dataKey === 'members' ? 'membres' : 'connectés'}
                     </span>
                   </p>

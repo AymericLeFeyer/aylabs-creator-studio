@@ -7,8 +7,8 @@ import {
 import type { LiveIdea } from '../../../domain/live/entities/LiveIdea.ts';
 import { formatDate } from '../../../shared/format.ts';
 import { localToday } from '../../../application/planning/usecases/usePlanning.ts';
-import { Button } from '../ui/button.tsx';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card, CardContent, CardHeader, CardTitle } from '../vibe/card.tsx';
 import { LiveIdeaDialog } from './LiveIdeaDialog.tsx';
 
 /** Les directs à faire, datés d'abord. Les datés se retrouvent dans le planning. */
@@ -30,9 +30,7 @@ export const LiveIdeasPanel = () => {
         <CardTitle className="flex items-center gap-2 text-sm">
           <Radio className="h-4 w-4" />
           Directs à faire
-          {lives.length > 0 && (
-            <span className="font-normal text-muted-foreground">· {lives.length}</span>
-          )}
+          {lives.length > 0 && <span className="font-normal text-muted">· {lives.length}</span>}
         </CardTitle>
         <Button size="sm" variant="outline" onClick={() => open(null)}>
           <Plus className="mr-1 h-4 w-4" />
@@ -42,22 +40,22 @@ export const LiveIdeasPanel = () => {
 
       <CardContent>
         {lives.length === 0 ? (
-          <p className="py-2 text-sm text-muted-foreground">
+          <p className="py-2 text-sm text-muted">
             Note ici les directs que tu veux faire. Donne-leur une date : ils apparaissent alors
             dans le planning.
           </p>
         ) : (
-          <ul className="divide-y divide-border">
+          <ul className="divide-y divide-line">
             {lives.map((live) => {
               const past = live.plannedDate !== null && live.plannedDate < today;
               return (
                 <li key={live.id} className="group flex items-start gap-3 py-2.5">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium">{live.title}</p>
-                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
                       <CalendarClock className="h-3 w-3" />
                       {live.plannedDate ? (
-                        <span className={past ? 'text-destructive' : undefined}>
+                        <span className={past ? 'text-bad' : undefined}>
                           {formatDate(live.plannedDate)}
                           {live.startTime && ` à ${live.startTime}`}
                           {live.startTime && ` · ${live.durationMinutes} min`}
@@ -67,9 +65,7 @@ export const LiveIdeasPanel = () => {
                       )}
                     </p>
                     {live.notes && (
-                      <p className="mt-1 whitespace-pre-line text-xs text-muted-foreground">
-                        {live.notes}
-                      </p>
+                      <p className="mt-1 whitespace-pre-line text-xs text-muted">{live.notes}</p>
                     )}
                   </div>
                   <Button
@@ -91,7 +87,7 @@ export const LiveIdeasPanel = () => {
                       if (window.confirm(`Supprimer « ${live.title} » ?`)) remove.mutate(live.id);
                     }}
                   >
-                    <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                    <Trash2 className="h-3.5 w-3.5 text-bad" />
                     <span className="sr-only">Supprimer « {live.title} »</span>
                   </Button>
                 </li>

@@ -30,8 +30,8 @@ import {
   type TodoTask,
 } from '../../../domain/planning/entities/Planning.ts';
 import { STATUS_LABELS } from '../../../domain/production/entities/Production.ts';
-import { Button } from '../ui/button.tsx';
-import { Checkbox } from '../ui/checkbox.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Checkbox } from '../vibe/checkbox.tsx';
 import { cn } from '../../../shared/cn.ts';
 import { readableTextColor } from '../../../shared/contrast.ts';
 
@@ -664,10 +664,10 @@ export const PlanningGrid = ({
         {/* Tout ce qui étiquette les colonnes tient dans un seul bloc collant : les
             empiler séparément demanderait un `top` par bande, recalculé à chaque fois
             qu'une swimlane apparaît ou disparaît. */}
-        <div ref={headerRef} className="sticky top-0 z-40 bg-card">
+        <div ref={headerRef} className="sticky top-0 z-40 bg-panel">
           {/* En-têtes : le jour, sa charge, et son bouton de réorganisation. */}
-          <div className="flex border-b border-border">
-            <div className="sticky left-0 z-10 w-14 shrink-0 bg-card" />
+          <div className="flex border-b border-line">
+            <div className="sticky left-0 z-10 w-14 shrink-0 bg-panel" />
             {/* Le même emboîtement que la grille horaire, et ce n'est pas une coquetterie :
                 les colonnes doivent tomber au pixel près sous leur en-tête. Posées en
                 frères de la gouttière, ces cellules se partageaient la largeur à un
@@ -684,7 +684,7 @@ export const PlanningGrid = ({
                   <div
                     key={day.date}
                     className={cn(
-                      'min-w-0 flex-1 basis-0 border-l border-border px-2 py-1.5 transition-colors',
+                      'min-w-0 flex-1 basis-0 border-l border-line px-2 py-1.5 transition-colors',
                       isToday && 'bg-[var(--today)]/10',
                       isTarget && 'bg-[var(--today)]/20',
                     )}
@@ -694,13 +694,13 @@ export const PlanningGrid = ({
                         <p
                           className={cn(
                             'truncate text-xs font-medium',
-                            isToday ? 'text-[var(--today)]' : 'text-foreground',
+                            isToday ? 'text-[var(--today)]' : 'text-text',
                           )}
                         >
                           {WEEKDAY_SHORT[day.weekday]} {day.date.slice(8, 10)}/
                           {day.date.slice(5, 7)}
                         </p>
-                        <p className="truncate text-[11px] text-muted-foreground">
+                        <p className="truncate text-[11px] text-muted">
                           {day.suggestedMinutes + day.approvedMinutes === 0
                             ? '—'
                             : formatMinutes(day.suggestedMinutes + day.approvedMinutes)}
@@ -731,12 +731,12 @@ export const PlanningGrid = ({
             voir. Purement indicative, elle ne se déplace pas depuis ici : la fenêtre d'une
             vidéo se règle sur sa fiche. */}
           {lanes.length > 0 && (
-            <div className="flex border-b border-border bg-muted/20">
+            <div className="flex border-b border-line bg-panel-2/20">
               {/* Une caméra plutôt que le mot « vidéos » : à quatorze pixels de large, le
                 libellé se tronquait et l'icône se lit d'un coup d'œil. Centrée dans les
                 deux sens, elle reste à hauteur des bandes quel qu'en soit le nombre. */}
               <div
-                className="sticky left-0 z-10 flex w-14 shrink-0 items-center justify-center bg-card text-muted-foreground"
+                className="sticky left-0 z-10 flex w-14 shrink-0 items-center justify-center bg-panel text-muted"
                 title="Fenêtres de travail des vidéos"
               >
                 <Video className="h-4 w-4" aria-hidden />
@@ -751,7 +751,7 @@ export const PlanningGrid = ({
                   <div
                     key={day.date}
                     className={cn(
-                      'pointer-events-none absolute inset-y-0 border-l border-border',
+                      'pointer-events-none absolute inset-y-0 border-l border-line',
                       day.date === today && 'bg-[var(--today)]/10',
                     )}
                     style={{
@@ -821,20 +821,20 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
               day.events.some((event) => event.allDay) ||
               day.lives.some((live) => live.startTime === null),
           ) && (
-            <div className="flex border-b border-border bg-muted/30">
-              <div className="sticky left-0 z-10 w-14 shrink-0 bg-card px-1 py-1 text-[10px] text-muted-foreground">
+            <div className="flex border-b border-line bg-panel-2/30">
+              <div className="sticky left-0 z-10 w-14 shrink-0 bg-panel px-1 py-1 text-[10px] text-muted">
                 journée
               </div>
               <div className="flex flex-1">
                 {days.map((day) => (
-                  <div key={day.date} className="min-w-0 flex-1 basis-0 border-l border-border">
+                  <div key={day.date} className="min-w-0 flex-1 basis-0 border-l border-line">
                     <div className="space-y-0.5 px-1 py-1">
                       {day.events
                         .filter((event) => event.allDay)
                         .map((event) => (
                           <p
                             key={event.uid}
-                            className="truncate rounded bg-muted px-1 text-[11px] text-muted-foreground"
+                            className="truncate rounded bg-panel-2 px-1 text-[11px] text-muted"
                             title={event.summary}
                           >
                             {event.summary}
@@ -846,7 +846,7 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
                         .map((live) => (
                           <p
                             key={live.id}
-                            className="truncate rounded bg-destructive/15 px-1 text-[11px] font-medium text-destructive"
+                            className="truncate rounded bg-bad/15 px-1 text-[11px] font-medium text-bad"
                             title={`Direct : ${live.title}`}
                           >
                             ● {live.title}
@@ -867,7 +867,7 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
               n'a souvent pas besoin d'une heure. La hauteur est bornée et défile : trente
               tâches sur un lundi ne doivent pas pousser la grille horaire hors de l'écran. */}
           {todoConnected && (
-            <div className="flex border-b border-border">
+            <div className="flex border-b border-line">
               {/* L'icône est le bouton de repli : dépliée, la rangée peut prendre sept lignes
                   sur un lundi chargé, et c'est autant de grille horaire en moins. Repliée,
                   elle ne garde qu'un compteur par jour — assez pour savoir qu'il reste
@@ -876,7 +876,7 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
                 type="button"
                 onClick={onToggleTodos}
                 aria-expanded={!todosCollapsed}
-                className="sticky left-0 z-10 flex w-14 shrink-0 items-start justify-center gap-0.5 bg-card pt-1.5 text-muted-foreground hover:text-foreground"
+                className="sticky left-0 z-10 flex w-14 shrink-0 items-start justify-center gap-0.5 bg-panel pt-1.5 text-muted hover:text-text"
                 title={
                   todosCollapsed ? 'Déplier les tâches Todo' : 'Replier les tâches Todo sans heure'
                 }
@@ -906,7 +906,7 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
                       <div
                         key={day.date}
                         className={cn(
-                          'min-w-0 flex-1 basis-0 border-l border-border',
+                          'min-w-0 flex-1 basis-0 border-l border-line',
                           day.date === today && 'bg-[var(--today)]/10',
                         )}
                       >
@@ -915,7 +915,7 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
                             <p
                               className={cn(
                                 'truncate text-[11px] leading-5',
-                                late > 0 ? 'text-[var(--negative)]' : 'text-muted-foreground',
+                                late > 0 ? 'text-[var(--negative)]' : 'text-muted',
                               )}
                             >
                               {open.length === 0
@@ -933,7 +933,7 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
                                   if (!task.done) onPickTask?.(task);
                                 }}
                                 className={cn(
-                                  'flex min-w-0 items-center gap-1 rounded border-l-2 bg-muted/40 px-1 py-0.5 text-[11px]',
+                                  'flex min-w-0 items-center gap-1 rounded border-l-2 bg-panel-2/40 px-1 py-0.5 text-[11px]',
                                   task.done ? 'opacity-50' : 'cursor-grab active:cursor-grabbing',
                                   pendingTaskId === task.id && 'opacity-40',
                                 )}
@@ -955,14 +955,14 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
                                 <span
                                   className={cn(
                                     'min-w-0 flex-1 truncate',
-                                    task.done && 'text-muted-foreground line-through',
+                                    task.done && 'text-muted line-through',
                                     task.overdue && 'text-[var(--negative)]',
                                   )}
                                 >
                                   {task.title}
                                 </span>
                                 {task.duration !== null && !task.done && (
-                                  <span className="shrink-0 text-[10px] text-muted-foreground">
+                                  <span className="shrink-0 text-[10px] text-muted">
                                     {formatMinutes(task.duration)}
                                   </span>
                                 )}
@@ -981,12 +981,12 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
 
         <div className="flex">
           {/* La règle des heures. */}
-          <div className="sticky left-0 z-20 w-14 shrink-0 bg-card" style={{ height }}>
+          <div className="sticky left-0 z-20 w-14 shrink-0 bg-panel" style={{ height }}>
             <div className="relative h-full">
               {hourMarks.map((minutes) => (
                 <span
                   key={minutes}
-                  className="absolute right-1 -translate-y-1/2 text-[11px] text-muted-foreground"
+                  className="absolute right-1 -translate-y-1/2 text-[11px] text-muted"
                   style={{ top: yOf(minutes) }}
                 >
                   {toTime(minutes)}
@@ -1043,7 +1043,7 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
             {hourMarks.map((minutes) => (
               <div
                 key={minutes}
-                className="pointer-events-none absolute inset-x-0 border-t border-border/60"
+                className="pointer-events-none absolute inset-x-0 border-t border-line/60"
                 style={{ top: yOf(minutes) }}
               />
             ))}
@@ -1093,7 +1093,7 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
                 <div
                   key={day.date}
                   className={cn(
-                    'relative flex-1 border-l border-border transition-colors',
+                    'relative flex-1 border-l border-line transition-colors',
                     isToday && 'bg-[var(--today)]/10',
                     // La colonne survolée s'éclaire : sur sept colonnes, savoir où l'on
                     // va lâcher vaut mieux que de le découvrir après coup.
@@ -1104,7 +1104,7 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
                   {day.windows.map((window, index) => (
                     <div
                       key={`${day.date}-w${index}`}
-                      className="pointer-events-none absolute inset-x-0 bg-background"
+                      className="pointer-events-none absolute inset-x-0 bg-bg"
                       style={{
                         top: yOf(window.start),
                         height: yOf(window.end) - yOf(window.start),
@@ -1113,7 +1113,7 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
                   ))}
 
                   {/* La teinte du jour, posée PAR-DESSUS les plages travaillables.
-                      Celles-ci sont opaques (`bg-background`) : laissée sous elles, la
+                      Celles-ci sont opaques (`bg-bg`) : laissée sous elles, la
                       couleur ne survivait que dans les heures creuses, et la colonne du
                       jour se repérait exactement là où on ne travaille pas. En surimpression,
                       elle court sur toute la hauteur — c'est ce qui permet de retrouver
@@ -1131,16 +1131,14 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
                     .map((event) => (
                       <div
                         key={event.uid}
-                        className="pointer-events-none absolute inset-x-0.5 overflow-hidden rounded border border-dashed border-muted-foreground/40 bg-muted/70 px-1 py-0.5"
+                        className="pointer-events-none absolute inset-x-0.5 overflow-hidden rounded border border-dashed border-muted/40 bg-panel-2/70 px-1 py-0.5"
                         style={{
                           top: yOf(event.start!),
                           height: Math.max(14, yOf(event.end!) - yOf(event.start!)),
                         }}
                         title={`${event.summary} (agenda)`}
                       >
-                        <p className="truncate text-[11px] text-muted-foreground">
-                          {event.summary}
-                        </p>
+                        <p className="truncate text-[11px] text-muted">{event.summary}</p>
                       </div>
                     ))}
 
@@ -1152,14 +1150,14 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
                       return (
                         <div
                           key={live.id}
-                          className="pointer-events-none absolute inset-x-0.5 overflow-hidden rounded border border-destructive/50 bg-destructive/15 px-1 py-0.5"
+                          className="pointer-events-none absolute inset-x-0.5 overflow-hidden rounded border border-bad/50 bg-bad/15 px-1 py-0.5"
                           style={{
                             top: yOf(start),
                             height: Math.max(14, yOf(start + live.durationMinutes) - yOf(start)),
                           }}
                           title={`Direct : ${live.title}`}
                         >
-                          <p className="truncate text-[11px] font-medium text-destructive">
+                          <p className="truncate text-[11px] font-medium text-bad">
                             ● {live.title}
                           </p>
                         </div>
@@ -1271,11 +1269,11 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
                                 glissement au lieu de naviguer. */}
                             <Link
                               to={`/production/${slot.productionId}`}
-                              className="rounded bg-background/90 p-0.5 hover:bg-background"
+                              className="rounded bg-bg/90 p-0.5 hover:bg-bg"
                               title={`Ouvrir « ${slot.productionTitle} »`}
                               onPointerDown={(event) => event.stopPropagation()}
                             >
-                              <ExternalLink className="h-3 w-3 text-muted-foreground" />
+                              <ExternalLink className="h-3 w-3 text-muted" />
                               <span className="sr-only">Ouvrir la fiche de la vidéo</span>
                             </Link>
                             {slot.done ? (
@@ -1286,22 +1284,22 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
                                     d'heure en confirmant. */}
                                 <button
                                   type="button"
-                                  className="rounded bg-background/90 p-0.5 hover:bg-background"
+                                  className="rounded bg-bg/90 p-0.5 hover:bg-bg"
                                   title="Corriger l’horaire de ce créneau"
                                   onPointerDown={(event) => event.stopPropagation()}
                                   onClick={() => onEditTime(slot)}
                                 >
-                                  <Clock className="h-3 w-3 text-muted-foreground" />
+                                  <Clock className="h-3 w-3 text-muted" />
                                   <span className="sr-only">Changer l’heure</span>
                                 </button>
                                 <button
                                   type="button"
-                                  className="rounded bg-background/90 p-0.5 hover:bg-background"
+                                  className="rounded bg-bg/90 p-0.5 hover:bg-bg"
                                   title="Annuler l’approbation : la session de travail est retirée"
                                   onPointerDown={(event) => event.stopPropagation()}
                                   onClick={() => onUnapprove(slot)}
                                 >
-                                  <Undo2 className="h-3 w-3 text-muted-foreground" />
+                                  <Undo2 className="h-3 w-3 text-muted" />
                                   <span className="sr-only">Annuler l’approbation</span>
                                 </button>
                               </>
@@ -1312,7 +1310,7 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
                                     horaires réellement passés au lieu des prévus. */}
                                 <button
                                   type="button"
-                                  className="rounded bg-background/90 p-0.5 hover:bg-background"
+                                  className="rounded bg-bg/90 p-0.5 hover:bg-bg"
                                   title={
                                     ticking
                                       ? 'Le chronomètre tourne sur ce créneau'
@@ -1331,7 +1329,7 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
                                 </button>
                                 <button
                                   type="button"
-                                  className="rounded bg-background/90 p-0.5 hover:bg-background"
+                                  className="rounded bg-bg/90 p-0.5 hover:bg-bg"
                                   title="J’ai passé ce temps"
                                   onPointerDown={(event) => event.stopPropagation()}
                                   onClick={() => onApprove(slot)}
@@ -1341,12 +1339,12 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
                                 </button>
                                 <button
                                   type="button"
-                                  className="rounded bg-background/90 p-0.5 hover:bg-background"
+                                  className="rounded bg-bg/90 p-0.5 hover:bg-bg"
                                   title="Retirer ce créneau"
                                   onPointerDown={(event) => event.stopPropagation()}
                                   onClick={() => onDelete(slot)}
                                 >
-                                  <Trash2 className="h-3 w-3 text-destructive" />
+                                  <Trash2 className="h-3 w-3 text-bad" />
                                   <span className="sr-only">Supprimer</span>
                                 </button>
                               </>
@@ -1409,7 +1407,7 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
                           onPointerUp={() => endTaskDrag(task, day.date)}
                           onPointerCancel={() => setDrag(null)}
                           className={cn(
-                            'group absolute z-10 cursor-grab overflow-hidden rounded-md border border-l-4 bg-card px-1.5 py-1 shadow-sm active:cursor-grabbing',
+                            'group absolute z-10 cursor-grab overflow-hidden rounded-md border border-l-4 bg-panel px-1.5 py-1 shadow-sm active:cursor-grabbing',
                             moving && 'z-30 opacity-90 shadow-lg',
                             task.done && 'opacity-60',
                           )}
@@ -1448,12 +1446,12 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
                           <div className="absolute right-0.5 top-0.5 hidden gap-0.5 group-focus-within:flex group-hover:flex">
                             <button
                               type="button"
-                              className="rounded bg-background/90 p-0.5 hover:bg-background"
+                              className="rounded bg-bg/90 p-0.5 hover:bg-bg"
                               title="Retirer l’heure : la tâche retourne sous son jour"
                               onPointerDown={(event) => event.stopPropagation()}
                               onClick={() => onUnplaceTask?.(task)}
                             >
-                              <X className="h-3 w-3 text-muted-foreground" />
+                              <X className="h-3 w-3 text-muted" />
                               <span className="sr-only">Retirer l’heure</span>
                             </button>
                           </div>
@@ -1533,7 +1531,7 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
         createPortal(
           <div
             role="menu"
-            className="fixed z-50 min-w-56 rounded-md border border-border bg-popover p-1 text-sm text-popover-foreground shadow-md"
+            className="fixed z-50 min-w-56 rounded-md border border-line bg-overlay p-1 text-sm text-text shadow-md"
             // Borné à l'écran : ouvert près du bord droit ou du bas, il sortirait du cadre.
             style={{
               left: Math.min(menu.x, window.innerWidth - 240),
@@ -1543,14 +1541,14 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
             onPointerDown={(event) => event.stopPropagation()}
             onContextMenu={(event) => event.preventDefault()}
           >
-            <p className="truncate px-2 py-1 text-xs text-muted-foreground">
+            <p className="truncate px-2 py-1 text-xs text-muted">
               {menu.slot.label || menu.slot.stepName || menu.slot.productionTitle}
             </p>
             <button
               type="button"
               role="menuitem"
               autoFocus
-              className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-accent focus:bg-accent focus:outline-none"
+              className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-panel-2 focus:bg-panel-2 focus:outline-none"
               onClick={() => {
                 onContinue?.(menu.slot);
                 setMenu(null);
@@ -1558,7 +1556,7 @@ ${window}${span.plannedDate ? ` · sortie le ${span.plannedDate.slice(8, 10)}/${
             >
               <Play className="h-3.5 w-3.5 shrink-0" />
               <span className="flex-1">Continuer le travail</span>
-              <span className="text-xs text-muted-foreground">1 h, maintenant</span>
+              <span className="text-xs text-muted">1 h, maintenant</span>
             </button>
           </div>,
           document.body,

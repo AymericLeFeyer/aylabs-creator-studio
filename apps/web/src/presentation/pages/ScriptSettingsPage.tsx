@@ -21,10 +21,10 @@ import {
   useUpdateShotAngle,
 } from '../../application/script/usecases/useScript.ts';
 import type { ScriptPreset } from '../../domain/script/entities/ScriptPreset.ts';
-import { Badge } from '../components/ui/badge.tsx';
-import { Button } from '../components/ui/button.tsx';
-import { Card } from '../components/ui/card.tsx';
-import { Input } from '../components/ui/input.tsx';
+import { Badge } from '../components/vibe/badge.tsx';
+import { Button } from '../components/vibe/button.tsx';
+import { Card } from '../components/vibe/card.tsx';
+import { Input } from '../components/vibe/input.tsx';
 import { ScriptPresetDialog } from '../components/forms/ScriptPresetDialog.tsx';
 import { cn } from '../../shared/cn.ts';
 
@@ -53,7 +53,7 @@ const ColorDot = ({
     onBlur={(event) => {
       if (event.target.value !== value) onCommit(event.target.value);
     }}
-    className="h-6 w-6 shrink-0 cursor-pointer rounded-full border border-border bg-transparent p-0"
+    className="h-6 w-6 shrink-0 cursor-pointer rounded-full border border-line bg-transparent p-0"
   />
 );
 
@@ -73,7 +73,7 @@ const OrderButtons = ({
       disabled={index === 0}
       onClick={() => onMove(-1)}
       aria-label="Monter"
-      className="text-muted-foreground transition-colors hover:text-foreground disabled:opacity-30"
+      className="text-muted transition-colors hover:text-text disabled:opacity-30"
     >
       <ChevronUp className="h-3.5 w-3.5" />
     </button>
@@ -82,7 +82,7 @@ const OrderButtons = ({
       disabled={index === count - 1}
       onClick={() => onMove(1)}
       aria-label="Descendre"
-      className="text-muted-foreground transition-colors hover:text-foreground disabled:opacity-30"
+      className="text-muted transition-colors hover:text-text disabled:opacity-30"
     >
       <ChevronDown className="h-3.5 w-3.5" />
     </button>
@@ -105,7 +105,7 @@ export const ScriptSettingsPage = () => (
   <div className="space-y-4">
     <div>
       <h2 className="text-base font-semibold">Script</h2>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-muted">
         Ce que l'éditeur de script propose : les blocs à insérer, et les angles de vue dont on
         marque les passages à tourner.
       </p>
@@ -157,7 +157,7 @@ const PresetsSection = () => {
     <Card className="space-y-3 p-4">
       <div>
         <h3 className="text-sm font-semibold">Gabarits</h3>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           Insérés dans le script d'un clic. Leur contenu y est <strong>copié</strong> : le bloc se
           retouche pour la vidéo du jour, et modifier le gabarit ici ne réécrit aucun script déjà
           rédigé.
@@ -165,13 +165,11 @@ const PresetsSection = () => {
       </div>
 
       <div className="space-y-2">
-        {active.length === 0 && (
-          <p className="text-sm text-muted-foreground">Aucun gabarit pour l'instant.</p>
-        )}
+        {active.length === 0 && <p className="text-sm text-muted">Aucun gabarit pour l'instant.</p>}
         {active.map((preset, index) => (
           <div
             key={preset.id}
-            className="flex items-center gap-2 rounded-md border border-border p-2"
+            className="flex items-center gap-2 rounded-md border border-line p-2"
           >
             <OrderButtons
               index={index}
@@ -205,7 +203,7 @@ const PresetsSection = () => {
                     update.mutate({ id: preset.id, input: { description: next } });
                   }
                 }}
-                className="h-6 border-0 px-1 text-xs text-muted-foreground shadow-none focus-visible:ring-1"
+                className="h-6 border-0 px-1 text-xs text-muted shadow-none focus-visible:ring-1"
               />
             </div>
             <Button variant="outline" size="sm" onClick={() => setEditing(preset)}>
@@ -293,7 +291,7 @@ const AnglesSection = () => {
     <Card className="space-y-3 p-4">
       <div>
         <h3 className="text-sm font-semibold">Angles de vue</h3>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           On sélectionne un passage du script, on clique l'angle, le fond se teinte. Une vidéo peut
           en plus avoir ses angles à elle, créés depuis son éditeur.
         </p>
@@ -301,10 +299,7 @@ const AnglesSection = () => {
 
       <div className="space-y-2">
         {active.map((angle, index) => (
-          <div
-            key={angle.id}
-            className="flex items-center gap-2 rounded-md border border-border p-2"
-          >
+          <div key={angle.id} className="flex items-center gap-2 rounded-md border border-line p-2">
             <OrderButtons
               index={index}
               count={active.length}
@@ -337,7 +332,7 @@ const AnglesSection = () => {
                     update.mutate({ id: angle.id, input: { description: next } });
                   }
                 }}
-                className="h-6 border-0 px-1 text-xs text-muted-foreground shadow-none focus-visible:ring-1"
+                className="h-6 border-0 px-1 text-xs text-muted shadow-none focus-visible:ring-1"
               />
             </div>
             <Button
@@ -382,8 +377,8 @@ const AnglesSection = () => {
       </div>
 
       {archived.length > 0 && (
-        <div className="space-y-1 border-t border-border pt-3">
-          <p className="text-xs font-medium text-muted-foreground">Archivés</p>
+        <div className="space-y-1 border-t border-line pt-3">
+          <p className="text-xs font-medium text-muted">Archivés</p>
           {archived.map((angle) => (
             <div key={angle.id} className="flex items-center gap-2">
               <Badge

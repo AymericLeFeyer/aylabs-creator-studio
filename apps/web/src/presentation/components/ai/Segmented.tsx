@@ -24,7 +24,7 @@ export const Segmented = <T extends string>({
   <div
     role="radiogroup"
     aria-label={label}
-    className="inline-flex shrink-0 rounded-lg bg-muted p-0.5 text-sm"
+    className="inline-flex shrink-0 rounded-lg bg-panel-2 p-0.5 text-sm"
   >
     {options.map((option) => {
       const active = option.value === value;
@@ -39,11 +39,8 @@ export const Segmented = <T extends string>({
           onClick={() => !active && onChange(option.value)}
           className={cn(
             'rounded-md px-3 py-1 font-medium transition-colors',
-            active
-              ? 'bg-background text-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground',
-            (disabled || option.disabled) &&
-              'cursor-not-allowed opacity-40 hover:text-muted-foreground',
+            active ? 'bg-bg text-text shadow-sm' : 'text-muted hover:text-text',
+            (disabled || option.disabled) && 'cursor-not-allowed opacity-40 hover:text-muted',
           )}
         >
           {option.label}

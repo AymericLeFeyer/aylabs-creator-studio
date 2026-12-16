@@ -1,14 +1,14 @@
 import { Eye } from 'lucide-react';
 import { useSetVideoHidden, useVideos } from '../../../application/video/usecases/useVideos.ts';
 import { formatDate } from '../../../shared/format.ts';
-import { Button } from '../ui/button.tsx';
+import { Button } from '../vibe/button.tsx';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
+} from '../vibe/dialog.tsx';
 
 /**
  * Les vidéos masquées de « Dernières sorties », les plus récentes d'abord, avec de quoi les
@@ -41,9 +41,9 @@ export const HiddenVideosDialog = ({
         </DialogHeader>
 
         {isLoading ? (
-          <p className="py-6 text-center text-sm text-muted-foreground">Chargement…</p>
+          <p className="py-6 text-center text-sm text-muted">Chargement…</p>
         ) : videos.length === 0 ? (
-          <p className="py-6 text-center text-sm text-muted-foreground">
+          <p className="py-6 text-center text-sm text-muted">
             Aucune vidéo masquée. L’œil barré, sur une sortie, l’ajoute ici.
           </p>
         ) : (
@@ -66,7 +66,7 @@ export const HiddenVideosDialog = ({
                 )}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{video.title}</span>
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-xs text-muted">
                     {video.channelName} · {formatDate(video.date)}
                   </span>
                 </span>

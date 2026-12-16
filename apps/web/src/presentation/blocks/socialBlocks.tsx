@@ -11,7 +11,7 @@ import { useFilters } from '../hooks/useFilters.tsx';
 import { usePrivacy } from '../hooks/usePrivacy.tsx';
 import { StatCard } from '../components/StatCard.tsx';
 import { StatDetails } from '../components/StatDetails.tsx';
-import { Card } from '../components/ui/card.tsx';
+import { Card } from '../components/vibe/card.tsx';
 import { InstagramChart } from '../components/instagram/InstagramChart.tsx';
 import { FollowersCard, ReachCard } from '../components/instagram/InstagramLinkedCharts.tsx';
 import { PostsCalendar } from '../components/instagram/PostsCalendar.tsx';
@@ -390,7 +390,7 @@ export const TikTokLatestVideos = () => {
   // Pas de retour à vide muet : un bloc qui disparaît se lit comme un bloc qui n'existe pas.
   if (data.latestVideos.length === 0) {
     return data.accounts.length === 0 ? null : (
-      <Card className="p-4 text-sm text-muted-foreground">
+      <Card className="p-4 text-sm text-muted">
         Aucune vidéo TikTok relevée pour l’instant : les dix dernières arrivent avec la prochaine
         collecte du profil (une par jour, ou « Collecter » en haut de l’écran).
       </Card>

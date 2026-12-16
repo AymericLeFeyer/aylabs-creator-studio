@@ -14,7 +14,7 @@ import type { InstagramOverview } from '../../../domain/instagram/entities/Insta
 import { formatCount, variation } from '../../../domain/instagram/entities/Instagram.ts';
 import { usePrivacy } from '../../hooks/usePrivacy.tsx';
 import { formatDate, formatNumberCompact, formatPercent } from '../../../shared/format.ts';
-import { Card, CardContent, CardHeader, CardDescription, CardTitle } from '../ui/card.tsx';
+import { Card, CardContent, CardHeader, CardDescription, CardTitle } from '../vibe/card.tsx';
 import { groupMediaByDate } from './postMarkers.ts';
 import { videoMarkerLines, type MarkerRow } from '../charts/videoMarkers.tsx';
 import { VideoTooltipList } from '../charts/VideoTooltipList.tsx';
@@ -60,7 +60,7 @@ const useRows = (data: InstagramOverview, followersMasked: boolean, reachMasked:
  * séparément sur le dashboard, et restent liés dès qu'ils sont montés ensemble.
  */
 const axisProps = {
-  tick: { fontSize: 11, fill: 'var(--muted-foreground)' },
+  tick: { fontSize: 11, fill: 'var(--muted)' },
   tickLine: false,
   axisLine: false,
 } as const;
@@ -93,7 +93,7 @@ export const FollowersCard = ({ data }: { data: InstagramOverview }) => {
         <p className="mt-1 text-2xl font-semibold tabular">
           {total === null ? (masked ? '•••' : '—') : formatCount(total)}
         </p>
-        <CardDescription className="text-xs text-muted-foreground">
+        <CardDescription className="text-xs text-muted">
           {change === null
             ? 'pas de période de comparaison'
             : `${formatPercent(change)} vs période précédente`}
@@ -101,7 +101,7 @@ export const FollowersCard = ({ data }: { data: InstagramOverview }) => {
       </CardHeader>
       <CardContent>
         {empty ? (
-          <p className="flex h-[320px] items-center justify-center text-sm text-muted-foreground">
+          <p className="flex h-[320px] items-center justify-center text-sm text-muted">
             Aucun relevé d’abonnés sur cette période.
           </p>
         ) : (
@@ -111,7 +111,7 @@ export const FollowersCard = ({ data }: { data: InstagramOverview }) => {
               syncId={SYNC_ID}
               margin={{ top: 8, right: 8, bottom: 0, left: 8 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
               <XAxis dataKey="label" minTickGap={16} {...axisProps} />
               <YAxis
                 domain={domain}
@@ -126,13 +126,11 @@ export const FollowersCard = ({ data }: { data: InstagramOverview }) => {
                   const value = payload[0]?.value;
                   const videos = (payload[0]?.payload as Row | undefined)?.videos ?? [];
                   return (
-                    <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-md">
-                      <p className="text-[11px] text-muted-foreground">{label}</p>
-                      <p className="text-base font-semibold tabular leading-tight text-popover-foreground">
+                    <div className="chart-tip">
+                      <p className="text-[11px] text-muted">{label}</p>
+                      <p className="text-base font-semibold tabular leading-tight text-text">
                         {typeof value === 'number' ? formatCount(value) : '—'}
-                        <span className="ml-1.5 text-[11px] font-normal text-muted-foreground">
-                          abonnés
-                        </span>
+                        <span className="ml-1.5 text-[11px] font-normal text-muted">abonnés</span>
                       </p>
                       <VideoTooltipList videos={videos} />
                     </div>
@@ -174,7 +172,7 @@ export const ReachCard = ({ data }: { data: InstagramOverview }) => {
         <p className="mt-1 text-2xl font-semibold tabular">
           {total === null ? (masked ? '•••' : '—') : formatCount(total)}
         </p>
-        <CardDescription className="text-xs text-muted-foreground">
+        <CardDescription className="text-xs text-muted">
           {change === null
             ? 'pas de période de comparaison'
             : `${formatPercent(change)} vs période précédente`}
@@ -182,7 +180,7 @@ export const ReachCard = ({ data }: { data: InstagramOverview }) => {
       </CardHeader>
       <CardContent>
         {empty ? (
-          <p className="flex h-[320px] items-center justify-center text-sm text-muted-foreground">
+          <p className="flex h-[320px] items-center justify-center text-sm text-muted">
             Aucun relevé de portée sur cette période.
           </p>
         ) : (
@@ -192,21 +190,21 @@ export const ReachCard = ({ data }: { data: InstagramOverview }) => {
               syncId={SYNC_ID}
               margin={{ top: 8, right: 8, bottom: 0, left: 8 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
               <XAxis dataKey="label" minTickGap={16} {...axisProps} />
               <YAxis width={52} tickFormatter={formatNumberCompact} {...axisProps} />
               <Tooltip
-                cursor={{ fill: 'var(--muted)', opacity: 0.4 }}
+                cursor={{ fill: 'var(--panel-2)', opacity: 0.4 }}
                 content={({ active, payload, label }) => {
                   if (!active || !payload?.length) return null;
                   const value = payload[0]?.value;
                   const videos = (payload[0]?.payload as Row | undefined)?.videos ?? [];
                   return (
-                    <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-md">
-                      <p className="text-[11px] text-muted-foreground">{label}</p>
-                      <p className="text-base font-semibold tabular leading-tight text-popover-foreground">
+                    <div className="chart-tip">
+                      <p className="text-[11px] text-muted">{label}</p>
+                      <p className="text-base font-semibold tabular leading-tight text-text">
                         {typeof value === 'number' ? formatCount(value) : '—'}
-                        <span className="ml-1.5 text-[11px] font-normal text-muted-foreground">
+                        <span className="ml-1.5 text-[11px] font-normal text-muted">
                           comptes atteints
                         </span>
                       </p>

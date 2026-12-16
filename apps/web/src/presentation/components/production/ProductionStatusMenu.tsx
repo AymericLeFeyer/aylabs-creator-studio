@@ -12,7 +12,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '../ui/dropdown-menu.tsx';
+} from '../vibe/dropdown-menu.tsx';
 import { cn } from '../../../shared/cn.ts';
 
 /**
@@ -51,9 +51,9 @@ export const ProductionStatusMenu = ({
           title="Changer l’état de cette vidéo"
           style={{ color: STATUS_COLORS[production.status] }}
           className={cn(
-            'inline-flex shrink-0 items-center gap-1 rounded-md border border-border px-2 py-0.5',
-            'text-xs font-medium transition-colors hover:bg-accent disabled:opacity-50',
-            'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+            'inline-flex shrink-0 items-center gap-1 rounded-md border border-line px-2 py-0.5',
+            'text-xs font-medium transition-colors hover:bg-panel-2 disabled:opacity-50',
+            'focus-visible:ring-2 focus-visible:ring-hud focus-visible:outline-none',
             className,
           )}
         >
@@ -86,7 +86,7 @@ export const ProductionStatusMenu = ({
               <span className="block font-medium" style={{ color: STATUS_COLORS[status] }}>
                 {STATUS_LABELS[status]}
               </span>
-              <span className="block text-xs whitespace-normal text-muted-foreground">
+              <span className="block text-xs whitespace-normal text-muted">
                 {status === 'done'
                   ? 'Publiée. Depuis ici, la sortie YouTube n’est pas rattachée — ça se fait sur la fiche.'
                   : STATUS_HINTS[status]}

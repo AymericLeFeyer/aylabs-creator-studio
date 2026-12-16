@@ -3,12 +3,12 @@ import { ChevronDown, Loader2 } from 'lucide-react';
 import { useUpdateAiSettings } from '../../../application/ai/usecases/useAi.ts';
 import { AI_PROVIDERS, type AiProviderView } from '../../../domain/ai/entities/Ai.ts';
 import { cn } from '../../../shared/cn.ts';
-import { Badge } from '../ui/badge.tsx';
-import { Button } from '../ui/button.tsx';
-import { Card, CardContent } from '../ui/card.tsx';
-import { Input } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
-import { Switch } from '../ui/switch.tsx';
+import { Badge } from '../vibe/badge.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card, CardContent } from '../vibe/card.tsx';
+import { Input } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
+import { Switch } from '../vibe/switch.tsx';
 import { CreditGauge, CreditNoteForm } from './CreditBlock.tsx';
 import { AdminKeyField, ThumbnailSettingsBlock } from './OpenAiExtras.tsx';
 
@@ -60,15 +60,15 @@ export const ProviderCard = ({
     );
 
   return (
-    <Card className={cn(!view.enabled && 'bg-muted/30')}>
+    <Card className={cn(!view.enabled && 'bg-panel-2/30')}>
       <CardContent className="space-y-5 p-5">
         <div className="flex items-center gap-3">
           <Avatar provider={view.provider} muted={!view.enabled} />
           <div className="min-w-0 flex-1">
             <h3 className="truncate font-semibold leading-tight">{meta.label}</h3>
-            <p className="truncate text-xs text-muted-foreground">{view.model}</p>
+            <p className="truncate text-xs text-muted">{view.model}</p>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
             {view.enabled && isDefault && <Badge variant="outline">Par défaut</Badge>}
             {view.enabled && (
               <Badge variant={view.configured ? 'positive' : 'secondary'}>
@@ -85,7 +85,7 @@ export const ProviderCard = ({
         </div>
 
         {!view.enabled ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted">
             Désactivé : {meta.short} n’est proposé ni utilisé nulle part
             {isOpenAi ? ', miniatures comprises' : ''}. La clé et les réglages sont conservés.
           </p>
@@ -130,7 +130,7 @@ export const ProviderCard = ({
               {view.keySource === 'app' && (
                 <button
                   type="button"
-                  className="text-xs text-muted-foreground underline-offset-2 hover:underline"
+                  className="text-xs text-muted underline-offset-2 hover:underline"
                   disabled={update.isPending}
                   onClick={() => update.mutate({ provider: view.provider, apiKey: null })}
                 >
@@ -139,19 +139,19 @@ export const ProviderCard = ({
               )}
             </div>
             {isOpenAi && view.keySource === 'shared' && (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted">
                 Une seule clé OpenAI sert au texte et aux images : celle des miniatures est
                 réutilisée.
               </p>
             )}
             {!secretsKeyConfigured && view.keySource !== 'env' && (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted">
                 <code>SECRETS_KEY</code> n’est pas définie côté serveur : la clé ne peut pas être
                 enregistrée depuis l’écran. Ajoute-la à la stack, ou passe par{' '}
                 <code>{view.envKey}</code>.
               </p>
             )}
-            {update.error && <p className="text-sm text-destructive">{update.error.message}</p>}
+            {update.error && <p className="text-sm text-bad">{update.error.message}</p>}
 
             {view.configured && <CreditGauge view={view} />}
 
@@ -160,7 +160,7 @@ export const ProviderCard = ({
                 type="button"
                 aria-expanded={advanced}
                 onClick={() => setAdvanced((open) => !open)}
-                className="flex w-full items-center justify-between text-sm font-medium text-muted-foreground hover:text-foreground"
+                className="flex w-full items-center justify-between text-sm font-medium text-muted hover:text-text"
               >
                 Réglages avancés
                 <ChevronDown

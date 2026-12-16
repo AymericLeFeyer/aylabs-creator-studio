@@ -22,7 +22,7 @@ export const CommentVideoLink = ({
   className?: string;
 }) => {
   if (!comment.videoExternalId) {
-    return <span className={cn('text-muted-foreground', className)}>Sur la chaîne</span>;
+    return <span className={cn('text-muted', className)}>Sur la chaîne</span>;
   }
 
   const label = comment.videoTitle ?? 'Vidéo non collectée';
@@ -35,7 +35,7 @@ export const CommentVideoLink = ({
       title={label}
       className={cn(
         'inline-flex min-w-0 items-center gap-1 hover:underline',
-        comment.videoTitle ? '' : 'text-muted-foreground italic',
+        comment.videoTitle ? '' : 'text-muted italic',
         className,
       )}
     >

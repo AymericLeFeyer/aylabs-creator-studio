@@ -4,8 +4,8 @@ import { type Editor, useEditorState } from '@tiptap/react';
 import { LoaderCircle, RefreshCw, WandSparkles, X } from 'lucide-react';
 import { useAiSettings } from '../../../application/ai/usecases/useAi.ts';
 import { useAiScript } from '../../../application/production/usecases/useProductionAi.ts';
-import { Button } from '../ui/button.tsx';
-import { Textarea } from '../ui/input.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Textarea } from '../vibe/input.tsx';
 
 interface Target {
   from: number;
@@ -107,7 +107,7 @@ export const ScriptAiPanel = ({
 
   if (settings && !settings.configured) {
     return (
-      <div className="mt-1 flex items-center justify-between gap-2 rounded-lg border border-border bg-card p-3 text-sm">
+      <div className="mt-1 flex items-center justify-between gap-2 rounded-lg border border-line bg-panel p-3 text-sm">
         <span>
           Aucune clé :{' '}
           <Link to="/parametres?onglet=ia" className="underline">
@@ -123,13 +123,13 @@ export const ScriptAiPanel = ({
   }
 
   return (
-    <div className="mt-1 max-h-[60vh] space-y-2 overflow-y-auto rounded-lg border border-border bg-card p-3">
+    <div className="mt-1 max-h-[60vh] space-y-2 overflow-y-auto rounded-lg border border-line bg-panel p-3">
       <div className="flex items-start justify-between gap-2">
-        <p className="min-w-0 text-xs text-muted-foreground">
+        <p className="min-w-0 text-xs text-muted">
           {selection.text ? (
             <>
               Passage sélectionné :{' '}
-              <span className="text-foreground">
+              <span className="text-text">
                 «{' '}
                 {selection.text.length > 120 ? `${selection.text.slice(0, 120)}…` : selection.text}{' '}
                 »
@@ -172,14 +172,14 @@ export const ScriptAiPanel = ({
           )}
           {ask.isPending ? 'L’IA écrit…' : 'Demander'}
         </Button>
-        <span className="text-xs text-muted-foreground">Ctrl+Entrée</span>
-        {ask.error && <span className="text-xs text-destructive">{ask.error.message}</span>}
+        <span className="text-xs text-muted">Ctrl+Entrée</span>
+        {ask.error && <span className="text-xs text-bad">{ask.error.message}</span>}
       </div>
 
       {proposal !== null && target && (
-        <div className="space-y-2 border-t border-border pt-2">
+        <div className="space-y-2 border-t border-line pt-2">
           <div
-            className="prose-script rounded-md bg-muted/50 px-3 py-2 text-sm"
+            className="prose-script prose-hud rounded-md bg-panel-2/50 px-3 py-2 text-sm"
             // Assaini par l'API : balises de texte seulement, aucun attribut.
             dangerouslySetInnerHTML={{ __html: proposal }}
           />
@@ -205,7 +205,7 @@ export const ScriptAiPanel = ({
               Autre proposition
             </Button>
             {stale && (
-              <span className="text-xs text-destructive">
+              <span className="text-xs text-bad">
                 Le script a changé depuis la demande : relance-la.
               </span>
             )}

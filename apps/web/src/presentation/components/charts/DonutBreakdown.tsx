@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { formatMoney } from '../../../shared/format.ts';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card.tsx';
+import { Card, CardContent, CardHeader, CardTitle } from '../vibe/card.tsx';
 import { MASKED_BREAKDOWN_LABEL } from './maskedLabel.ts';
 
 export interface DonutSlice {
@@ -59,7 +59,7 @@ export const DonutBreakdown = ({
           <CardTitle>{title}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-1 items-center justify-center">
-          <p className="py-8 text-center text-sm text-muted-foreground">
+          <p className="py-8 text-center text-sm text-muted">
             {masked ? MASKED_BREAKDOWN_LABEL : emptyLabel}
           </p>
         </CardContent>
@@ -87,7 +87,7 @@ export const DonutBreakdown = ({
                 innerRadius="62%"
                 outerRadius="92%"
                 paddingAngle={2}
-                stroke="var(--color-card)"
+                stroke="var(--color-panel)"
                 strokeWidth={2}
                 isAnimationActive={false}
                 onMouseEnter={(_, index) => setActive(visible[index]?.id ?? null)}
@@ -106,13 +106,13 @@ export const DonutBreakdown = ({
 
           {/* Le centre porte le total, ou la tranche survolée : un seul endroit à lire. */}
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className="max-w-[8rem] truncate text-[11px] text-muted-foreground">
+            <span className="max-w-[8rem] truncate text-[11px] text-muted">
               {shown ? shown.label : 'Total'}
             </span>
             <span className="text-lg font-semibold tabular leading-tight">
               {formatMoney(shown ? shown.cents : total)}
             </span>
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-[11px] text-muted">
               {shown
                 ? `${Math.round((shown.cents / total) * 100)} %`
                 : (totalHint ?? `${visible.length} poste${visible.length > 1 ? 's' : ''}`)}
@@ -126,7 +126,7 @@ export const DonutBreakdown = ({
               key={slice.id}
               onMouseEnter={() => setActive(slice.id)}
               onMouseLeave={() => setActive(null)}
-              className="flex items-center justify-between gap-2 rounded px-1 py-0.5 transition-colors hover:bg-muted/60"
+              className="flex items-center justify-between gap-2 rounded px-1 py-0.5 transition-colors hover:bg-panel-2/60"
             >
               <span className="flex min-w-0 items-center gap-1.5">
                 <span
@@ -134,11 +134,9 @@ export const DonutBreakdown = ({
                   style={{ backgroundColor: slice.color }}
                   aria-hidden
                 />
-                <span className="truncate text-muted-foreground">{slice.label}</span>
+                <span className="truncate text-muted">{slice.label}</span>
                 {slice.badge && (
-                  <span className="shrink-0 text-[10px] text-muted-foreground/70">
-                    {slice.badge}
-                  </span>
+                  <span className="shrink-0 text-[10px] text-muted/70">{slice.badge}</span>
                 )}
               </span>
               <span className="shrink-0 tabular font-medium">{formatMoney(slice.cents)}</span>

@@ -104,13 +104,13 @@ export const CoverPicker = ({
           )
         }
         className={cn(
-          'relative h-24 overflow-hidden rounded-md border border-border',
-          selected && 'ring-2 ring-primary',
+          'relative h-24 overflow-hidden rounded-md border border-line',
+          selected && 'ring-2 ring-hud',
         )}
       >
         <img src={thumbnailUrl(thumbnail.id)} alt="" loading="lazy" className="h-full w-auto" />
         {isSaved && (
-          <Star className="absolute left-1 top-1 h-4 w-4 rounded-full bg-background/80 fill-amber-400 p-0.5 text-amber-400" />
+          <Star className="absolute left-1 top-1 h-4 w-4 rounded-full bg-bg/80 fill-amber-400 p-0.5 text-amber-400" />
         )}
       </button>
     );
@@ -124,10 +124,10 @@ export const CoverPicker = ({
             type="button"
             title="Retirer cette couverture"
             onClick={() => onChange(null)}
-            className="relative h-24 overflow-hidden rounded-md ring-2 ring-primary"
+            className="relative h-24 overflow-hidden rounded-md ring-2 ring-hud"
           >
             <img src={own.previewUrl} alt="" className="h-full w-auto" />
-            <X className="absolute right-1 top-1 h-4 w-4 rounded-full bg-background/80 p-0.5" />
+            <X className="absolute right-1 top-1 h-4 w-4 rounded-full bg-bg/80 p-0.5" />
           </button>
         )}
         <button
@@ -138,7 +138,7 @@ export const CoverPicker = ({
             event.preventDefault();
             void importFile(event.dataTransfer.files[0]);
           }}
-          className="flex h-24 w-16 flex-col items-center justify-center gap-1 rounded-md border border-dashed border-border text-[10px] text-muted-foreground hover:border-primary hover:text-foreground"
+          className="flex h-24 w-16 flex-col items-center justify-center gap-1 rounded-md border border-dashed border-line text-[10px] text-muted hover:border-hud hover:text-text"
         >
           <ImagePlus className="h-4 w-4" />
           Importer
@@ -146,13 +146,13 @@ export const CoverPicker = ({
         {fromVideo.map(tile)}
       </div>
       {productionId && fromVideo.length === 0 && (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           Aucune miniature générée pour cette vidéo (Production → Miniatures).
         </p>
       )}
       {others.length > 0 && (
         <div className="space-y-1.5">
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted">
             {fromVideo.length ? 'Autres miniatures' : 'Dernières miniatures'}
           </p>
           <div className="flex flex-wrap gap-2">{others.map(tile)}</div>
@@ -168,7 +168,7 @@ export const CoverPicker = ({
           event.target.value = '';
         }}
       />
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      {error && <p className="text-xs text-bad">{error}</p>}
     </div>
   );
 };

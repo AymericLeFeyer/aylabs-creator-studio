@@ -5,7 +5,7 @@ import {
 } from '../../../application/channel/usecases/useChannels.ts';
 import type { Channel } from '../../../domain/channel/entities/Channel.ts';
 import { toIsoDate } from '../../../shared/format.ts';
-import { Button } from '../ui/button.tsx';
+import { Button } from '../vibe/button.tsx';
 import {
   Dialog,
   DialogContent,
@@ -13,10 +13,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
-import { Input } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs.tsx';
+} from '../vibe/dialog.tsx';
+import { Input } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../vibe/tabs.tsx';
 
 interface ManualEntryDialogProps {
   open: boolean;
@@ -200,7 +200,7 @@ export const ManualEntryDialog = ({ open, onOpenChange, channel }: ManualEntryDi
                 )}
               </div>
 
-              {error && <p className="text-sm text-destructive">{error}</p>}
+              {error && <p className="text-sm text-bad">{error}</p>}
               {done && <p className="text-sm text-[var(--positive)]">{done}</p>}
 
               <DialogFooter>
@@ -216,7 +216,7 @@ export const ManualEntryDialog = ({ open, onOpenChange, channel }: ManualEntryDi
 
           <TabsContent value="snapshot">
             <form onSubmit={submitSnapshot} className="space-y-4">
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted">
                 Utile pour amorcer la courbe d'abonnés cumulés avant la première collecte.
               </p>
 
@@ -243,7 +243,7 @@ export const ManualEntryDialog = ({ open, onOpenChange, channel }: ManualEntryDi
                 )}
               </div>
 
-              {error && <p className="text-sm text-destructive">{error}</p>}
+              {error && <p className="text-sm text-bad">{error}</p>}
               {done && <p className="text-sm text-[var(--positive)]">{done}</p>}
 
               <DialogFooter>

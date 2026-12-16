@@ -1,10 +1,18 @@
 import type { BadgeTone, NavBadge } from '../navBadges.ts';
 import { cn } from '../../shared/cn.ts';
 
+/** Pastille chiffrée : filet et texte de l'état (Vibe Design), fond léger. */
 const TONES: Record<BadgeTone, string> = {
-  neutral: 'bg-muted-foreground/15 text-muted-foreground',
-  warning: 'bg-[var(--expense)] text-white',
-  danger: 'bg-[var(--negative)] text-white',
+  neutral: 'border border-line bg-panel-2 text-muted',
+  warning: 'border border-warn/50 bg-warn/15 text-warn',
+  danger: 'border border-bad/50 bg-bad/15 text-bad',
+};
+
+/** Le point seul : couleur pleine et halo, comme les voyants de Vibe Design. */
+const DOTS: Record<BadgeTone, string> = {
+  neutral: 'bg-muted/60',
+  warning: 'bg-warn shadow-[0_0_6px_var(--warn)]',
+  danger: 'bg-bad shadow-[0_0_6px_var(--bad)]',
 };
 
 /**
@@ -32,7 +40,7 @@ export const NavBadgePill = (props: {
       {props.dot ? (
         <span
           className={cn(
-            'h-2 w-2 shrink-0 rounded-full bg-[var(--in-kind)]',
+            'h-2 w-2 shrink-0 rounded-full bg-[var(--in-kind)] shadow-[0_0_6px_var(--in-kind)]',
             props.className,
             props.badge?.count || props.badge?.reasons.length ? 'translate-x-2.5' : '',
           )}
@@ -41,7 +49,7 @@ export const NavBadgePill = (props: {
         />
       ) : (
         <span
-          className="flex h-[1.125rem] min-w-[1.125rem] shrink-0 items-center justify-center rounded-full bg-[var(--in-kind)] px-1 text-[10px] font-semibold tabular leading-none text-white"
+          className="flex h-[1.125rem] min-w-[1.125rem] shrink-0 items-center justify-center rounded-full border border-[var(--in-kind)]/50 bg-[var(--in-kind)]/15 px-1 text-[10px] font-semibold tabular leading-none text-[var(--in-kind)]"
           title={label}
           aria-label={label}
         >
@@ -73,11 +81,7 @@ const MainPill = ({
   if (dot || badge.count === 0) {
     return (
       <span
-        className={cn(
-          'h-2 w-2 shrink-0 rounded-full',
-          badge.tone === 'neutral' ? 'bg-muted-foreground/60' : TONES[badge.tone],
-          className,
-        )}
+        className={cn('h-2 w-2 shrink-0 rounded-full', DOTS[badge.tone], className)}
         title={label}
         aria-label={label}
       />

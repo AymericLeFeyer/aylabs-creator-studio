@@ -6,7 +6,7 @@ import { useCollectChannel } from '../../../application/channel/usecases/useChan
 import { useVideos } from '../../../application/video/usecases/useVideos.ts';
 import type { Production } from '../../../domain/production/entities/Production.ts';
 import { formatDate } from '../../../shared/format.ts';
-import { Button } from '../ui/button.tsx';
+import { Button } from '../vibe/button.tsx';
 import {
   Dialog,
   DialogContent,
@@ -14,9 +14,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
-import { Label } from '../ui/label.tsx';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select.tsx';
+} from '../vibe/dialog.tsx';
+import { Label } from '../vibe/label.tsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../vibe/select.tsx';
 
 interface PublishDialogProps {
   open: boolean;
@@ -119,7 +119,7 @@ export const PublishDialog = ({
             </SelectContent>
           </Select>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted">
               {isLoading
                 ? 'Chargement des sorties…'
                 : options.length === 0
@@ -143,7 +143,7 @@ export const PublishDialog = ({
           </div>
         </div>
 
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        {error && <p className="text-sm text-bad">{error}</p>}
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

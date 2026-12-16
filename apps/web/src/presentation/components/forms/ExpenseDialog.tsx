@@ -7,7 +7,7 @@ import {
 } from '../../../application/expense/usecases/useExpenses.ts';
 import type { ExpenseEntry } from '../../../domain/expense/entities/Expense.ts';
 import { toIsoDate } from '../../../shared/format.ts';
-import { Button } from '../ui/button.tsx';
+import { Button } from '../vibe/button.tsx';
 import {
   Dialog,
   DialogContent,
@@ -15,10 +15,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
-import { Input, Textarea } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select.tsx';
+} from '../vibe/dialog.tsx';
+import { Input, Textarea } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../vibe/select.tsx';
 import { NO_VIDEO, VideoSelect } from './VideoSelect.tsx';
 
 /** Valeur du Select pour « aucune chaîne » : Radix refuse une valeur vide. */
@@ -222,7 +222,7 @@ export const ExpenseDialog = ({ open, onOpenChange, entry }: ExpenseDialogProps)
             />
           </div>
 
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error && <p className="text-sm text-bad">{error}</p>}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

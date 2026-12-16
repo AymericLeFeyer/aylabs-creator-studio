@@ -1,6 +1,6 @@
 import { RefreshCw } from 'lucide-react';
 import { useCollectAll } from '../../../application/analytics/usecases/useAnalytics.ts';
-import { Button } from '../ui/button.tsx';
+import { Button } from '../vibe/button.tsx';
 import { cn } from '../../../shared/cn.ts';
 
 /**
@@ -66,7 +66,7 @@ export const CollectAction = ({ compact = false }: { compact?: boolean }) => {
         <p
           className={cn(
             'max-w-full truncate text-xs',
-            failed ? 'text-[var(--negative)]' : 'text-muted-foreground',
+            failed ? 'text-[var(--negative)]' : 'text-muted',
           )}
           title={report}
         >

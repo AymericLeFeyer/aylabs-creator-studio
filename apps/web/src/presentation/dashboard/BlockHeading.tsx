@@ -39,11 +39,11 @@ export const BlockHeading = ({
       <div className="min-w-0">
         {title && (
           <h3 className={cn('flex items-center gap-2 text-sm font-semibold', titleClassName)}>
-            {Icon && <Icon className="h-4 w-4 text-muted-foreground" aria-hidden />}
+            {Icon && <Icon className="h-4 w-4 text-muted" aria-hidden />}
             {title}
           </h3>
         )}
-        {description && <p className="text-xs text-muted-foreground">{description}</p>}
+        {description && <p className="text-xs text-muted">{description}</p>}
       </div>
       {aside}
     </div>

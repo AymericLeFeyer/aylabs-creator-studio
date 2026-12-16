@@ -7,10 +7,10 @@ import type {
   CredentialFieldView,
   IntegrationProvider,
 } from '../../../domain/integration/entities/Integration.ts';
-import { Button } from '../ui/button.tsx';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card.tsx';
-import { Input } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../vibe/card.tsx';
+import { Input } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
 
 const fieldPlaceholder = (field: CredentialFieldView, secretsKeyConfigured: boolean): string => {
   if (field.source === 'env') return `Défini par ${field.envVar}`;
@@ -77,7 +77,7 @@ export const ProviderCredentialsCard = ({
 
       <CardContent className="space-y-4">
         {needsSecretsKey && (
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted">
             <code>SECRETS_KEY</code> n’est pas définie côté serveur : les champs secrets sont
             verrouillés, rien ne sera stocké en clair. Ajoute-la à la stack (16 caractères minimum),
             ou passe l’identifiant en variable d’environnement.
@@ -92,11 +92,11 @@ export const ProviderCredentialsCard = ({
               <div key={field.key} className="space-y-1.5">
                 <div className="flex items-center gap-2">
                   <Label htmlFor={id}>{field.label}</Label>
-                  {field.unreadable && <span className="text-xs text-destructive">illisible</span>}
+                  {field.unreadable && <span className="text-xs text-bad">illisible</span>}
                   {field.source === 'app' && !locked && (
                     <button
                       type="button"
-                      className="ml-auto text-xs text-muted-foreground underline-offset-2 hover:underline"
+                      className="ml-auto text-xs text-muted underline-offset-2 hover:underline"
                       onClick={() =>
                         update.mutate({
                           provider: integration.id,
@@ -123,7 +123,7 @@ export const ProviderCredentialsCard = ({
                   placeholder={fieldPlaceholder(field, secretsKeyConfigured)}
                   onChange={(event) => setDraft({ ...draft, [field.key]: event.target.value })}
                 />
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-muted">
                   {field.hint && <>{field.hint} </>}
                   Variable : <code>{field.envVar}</code>
                 </p>
@@ -132,7 +132,7 @@ export const ProviderCredentialsCard = ({
           })}
         </div>
 
-        {update.error && <p className="text-sm text-destructive">{update.error.message}</p>}
+        {update.error && <p className="text-sm text-bad">{update.error.message}</p>}
 
         {dirty && (
           <div className="flex gap-2">

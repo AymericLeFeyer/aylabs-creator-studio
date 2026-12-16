@@ -51,7 +51,7 @@ export const STATUS_HINTS: Record<ProductionStatus, string> = {
 
 /** Couleur de la pastille de statut, en variable CSS du thème. */
 export const STATUS_COLORS: Record<ProductionStatus, string> = {
-  idea: 'var(--muted-foreground)',
+  idea: 'var(--muted)',
   in_progress: 'var(--positive)',
   paused: 'var(--expense)',
   done: 'var(--in-kind)',

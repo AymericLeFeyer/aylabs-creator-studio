@@ -3,10 +3,10 @@ import {
   usePlanningSettings,
   useUpdatePlanningSettings,
 } from '../../../application/planning/usecases/usePlanning.ts';
-import { Button } from '../ui/button.tsx';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card.tsx';
-import { Input } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../vibe/card.tsx';
+import { Input } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
 
 /** Placeholder du champ de clé, selon d'où vient celle qui est en service. */
 const KEY_PLACEHOLDERS = {
@@ -87,9 +87,7 @@ export const TodoConnectionCard = () => {
             disabled={todo?.baseUrlFromEnv}
             onChange={(event) => setBaseUrl(event.target.value)}
           />
-          {todo?.baseUrlFromEnv && (
-            <p className="text-xs text-muted-foreground">Fournie par TODO_BASE_URL.</p>
-          )}
+          {todo?.baseUrlFromEnv && <p className="text-xs text-muted">Fournie par TODO_BASE_URL.</p>}
         </div>
 
         <div className="space-y-1.5">
@@ -103,7 +101,7 @@ export const TodoConnectionCard = () => {
             value={apiKey}
             onChange={(event) => setApiKey(event.target.value)}
           />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted">
             Todo → Réglages → Clés API. Laisse vide pour conserver celle qui est enregistrée.
           </p>
           {todo && !todo.secretsKeyConfigured && !keyFromEnv && (
@@ -122,7 +120,7 @@ export const TodoConnectionCard = () => {
             value={tagText}
             onChange={(event) => setTags(event.target.value)}
           />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted">
             Séparés par des virgules. Vide : toutes tes tâches datées.
           </p>
         </div>
@@ -149,7 +147,7 @@ export const TodoConnectionCard = () => {
         </div>
 
         {update.error && (
-          <p className="text-sm text-destructive">
+          <p className="text-sm text-bad">
             {update.error instanceof Error ? update.error.message : 'Enregistrement impossible'}
           </p>
         )}

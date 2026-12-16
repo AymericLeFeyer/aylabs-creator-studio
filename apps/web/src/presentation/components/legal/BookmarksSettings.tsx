@@ -8,10 +8,10 @@ import {
 } from '../../../application/legal/usecases/useLegal.ts';
 import type { LegalBookmark } from '../../../domain/legal/entities/Legal.ts';
 import { faviconOf, hostOf } from '../../../domain/legal/entities/Legal.ts';
-import { Button } from '../ui/button.tsx';
-import { Card, CardHeader, CardTitle } from '../ui/card.tsx';
-import { Input, Textarea } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card, CardHeader, CardTitle } from '../vibe/card.tsx';
+import { Input, Textarea } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
 import {
   Dialog,
   DialogContent,
@@ -19,8 +19,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table.tsx';
+} from '../vibe/dialog.tsx';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../vibe/table.tsx';
 
 const EMPTY = { label: '', url: '', description: '', imageUrl: '', color: '#64748b' };
 
@@ -109,7 +109,7 @@ export const BookmarksSettings = () => {
             <Star className="h-4 w-4" />
             Liens utiles
           </h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted">
             Affichés sur l'écran Légal, entre la fiche de la société et le tableau à cocher. L'ordre
             ci-dessous est celui des cartes.
           </p>
@@ -121,7 +121,7 @@ export const BookmarksSettings = () => {
       </div>
 
       {bookmarks.length === 0 ? (
-        <Card className="p-8 text-center text-sm text-muted-foreground">
+        <Card className="p-8 text-center text-sm text-muted">
           Aucun lien. Ajoute le portail Urssaf, celui des impôts, ta banque — ce que tu rouvres
           chaque mois pour faire tes démarches.
         </Card>
@@ -157,7 +157,7 @@ export const BookmarksSettings = () => {
                       {bookmark.label}
                     </span>
                   </TableCell>
-                  <TableCell className="max-w-[20rem] text-muted-foreground">
+                  <TableCell className="max-w-[20rem] text-muted">
                     <span className="line-clamp-1">{bookmark.description ?? '—'}</span>
                   </TableCell>
                   <TableCell>
@@ -165,7 +165,7 @@ export const BookmarksSettings = () => {
                       href={bookmark.url}
                       target="_blank"
                       rel="noreferrer noopener"
-                      className="flex items-center gap-1 text-muted-foreground hover:text-foreground hover:underline"
+                      className="flex items-center gap-1 text-muted hover:text-text hover:underline"
                     >
                       {hostOf(bookmark.url)}
                       <ExternalLink className="h-3 w-3" aria-hidden />
@@ -208,7 +208,7 @@ export const BookmarksSettings = () => {
                           }
                         }}
                       >
-                        <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                        <Trash2 className="h-3.5 w-3.5 text-bad" />
                         <span className="sr-only">Supprimer</span>
                       </Button>
                     </div>
@@ -262,7 +262,7 @@ export const BookmarksSettings = () => {
                 onChange={(event) => setForm((f) => ({ ...f, url: event.target.value }))}
                 required
               />
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted">
                 Le « https:// » est ajouté tout seul s'il manque.
               </p>
             </div>
@@ -285,13 +285,13 @@ export const BookmarksSettings = () => {
                 value={form.imageUrl}
                 onChange={(event) => setForm((f) => ({ ...f, imageUrl: event.target.value }))}
               />
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted">
                 Facultatif. Sans image, le favicon du site est tenté ; à défaut, l'initiale du nom
                 sur la couleur choisie.
               </p>
             </div>
 
-            {error && <p className="text-sm text-destructive">{error}</p>}
+            {error && <p className="text-sm text-bad">{error}</p>}
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>

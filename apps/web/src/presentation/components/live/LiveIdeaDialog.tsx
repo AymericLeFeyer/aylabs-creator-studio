@@ -4,9 +4,9 @@ import {
   useCreateLiveIdea,
   useUpdateLiveIdea,
 } from '../../../application/live/usecases/useLiveIdeas.ts';
-import { Button } from '../ui/button.tsx';
-import { Input, Textarea } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Input, Textarea } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
 import {
   Dialog,
   DialogContent,
@@ -14,7 +14,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../ui/dialog.tsx';
+} from '../vibe/dialog.tsx';
 
 /**
  * Noter ou corriger un direct à faire. Seul le titre est obligatoire : la date se pose
@@ -145,7 +145,7 @@ export const LiveIdeaDialog = ({
             />
           </div>
 
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error && <p className="text-sm text-bad">{error}</p>}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

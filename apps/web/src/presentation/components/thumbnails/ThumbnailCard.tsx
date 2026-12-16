@@ -7,7 +7,7 @@ import {
 import { thumbnailUrl, type Thumbnail } from '../../../domain/thumbnail/entities/Thumbnail.ts';
 import { cn } from '../../../shared/cn.ts';
 import { formatDateTime } from '../../../shared/format.ts';
-import { Button } from '../ui/button.tsx';
+import { Button } from '../vibe/button.tsx';
 import { THUMBNAIL_RATIO } from './thumbnailRatio.ts';
 
 const fileName = (thumbnail: Thumbnail): string => {
@@ -58,11 +58,11 @@ export const ThumbnailCard = ({
           className={cn(
             'w-full rounded-md border object-cover',
             THUMBNAIL_RATIO[thumbnail.format],
-            saved && variant === 'history' && 'ring-2 ring-primary',
+            saved && variant === 'history' && 'ring-2 ring-hud',
           )}
         />
         {saved && variant === 'history' && (
-          <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">
+          <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-hud px-2 py-0.5 text-xs font-medium text-bg">
             <BookmarkCheck className="h-3 w-3" />
             Enregistrée
           </span>
@@ -73,7 +73,7 @@ export const ThumbnailCard = ({
           {variant === 'history' && (
             <p className="truncate text-sm font-medium">{thumbnail.title ?? 'Sans vidéo'}</p>
           )}
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted">
             {thumbnail.format} ·{' '}
             {formatDateTime(
               variant === 'saved'
@@ -82,7 +82,7 @@ export const ThumbnailCard = ({
             )}
           </p>
           {thumbnail.prompt && (
-            <p className="truncate text-xs text-muted-foreground" title={thumbnail.prompt}>
+            <p className="truncate text-xs text-muted" title={thumbnail.prompt}>
               {thumbnail.prompt}
             </p>
           )}
@@ -147,7 +147,7 @@ export const ThumbnailCard = ({
         </Button>
       )}
       {(save.error ?? unsave.error) && (
-        <p className="text-xs text-destructive">{(save.error ?? unsave.error)?.message}</p>
+        <p className="text-xs text-bad">{(save.error ?? unsave.error)?.message}</p>
       )}
     </figure>
   );

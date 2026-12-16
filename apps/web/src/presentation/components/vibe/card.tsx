@@ -2,13 +2,10 @@ import * as React from 'react';
 import { cn } from '../../../shared/cn.ts';
 import { useWidgetOverrides } from '../../dashboard/widgetContext.ts';
 
+/** Le panneau de Vibe Design (`.panel`) : filet, équerres aux coins, fond translucide. */
 export const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div
-      ref={ref}
-      className={cn('rounded-xl border border-border bg-card text-card-foreground', className)}
-      {...props}
-    />
+    <div ref={ref} className={cn('panel text-text', className)} {...props} />
   ),
 );
 Card.displayName = 'Card';
@@ -43,19 +40,22 @@ export const CardTitle = React.forwardRef<HTMLDivElement, CardTitleProps>(
     return (
       <div
         ref={ref}
-        className={cn('font-semibold leading-none tracking-tight', className)}
+        className={cn(
+          'font-mono text-[11px] font-medium uppercase leading-tight tracking-[0.14em] text-text/80',
+          className,
+        )}
         {...props}
       >
         {Icon ? (
           <span className="flex items-center gap-2">
-            <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+            <Icon className="h-4 w-4 shrink-0 text-hud" aria-hidden />
             {title}
           </span>
         ) : (
           title
         )}
         {description && (
-          <span className="mt-1 block text-xs font-normal tracking-normal text-muted-foreground">
+          <span className="mt-1 block font-sans text-xs font-normal normal-case tracking-normal text-muted">
             {description}
           </span>
         )}
@@ -76,7 +76,7 @@ export const CardDescription = React.forwardRef<
 >(({ className, ...props }, ref) => {
   const overrides = useWidgetOverrides();
   if (overrides?.description != null) return null;
-  return <div ref={ref} className={cn('text-sm text-muted-foreground', className)} {...props} />;
+  return <div ref={ref} className={cn('text-sm text-muted', className)} {...props} />;
 });
 CardDescription.displayName = 'CardDescription';
 

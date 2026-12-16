@@ -17,7 +17,7 @@ export const DiscordSettingsPage = () => {
     <div className="space-y-4">
       <div>
         <h2 className="font-semibold">Discord</h2>
-        <p className="max-w-2xl text-sm text-muted-foreground">
+        <p className="max-w-2xl text-sm text-muted">
           Nombre de membres et de membres en ligne, lus depuis une invitation — sans bot ni jeton.
           Active la source et collecte-la depuis{' '}
           <Link to="/parametres?onglet=api" className="underline underline-offset-2">
@@ -31,7 +31,7 @@ export const DiscordSettingsPage = () => {
       <ProviderCredentialsCard provider="discord" />
 
       {discord?.configured && (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted">
           Le serveur est configuré : son tableau de bord est visible dans le menu, sous{' '}
           <Link to="/discord" className="underline underline-offset-2">
             Audience → Discord

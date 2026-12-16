@@ -6,10 +6,10 @@ import { useUpdateProduction } from '../../../application/production/usecases/us
 import { useThumbnails } from '../../../application/thumbnail/usecases/useThumbnails.ts';
 import { thumbnailUrl } from '../../../domain/thumbnail/entities/Thumbnail.ts';
 import { cn } from '../../../shared/cn.ts';
-import { Button } from '../ui/button.tsx';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card.tsx';
-import { Input } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card, CardContent, CardHeader, CardTitle } from '../vibe/card.tsx';
+import { Input } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
 
 const TITLE_MAX = 100;
 const VARIANTS = ['A', 'B', 'C'] as const;
@@ -74,12 +74,12 @@ export const AbTestCard = ({ production }: { production: Production }) => {
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           Trois variantes, une miniature par titre. Le titre A est celui du formulaire ci-dessus ;
           les miniatures se prennent parmi celles enregistrées pour cette vidéo.
         </p>
         {thumbnails.length === 0 && (
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted">
             Aucune miniature enregistrée pour l’instant.{' '}
             <Link
               to={`/miniatures?video=${production.id}`}
@@ -95,13 +95,13 @@ export const AbTestCard = ({ production }: { production: Production }) => {
             const chosen = test.thumbnailIds[index];
             const title = titleOf(index) ?? '';
             return (
-              <div key={variant} className="space-y-2 rounded-md border border-border p-3">
+              <div key={variant} className="space-y-2 rounded-md border border-line p-3">
                 <div className="flex items-baseline justify-between gap-2">
                   <Label htmlFor={`ab-title-${variant}`}>Variante {variant}</Label>
                   {index > 0 && (
                     <span
                       className={cn(
-                        'tabular text-xs text-muted-foreground',
+                        'tabular text-xs text-muted',
                         title.length > TITLE_MAX && 'font-medium text-[var(--negative)]',
                       )}
                     >
@@ -110,8 +110,8 @@ export const AbTestCard = ({ production }: { production: Production }) => {
                   )}
                 </div>
                 {index === 0 ? (
-                  <p className="rounded-md bg-muted/50 px-3 py-2 text-sm">
-                    {title || <span className="text-muted-foreground">Titre public vide</span>}
+                  <p className="rounded-md bg-panel-2/50 px-3 py-2 text-sm">
+                    {title || <span className="text-muted">Titre public vide</span>}
                   </p>
                 ) : (
                   <Input
@@ -121,11 +121,11 @@ export const AbTestCard = ({ production }: { production: Production }) => {
                     placeholder={`Titre ${variant}`}
                   />
                 )}
-                <div className="aspect-video overflow-hidden rounded-md bg-muted">
+                <div className="aspect-video overflow-hidden rounded-md bg-panel-2">
                   {chosen && thumbnails.some((t) => t.id === chosen) ? (
                     <img src={thumbnailUrl(chosen)} alt="" className="h-full w-full object-cover" />
                   ) : (
-                    <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
+                    <div className="flex h-full items-center justify-center text-xs text-muted">
                       Pas de miniature
                     </div>
                   )}
@@ -141,7 +141,7 @@ export const AbTestCard = ({ production }: { production: Production }) => {
                         }
                         className={cn(
                           'h-10 w-16 overflow-hidden rounded border-2 border-transparent',
-                          chosen === thumbnail.id && 'border-primary',
+                          chosen === thumbnail.id && 'border-hud',
                         )}
                       >
                         <img

@@ -16,8 +16,8 @@ import { SPONSORSHIP_STATUS_LABELS } from '../../../domain/sponsorship/entities/
 import { usePrivacy } from '../../hooks/usePrivacy.tsx';
 import { toIsoDate } from '../../../shared/format.ts';
 import { ChannelAvatar } from '../filters/ChannelAvatar.tsx';
-import { Button } from '../ui/button.tsx';
-import { Card, CardContent, CardHeader, CardDescription, CardTitle } from '../ui/card.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Card, CardContent, CardHeader, CardDescription, CardTitle } from '../vibe/card.tsx';
 import { cn } from '../../../shared/cn.ts';
 
 type Zoom = 'weeks' | 'month' | 'quarter';
@@ -395,11 +395,11 @@ export const ProductionGantt = ({ productions }: ProductionGanttProps) => {
           <CardTitle>Planning</CardTitle>
           {/* Descriptif, légende et période : au large seulement. Sur un téléphone ils
               repoussaient la grille sous le pli, et on vient y chercher les barres. */}
-          <CardDescription className="hidden text-sm text-muted-foreground lg:block">
+          <CardDescription className="hidden text-sm text-muted lg:block">
             Du début du travail à la date de sortie visée. La couleur est l'état, le logo la chaîne.
           </CardDescription>
           {/* Légende : la couleur ne se devine pas, et elle a changé de sens. */}
-          <div className="mt-1.5 hidden flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground lg:flex">
+          <div className="mt-1.5 hidden flex-wrap gap-x-3 gap-y-1 text-xs text-muted lg:flex">
             {PRODUCTION_STATUSES.map((status) => (
               <span key={status} className="flex items-center gap-1.5">
                 <span
@@ -412,7 +412,7 @@ export const ProductionGantt = ({ productions }: ProductionGanttProps) => {
             ))}
           </div>
         </div>
-        <div className="hidden items-center gap-1 rounded-lg bg-muted p-1 text-sm lg:flex">
+        <div className="hidden items-center gap-1 rounded-lg bg-panel-2 p-1 text-sm lg:flex">
           {(Object.keys(ZOOM) as Zoom[]).map((key) => (
             <button
               key={key}
@@ -420,9 +420,7 @@ export const ProductionGantt = ({ productions }: ProductionGanttProps) => {
               onClick={() => setZoom(key)}
               className={cn(
                 'rounded-md px-2.5 py-1 font-medium transition-colors',
-                zoom === key
-                  ? 'bg-background text-foreground shadow'
-                  : 'text-muted-foreground hover:text-foreground',
+                zoom === key ? 'bg-bg text-text shadow' : 'text-muted hover:text-text',
               )}
             >
               {ZOOM[key].label}
@@ -433,7 +431,7 @@ export const ProductionGantt = ({ productions }: ProductionGanttProps) => {
 
       <CardContent>
         {planned.length === 0 ? (
-          <p className="py-10 text-center text-sm text-muted-foreground">
+          <p className="py-10 text-center text-sm text-muted">
             Aucune vidéo datée sur cette période. Renseigne une date de sortie visée pour la voir
             apparaître ici.
           </p>
@@ -462,10 +460,10 @@ export const ProductionGantt = ({ productions }: ProductionGanttProps) => {
                     elles, il disparaissait précisément sur les vidéos en cours — celles
                     dont la barre couvre aujourd'hui. Les pastilles de créneau ont été
                     retirées : un point par créneau, sur une barre colorée, ne se lisait pas. */}
-                <div className="sticky top-0 z-40 flex bg-card">
+                <div className="sticky top-0 z-40 flex bg-panel">
                   <div
                     ref={titleRef}
-                    className="sticky left-0 z-50 w-36 shrink-0 border-r border-border bg-card lg:w-56"
+                    className="sticky left-0 z-50 w-36 shrink-0 border-r border-line bg-panel lg:w-56"
                   />
                   <div className="grid" style={gridStyle}>
                     {days.map((day) => {
@@ -477,8 +475,8 @@ export const ProductionGantt = ({ productions }: ProductionGanttProps) => {
                           className={cn(
                             'border-l pb-1 text-center text-[10px] leading-tight',
                             // Le lundi porte le même trait que les lignes du dessous.
-                            monday ? 'border-foreground/25' : 'border-border/60',
-                            weekend ? 'text-muted-foreground/50' : 'text-muted-foreground',
+                            monday ? 'border-text/25' : 'border-line/60',
+                            weekend ? 'text-muted/50' : 'text-muted',
                           )}
                         >
                           {monday || zoom === 'weeks' ? (
@@ -545,7 +543,7 @@ export const ProductionGantt = ({ productions }: ProductionGanttProps) => {
                       // quelle vidéo il s'agit sans suivre la ligne des yeux.
                       <div
                         key={production.id}
-                        className="group flex items-stretch rounded-sm transition-colors hover:bg-muted"
+                        className="group flex items-stretch rounded-sm transition-colors hover:bg-panel-2"
                       >
                         {/* Collée à gauche : en défilant vers le futur, on doit continuer
                             de savoir de quelle vidéo est la barre qu'on regarde. */}
@@ -556,11 +554,11 @@ export const ProductionGantt = ({ productions }: ProductionGanttProps) => {
                             // que la hauteur du texte, et le trait d'aujourd'hui comme les
                             // barres transparaissaient au-dessus et en dessous en défilant.
                             'sticky left-0 z-30 flex w-36 shrink-0 items-center self-stretch',
-                            'border-r border-border bg-card pr-3 text-sm hover:underline lg:w-56',
+                            'border-r border-line bg-panel pr-3 text-sm hover:underline lg:w-56',
                             // Opaque, comme le fond de ligne : la colonne est collante et
                             // les barres défilent dessous.
-                            'transition-colors group-hover:bg-muted group-hover:font-medium',
-                            done && 'text-muted-foreground',
+                            'transition-colors group-hover:bg-panel-2 group-hover:font-medium',
+                            done && 'text-muted',
                           )}
                           title={production.title}
                         >
@@ -574,7 +572,7 @@ export const ProductionGantt = ({ productions }: ProductionGanttProps) => {
                             <span
                               key={index}
                               aria-hidden
-                              className="pointer-events-none absolute inset-y-0 w-px bg-foreground/25"
+                              className="pointer-events-none absolute inset-y-0 w-px bg-text/25"
                               style={{ left: index * cell }}
                             />
                           ))}
@@ -610,9 +608,9 @@ export const ProductionGantt = ({ productions }: ProductionGanttProps) => {
                                 }
                               }}
                               className={cn(
-                                'group/bar relative flex w-full items-center gap-1 overflow-hidden rounded px-1 text-[11px] font-medium transition-shadow group-hover:shadow-[0_0_0_2px_var(--foreground)]',
+                                'group/bar relative flex w-full items-center gap-1 overflow-hidden rounded px-1 text-[11px] font-medium transition-shadow group-hover:shadow-[0_0_0_2px_var(--text)]',
                                 dragging?.moved
-                                  ? 'cursor-grabbing shadow-[0_0_0_2px_var(--foreground)]'
+                                  ? 'cursor-grabbing shadow-[0_0_0_2px_var(--text)]'
                                   : 'cursor-grab',
                               )}
                               style={{
@@ -699,7 +697,7 @@ export const ProductionGantt = ({ productions }: ProductionGanttProps) => {
                               aria-hidden
                               className={cn(
                                 'pointer-events-none absolute top-1/2 -translate-y-1/2 whitespace-nowrap text-[11px] font-medium',
-                                done ? 'text-muted-foreground' : 'text-foreground',
+                                done ? 'text-muted' : 'text-text',
                               )}
                               style={{
                                 left: labelLeft,
@@ -721,7 +719,7 @@ export const ProductionGantt = ({ productions }: ProductionGanttProps) => {
               <Button
                 variant="ghost"
                 size="sm"
-                className="mt-2 w-full text-muted-foreground"
+                className="mt-2 w-full text-muted"
                 onClick={() => setExpanded((value) => !value)}
               >
                 {expanded ? (

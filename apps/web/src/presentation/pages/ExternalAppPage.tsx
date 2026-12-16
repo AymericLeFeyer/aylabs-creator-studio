@@ -4,8 +4,8 @@ import { AppWindow, ExternalLink, RotateCw, Settings } from 'lucide-react';
 import { useExternalApps } from '../../application/externalApp/usecases/useExternalApps.ts';
 import { resolveFrameUrl } from '../../domain/externalApp/entities/ExternalApp.ts';
 import { AppBarActions } from '../hooks/useAppBar.tsx';
-import { Button } from '../components/ui/button.tsx';
-import { Card } from '../components/ui/card.tsx';
+import { Button } from '../components/vibe/button.tsx';
+import { Card } from '../components/vibe/card.tsx';
 
 const SETTINGS = '/parametres?onglet=applications';
 
@@ -35,18 +35,18 @@ export const ExternalAppPage = () => {
   // `contentWindow` étant d'une autre origine.
   const [reloadKey, setReloadKey] = useState(0);
 
-  if (isLoading) return <p className="text-sm text-muted-foreground">Chargement…</p>;
+  if (isLoading) return <p className="text-sm text-muted">Chargement…</p>;
 
   const frameUrl = app ? resolveFrameUrl(app) : null;
 
   if (!app || !frameUrl) {
     return (
       <Card className="space-y-3 p-6 text-center">
-        <AppWindow className="mx-auto h-8 w-8 text-muted-foreground" />
+        <AppWindow className="mx-auto h-8 w-8 text-muted" />
         <p className="text-sm font-medium">
           {app ? `« ${app.name} » n’a aucune adresse à ouvrir` : 'Application introuvable'}
         </p>
-        <p className="mx-auto max-w-lg text-sm text-muted-foreground">
+        <p className="mx-auto max-w-lg text-sm text-muted">
           {app?.kind === 'todo'
             ? 'Renseigne l’adresse de l’app, ou connecte Todo : son adresse sert alors ici aussi.'
             : 'Elle a peut-être été supprimée. Les applications se gèrent dans les paramètres.'}
@@ -86,7 +86,7 @@ export const ExternalAppPage = () => {
       <AppBarActions>{actions(true)}</AppBarActions>
 
       <div className="hidden items-center justify-between gap-3 lg:flex">
-        <h1 className="truncate text-lg font-semibold">{app.name}</h1>
+        <h1 className="truncate text-2xl font-semibold md:text-3xl">{app.name}</h1>
         <div className="flex items-center gap-1">{actions(false)}</div>
       </div>
 
@@ -99,8 +99,8 @@ export const ExternalAppPage = () => {
         src={frameUrl}
         title={app.name}
         allow="clipboard-read; clipboard-write; fullscreen"
-        className={`-mx-3 min-h-0 w-[calc(100%+1.5rem)] flex-1 bg-background sm:-mx-5 sm:w-[calc(100%+2.5rem)] lg:mx-0 lg:w-full ${
-          app.kind === 'todo' ? 'lg:rounded-xl' : 'border-y border-border lg:rounded-xl lg:border'
+        className={`-mx-3 min-h-0 w-[calc(100%+1.5rem)] flex-1 bg-bg sm:-mx-5 sm:w-[calc(100%+2.5rem)] lg:mx-0 lg:w-full ${
+          app.kind === 'todo' ? 'lg:rounded-xl' : 'border-y border-line lg:rounded-xl lg:border'
         }`}
       />
     </div>

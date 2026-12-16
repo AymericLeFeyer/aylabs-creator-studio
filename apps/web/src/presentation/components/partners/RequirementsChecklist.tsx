@@ -8,9 +8,9 @@ import {
 import type { SponsorshipRequirement } from '../../../domain/sponsorship/entities/Sponsorship.ts';
 import { requirementProgress } from '../../../domain/sponsorship/entities/Sponsorship.ts';
 import { formatDate } from '../../../shared/format.ts';
-import { Button } from '../ui/button.tsx';
-import { Checkbox } from '../ui/checkbox.tsx';
-import { Input } from '../ui/input.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Checkbox } from '../vibe/checkbox.tsx';
+import { Input } from '../vibe/input.tsx';
 import { cn } from '../../../shared/cn.ts';
 
 /**
@@ -52,9 +52,9 @@ export const RequirementsChecklist = ({
   };
 
   return (
-    <section className="rounded-lg border border-border bg-muted/30 p-3">
+    <section className="rounded-lg border border-line bg-panel-2/30 p-3">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <h3 className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted">
           <ClapperboardIcon className="h-3.5 w-3.5" aria-hidden />
           Plans exigés par la marque
         </h3>
@@ -71,7 +71,7 @@ export const RequirementsChecklist = ({
       </div>
 
       {requirements.length === 0 ? (
-        <p className="mb-2 text-xs text-muted-foreground">
+        <p className="mb-2 text-xs text-muted">
           Rien d'exigé pour l'instant. Note ici ce que la marque veut voir à l'image : un plan
           produit en main, une macro du logo, le code promo à l'oral…
         </p>
@@ -95,7 +95,7 @@ export const RequirementsChecklist = ({
                 htmlFor={`req-${requirement.id}`}
                 className={cn(
                   'min-w-0 flex-1 cursor-pointer text-sm leading-snug',
-                  requirement.done && 'text-muted-foreground line-through',
+                  requirement.done && 'text-muted line-through',
                 )}
               >
                 {requirement.label}
@@ -110,7 +110,7 @@ export const RequirementsChecklist = ({
               <button
                 type="button"
                 title="Retirer ce plan"
-                className="shrink-0 text-muted-foreground opacity-0 transition-opacity hover:text-destructive focus:opacity-100 group-hover:opacity-100"
+                className="shrink-0 text-muted opacity-0 transition-opacity hover:text-bad focus:opacity-100 group-hover:opacity-100"
                 onClick={() => remove.mutate({ sponsorshipId, id: requirement.id })}
               >
                 <Trash2 className="h-3.5 w-3.5" />

@@ -7,9 +7,9 @@ import {
 } from '../../../domain/ai/entities/Ai.ts';
 import { cn } from '../../../shared/cn.ts';
 import { formatDate } from '../../../shared/format.ts';
-import { Button } from '../ui/button.tsx';
-import { Input } from '../ui/input.tsx';
-import { Label } from '../ui/label.tsx';
+import { Button } from '../vibe/button.tsx';
+import { Input } from '../vibe/input.tsx';
+import { Label } from '../vibe/label.tsx';
 
 /** Ce qu'il reste : la dépense réelle d'OpenAI (clé admin) quand elle est lisible, sinon l'estimation. */
 const useRemaining = (view: AiProviderView) => {
@@ -34,24 +34,22 @@ export const CreditGauge = ({ view }: { view: AiProviderView }) => {
   return (
     <div className="space-y-2">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          Crédits
-        </span>
+        <span className="text-xs font-medium uppercase tracking-wide text-muted">Crédits</span>
         {known ? (
           <span
             className={cn(
               'tabular text-lg font-semibold',
               credit.low && 'text-[var(--expense)]',
-              credit.exhausted && 'text-destructive',
+              credit.exhausted && 'text-bad',
             )}
           >
             ≈ {formatDollars(remaining)}
           </span>
         ) : (
-          <span className="text-sm text-muted-foreground">Aucun solde noté</span>
+          <span className="text-sm text-muted">Aucun solde noté</span>
         )}
       </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+      <div className="h-1.5 overflow-hidden rounded-full bg-panel-2">
         <div
           className={cn(
             'h-full rounded-full transition-all',
@@ -60,7 +58,7 @@ export const CreditGauge = ({ view }: { view: AiProviderView }) => {
           style={{ width: `${Math.round(share * 100)}%` }}
         />
       </div>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted">
         {credit.exhausted
           ? 'L’API a répondu que le solde était épuisé : recharge-le, puis note le nouveau montant.'
           : credit.unpriced && !real
@@ -109,12 +107,12 @@ export const CreditNoteForm = ({ view }: { view: AiProviderView }) => {
           href={AI_PROVIDERS[view.provider].billingUrl}
           target="_blank"
           rel="noreferrer noopener"
-          className="text-xs text-muted-foreground underline-offset-2 hover:underline"
+          className="text-xs text-muted underline-offset-2 hover:underline"
         >
           Page de facturation
         </a>
       </div>
-      {update.error && <p className="text-sm text-destructive">{update.error.message}</p>}
+      {update.error && <p className="text-sm text-bad">{update.error.message}</p>}
     </div>
   );
 };
