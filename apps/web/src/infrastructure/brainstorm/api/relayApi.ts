@@ -19,7 +19,7 @@ export type RelayEvent =
   | { type: 'error'; message: string }
   | { type: 'done' };
 
-type JobType = 'state' | 'chat' | 'stop' | 'reset' | 'transcribe' | 'reference';
+type JobType = 'state' | 'chat' | 'stop' | 'reset' | 'transcribe' | 'reference' | 'angles';
 
 const call = (
   type: JobType,
@@ -51,6 +51,9 @@ export const relayApi = {
   /** Ajoute un lien ou un nom à `references.md`, sans attendre Claude (il le lit au tour suivant). */
   addReference: (production: BrainstormProduction, ref: string, note: string) =>
     callFor<BrainstormBoard>('reference', { production, ref, note }, 'board'),
+  /** Claude pose les angles de tournage du studio sur script.md (balises `{{Angle}}`). */
+  angles: (production: BrainstormProduction) =>
+    callFor<BrainstormBoard>('angles', { production }, 'board'),
   /** Un tour de conversation, rendu événement par événement. */
   chat: (
     production: BrainstormProduction,

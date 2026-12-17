@@ -14,6 +14,7 @@ import {
   Send,
   Square,
   Upload,
+  Video,
   X,
 } from 'lucide-react';
 import {
@@ -26,9 +27,11 @@ import {
 } from '../../application/brainstorm/usecases/useBrainstorm.ts';
 import { relayApi } from '../../infrastructure/brainstorm/api/relayApi.ts';
 import {
+  applyShotAngles,
   paragraphPerLine,
   type BrainstormProduction,
 } from '../../domain/brainstorm/entities/Brainstorm.ts';
+import { useProductionShotAngles } from '../../application/script/usecases/useScript.ts';
 import { scriptStats, toEditorHtml } from '../../domain/production/services/script.ts';
 import { useVoiceRecorder } from '../hooks/useVoiceRecorder.ts';
 import { Button } from '../components/vibe/button.tsx';
@@ -104,6 +107,9 @@ export const BrainstormPage = () => {
   const [refInput, setRefInput] = useState('');
   const [refNote, setRefNote] = useState('');
   const [addingRef, setAddingRef] = useState(false);
+  const [anglesBusy, setAnglesBusy] = useState(false);
+  const [anglesError, setAnglesError] = useState<string | null>(null);
+  const shotAngles = useProductionShotAngles(id);
   const [tab, setTab] = useState<BoardTab>('brainstorm.md');
   const [flash, setFlash] = useState<BoardTab | null>(null);
   const [sent, setSent] = useState(false);
@@ -227,11 +233,29 @@ export const BrainstormPage = () => {
 
   const script = chat.board['script.md'];
   const refCount = (chat.board['references.md'].match(/^## /gm) ?? []).length;
-  const scriptHtml = useMemo(() => toEditorHtml(paragraphPerLine(script)), [script]);
-  const boardHtml = useMemo(
-    () => externalLinks(toEditorHtml(paragraphPerLine(chat.board[tab]))),
-    [chat.board, tab],
+  const angleRefs = useMemo(() => shotAngles.data ?? [], [shotAngles.data]);
+  const scriptHtml = useMemo(
+    () => applyShotAngles(toEditorHtml(paragraphPerLine(script)), angleRefs),
+    [script, angleRefs],
   );
+  const boardHtml = useMemo(
+    () =>
+      applyShotAngles(externalLinks(toEditorHtml(paragraphPerLine(chat.board[tab]))), angleRefs),
+    [chat.board, tab, angleRefs],
+  );
+  const hasAngles = /\{\{[^{}\n]*\}\}/.test(script);
+
+  const generateAngles = async () => {
+    setAnglesError(null);
+    setAnglesBusy(true);
+    try {
+      await chat.generateAngles();
+    } catch (e) {
+      setAnglesError((e as Error).message);
+    } finally {
+      setAnglesBusy(false);
+    }
+  };
 
   const sendToStudio = async () => {
     if (!production || !script.trim()) return;
@@ -554,6 +578,33 @@ export const BrainstormPage = () => {
             )}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
+            {tab === 'script.md' && script.trim() && (
+              <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-3 border-b border-line px-5 py-3 sm:px-8">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!relayUp || chat.busy || anglesBusy}
+                  onClick={() => void generateAngles()}
+                >
+                  {anglesBusy ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Video className="h-4 w-4" />
+                  )}
+                  {anglesBusy
+                    ? 'Claude pose les angles…'
+                    : hasAngles
+                      ? 'Regénérer les angles'
+                      : 'Générer les angles de vue'}
+                </Button>
+                <p className="min-w-0 flex-1 text-xs text-faint">
+                  {anglesError ??
+                    (hasAngles
+                      ? 'Les angles partent avec le script dans le studio ; tu les retouches là-bas.'
+                      : 'Décor AyLabs, Bibliothèque, Bureau… d’après tes habitudes. Le texte ne bouge pas.')}
+                </p>
+              </div>
+            )}
             {tab === 'references.md' && (
               <form
                 onSubmit={(event) => void addReference(event)}

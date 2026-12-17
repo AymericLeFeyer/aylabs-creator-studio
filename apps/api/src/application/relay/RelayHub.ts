@@ -15,7 +15,8 @@ import { randomUUID } from 'node:crypto';
  * relais à la fois — le dernier connecté remplace le précédent.
  */
 
-export type RelayJobType = 'state' | 'chat' | 'stop' | 'reset' | 'transcribe' | 'reference';
+export type RelayJobType =
+  'state' | 'chat' | 'stop' | 'reset' | 'transcribe' | 'reference' | 'angles';
 
 export interface RelayEvent {
   event: string;

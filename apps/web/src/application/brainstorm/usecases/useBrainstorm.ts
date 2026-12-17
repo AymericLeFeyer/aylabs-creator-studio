@@ -140,6 +140,11 @@ export const useBrainstorm = (production: BrainstormProduction | null, relayUp: 
     [production],
   );
 
+  const generateAngles = useCallback(async () => {
+    if (!production) return;
+    setBoard(withDefaults(await relayApi.angles(production)));
+  }, [production]);
+
   const stop = useCallback(() => {
     if (id) void relayApi.stop(id);
   }, [id]);
@@ -150,5 +155,17 @@ export const useBrainstorm = (production: BrainstormProduction | null, relayUp: 
     setMessages([]);
   }, [id]);
 
-  return { messages, board, busy, activity, error, loaded, send, stop, reset, addReference };
+  return {
+    messages,
+    board,
+    busy,
+    activity,
+    error,
+    loaded,
+    send,
+    stop,
+    reset,
+    addReference,
+    generateAngles,
+  };
 };

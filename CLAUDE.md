@@ -1034,8 +1034,17 @@ pendant qu'on parle (`brainstorm.md` : promesse, hook, vécu, ce dont on ne parl
 vérifier, plan ; puis `script.md` ; et `references.md`, les liens et noms qu'Aymeric ajoute
 dans l'onglet **Références** — travail `reference`, écrit tout de suite par le relais avec une
 ligne `_à lire_`, que Claude remplace au tour suivant par ce qu'il a lu de la page). **Envoyer au studio** convertit `script.md`
-(`paragraphPerLine` puis `toEditorHtml`) et l'écrit dans `productions.script` par
+(`paragraphPerLine`, `toEditorHtml` puis `applyShotAngles`) et l'écrit dans `productions.script` par
 `useUpdateProduction`, après confirmation.
+
+**Angles de tournage.** Le relais met les angles de la vidéo (`/api/productions/:id/shot-angles`)
+dans le prompt de chaque tour : le plan et le script parlent des vrais angles. Dans `script.md`,
+un angle s'écrit `{{Nom exact}}` et vaut jusqu'à la balise suivante ; `applyShotAngles` en fait
+les marques `shotAngle` de l'éditeur (libellé + couleur), à l'affichage comme à l'envoi. Le
+bouton **Générer les angles de vue** de l'onglet Script lance le travail `angles` : Claude
+(sans outils) rend le script balisé, et le relais ne l'écrit que si, balises retirées, le texte
+est identique et que tous les noms existent dans le studio. Un `ping` toutes les 45 s évite
+l'abandon à 5 min.
 
 **Le travail se fait sur le Mac d'Aymeric**, pas dans l'API : le relais
 `~/Git/aylabs-scripts/relay/server.mjs` (Node sans dépendance, agent launchd) lance Claude Code
@@ -1054,7 +1063,7 @@ téléphone ne le pourrait pas. Ainsi la page marche partout où le Mac est allu
 | `GET /api/relay/connect`               | relais, clé `mcp` | Flux SSE permanent : le studio y pousse des **travaux** (`job`). Infos dans `X-Relay-Info`                                                 |
 | `POST /api/relay/jobs/:id/events`      | relais, clé `mcp` | `{ events: [{ event, data }] }`, par paquets ; `end` clôt le travail. 410 s'il n'existe plus                                               |
 | `GET /api/relay/status`                | page              | `{ connected, since, lastSeenAt, info }`                                                                                                   |
-| `POST /api/relay/call`                 | page              | `{ type: state\|chat\|stop\|reset\|transcribe\|reference, payload }` → flux SSE des événements du travail. 503 `RELAY_OFFLINE` sans relais |
+| `POST /api/relay/call`                 | page              | `{ type: state\|chat\|stop\|reset\|transcribe\|reference\|angles, payload }` → flux SSE des événements du travail. 503 `RELAY_OFFLINE` sans relais |
 
 - La clé est de portée `mcp` (même assistant, mêmes droits que le MCP) : pas de nouvelle portée
   ni de migration. Elle vit dans `aylabs-scripts/.env` (`STUDIO_RELAY_KEY`), non versionné.
