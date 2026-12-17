@@ -5,10 +5,12 @@
  * vidéo, côté Mac. Seul le script final rejoint la production, par le bouton d'envoi.
  */
 
-/** Les deux fichiers que Claude tient à jour pendant la discussion. */
+/** Les fichiers que Claude tient à jour pendant la discussion. */
 export interface BrainstormBoard {
   'brainstorm.md': string;
   'script.md': string;
+  /** Liens et noms donnés par Aymeric (onglet Références), lus et résumés par Claude. */
+  'references.md': string;
 }
 
 export interface BrainstormMessage {
@@ -43,7 +45,17 @@ export interface BrainstormProduction {
   format: string;
 }
 
-export const EMPTY_BOARD: BrainstormBoard = { 'brainstorm.md': '', 'script.md': '' };
+export const EMPTY_BOARD: BrainstormBoard = {
+  'brainstorm.md': '',
+  'script.md': '',
+  'references.md': '',
+};
+
+/** Un relais plus ancien ne renvoie pas tous les fichiers : on complète. */
+export const withDefaults = (board: Partial<BrainstormBoard> | undefined): BrainstormBoard => ({
+  ...EMPTY_BOARD,
+  ...board,
+});
 
 /**
  * Dans l'éditeur du studio, une ligne est un paragraphe. En markdown, deux lignes qui se

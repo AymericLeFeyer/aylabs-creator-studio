@@ -6,6 +6,8 @@ import {
   FileText,
   Keyboard,
   Lightbulb,
+  Link2,
+  Plus,
   Loader2,
   Mic,
   RotateCcw,
@@ -33,7 +35,13 @@ import { Button } from '../components/vibe/button.tsx';
 import { Card } from '../components/vibe/card.tsx';
 import { cn } from '../../shared/cn.ts';
 
-type BoardTab = 'brainstorm.md' | 'script.md';
+type BoardTab = 'brainstorm.md' | 'script.md' | 'references.md';
+
+const draftKey = (id: string | undefined) => `brainstorm:draft:${id ?? ''}`;
+
+/** Les liens des références s'ouvrent dans un nouvel onglet, pas à la place de la page. */
+const externalLinks = (html: string) =>
+  html.replace(/<a href="(https?:[^"]+)"/g, '<a target="_blank" rel="noreferrer" href="$1"');
 
 const formatDate = (iso: string | null) =>
   iso
@@ -72,11 +80,30 @@ export const BrainstormPage = () => {
     [production],
   );
   const chat = useBrainstorm(target, relayUp);
-  const voice = useVoiceRecorder();
+  // Les morceaux de la dictée déjà envoyés à Whisper pendant qu'on parle, dans l'ordre.
+  const segments = useRef<Promise<string>[]>([]);
+  const [segmentsDone, setSegmentsDone] = useState(0);
+  const onSegment = useCallback((segment: { audio: string; mime: string }) => {
+    const job = relayApi.transcribe(segment.audio, segment.mime).then(({ text }) => {
+      setSegmentsDone((n) => n + 1);
+      return text;
+    });
+    job.catch(() => undefined); // l'erreur est traitée à l'arrêt
+    segments.current.push(job);
+  }, []);
+  const voice = useVoiceRecorder(onSegment);
   const [transcribing, setTranscribing] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
 
-  const [draft, setDraft] = useState('');
+  // Le brouillon survit à un rechargement ou à un départ de la page (gardé sur l'appareil).
+  const [draft, setDraft] = useState(() => localStorage.getItem(draftKey(id)) ?? '');
+  useEffect(() => {
+    if (draft) localStorage.setItem(draftKey(id), draft);
+    else localStorage.removeItem(draftKey(id));
+  }, [draft, id]);
+  const [refInput, setRefInput] = useState('');
+  const [refNote, setRefNote] = useState('');
+  const [addingRef, setAddingRef] = useState(false);
   const [tab, setTab] = useState<BoardTab>('brainstorm.md');
   const [flash, setFlash] = useState<BoardTab | null>(null);
   const [sent, setSent] = useState(false);
@@ -92,7 +119,9 @@ export const BrainstormPage = () => {
     const before = previousBoard.current;
     previousBoard.current = chat.board;
     if (!chat.loaded) return;
-    if (chat.board['script.md'] !== before['script.md'] && chat.board['script.md']) {
+    if (chat.board['references.md'] !== before['references.md'] && before['references.md']) {
+      setFlash('references.md');
+    } else if (chat.board['script.md'] !== before['script.md'] && chat.board['script.md']) {
       if (!before['script.md']) setTab('script.md');
       setFlash('script.md');
       setSent(false);
@@ -126,24 +155,60 @@ export const BrainstormPage = () => {
   const toggleMic = useCallback(async () => {
     if (transcribing) return;
     if (!voice.recording) {
+      segments.current = [];
+      setSegmentsDone(0);
       void voice.start();
       return;
     }
     const recording = await voice.stop();
-    if (!recording || recording.seconds < 0.5) return;
+    const jobs = segments.current;
+    segments.current = [];
+    if (recording && recording.seconds >= 0.5)
+      jobs.push(relayApi.transcribe(recording.audio, recording.mime).then(({ text }) => text));
+    if (!jobs.length) return;
     setVoiceError(null);
     setTranscribing(true);
     try {
-      const { text } = await relayApi.transcribe(recording.audio, recording.mime);
-      const message = [draft.trim(), text.trim()].filter(Boolean).join(' ');
-      if (!text.trim()) setVoiceError('Je n’ai rien entendu dans cet enregistrement.');
+      // Les morceaux faits pendant qu'on parlait sont déjà prêts : il ne reste que le dernier.
+      const results = await Promise.allSettled(jobs);
+      const texts = results.map((r) => (r.status === 'fulfilled' ? r.value.trim() : ''));
+      const failed = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
+      const text = texts.filter(Boolean).join(' ');
+      const message = [draft.trim(), text].filter(Boolean).join(' ');
+      if (failed) {
+        // Un trou dans la dictée : on ne l'envoie pas tel quel, il reste dans la zone à relire.
+        setDraft(message);
+        setVoiceError(
+          `Un morceau n’a pas pu être transcrit (${(failed.reason as Error).message}). Le reste est dans la zone de texte.`,
+        );
+      } else if (!text) setVoiceError('Je n’ai rien entendu dans cet enregistrement.');
       else submit(message);
+    } finally {
+      setTranscribing(false);
+      setSegmentsDone(0);
+    }
+  }, [voice, transcribing, draft, submit]);
+
+  const cancelVoice = useCallback(() => {
+    segments.current = [];
+    setSegmentsDone(0);
+    voice.cancel();
+  }, [voice]);
+
+  const addReference = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!refInput.trim()) return;
+    setAddingRef(true);
+    try {
+      await chat.addReference(refInput, refNote);
+      setRefInput('');
+      setRefNote('');
     } catch (e) {
       setVoiceError((e as Error).message);
     } finally {
-      setTranscribing(false);
+      setAddingRef(false);
     }
-  }, [voice, transcribing, draft, submit]);
+  };
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -153,17 +218,18 @@ export const BrainstormPage = () => {
         if (!event.repeat) void toggleMic();
       } else if (event.key === 'Escape' && voice.recording) {
         event.preventDefault();
-        voice.cancel();
+        cancelVoice();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [toggleMic, voice, relayUp]);
+  }, [toggleMic, cancelVoice, voice, relayUp]);
 
   const script = chat.board['script.md'];
+  const refCount = (chat.board['references.md'].match(/^## /gm) ?? []).length;
   const scriptHtml = useMemo(() => toEditorHtml(paragraphPerLine(script)), [script]);
   const boardHtml = useMemo(
-    () => toEditorHtml(paragraphPerLine(chat.board[tab])),
+    () => externalLinks(toEditorHtml(paragraphPerLine(chat.board[tab]))),
     [chat.board, tab],
   );
 
@@ -348,7 +414,15 @@ export const BrainstormPage = () => {
                         />
                       ))}
                     </span>
-                    <span className="text-muted">J'écoute</span>
+                    <span className="text-muted">
+                      J'écoute
+                      {segmentsDone > 0 && (
+                        <span className="ml-1.5 text-xs text-faint">
+                          · {segmentsDone} morceau{segmentsDone > 1 ? 'x' : ''} déjà transcrit
+                          {segmentsDone > 1 ? 's' : ''}
+                        </span>
+                      )}
+                    </span>
                   </>
                 )}
               </div>
@@ -416,7 +490,7 @@ export const BrainstormPage = () => {
                 )}
               </div>
               {voice.recording ? (
-                <Button variant="ghost" size="icon" onClick={voice.cancel} aria-label="Annuler">
+                <Button variant="ghost" size="icon" onClick={cancelVoice} aria-label="Annuler">
                   <X className="h-4 w-4" />
                 </Button>
               ) : chat.busy ? (
@@ -446,6 +520,7 @@ export const BrainstormPage = () => {
               [
                 ['brainstorm.md', 'Brainstorm', Lightbulb],
                 ['script.md', 'Script', FileText],
+                ['references.md', 'Références', Link2],
               ] as const
             ).map(([key, label, Icon]) => (
               <button
@@ -463,15 +538,59 @@ export const BrainstormPage = () => {
                 {key === 'script.md' && script && (
                   <span className="text-xs text-faint">{wordsOf(scriptHtml)} mots</span>
                 )}
+                {key === 'references.md' && refCount > 0 && (
+                  <span className="text-xs text-faint">{refCount}</span>
+                )}
               </button>
             ))}
             {flash && (
               <span className="ml-auto text-xs text-hud">
-                {flash === 'script.md' ? 'Script mis à jour' : 'Tableau mis à jour'}
+                {flash === 'script.md'
+                  ? 'Script mis à jour'
+                  : flash === 'references.md'
+                    ? 'Références mises à jour'
+                    : 'Tableau mis à jour'}
               </span>
             )}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
+            {tab === 'references.md' && (
+              <form
+                onSubmit={(event) => void addReference(event)}
+                className="mx-auto flex max-w-3xl flex-col gap-2 border-b border-line px-5 py-4 sm:px-8"
+              >
+                <div className="flex gap-2">
+                  <input
+                    value={refInput}
+                    onChange={(event) => setRefInput(event.target.value)}
+                    placeholder="Un lien (fiche produit, article, vidéo…) ou un nom"
+                    className="min-w-0 flex-1 rounded-lg border border-line bg-panel px-3 py-2 text-sm placeholder:text-faint focus:outline-none focus:ring-2 focus:ring-hud/30"
+                  />
+                  <Button
+                    type="submit"
+                    size="sm"
+                    disabled={!refInput.trim() || !relayUp || addingRef}
+                  >
+                    {addingRef ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Plus className="h-4 w-4" />
+                    )}
+                    Ajouter
+                  </Button>
+                </div>
+                <input
+                  value={refNote}
+                  onChange={(event) => setRefNote(event.target.value)}
+                  placeholder="Pourquoi (facultatif) : le prix, le test qui m'a marqué…"
+                  className="rounded-lg border border-line bg-panel px-3 py-2 text-sm placeholder:text-faint focus:outline-none focus:ring-2 focus:ring-hud/30"
+                />
+                <p className="text-xs text-faint">
+                  Claude lit chaque lien au prochain message et en garde l’essentiel ici. Les
+                  produits ou sites que tu cites à l’oral s’ajoutent aussi.
+                </p>
+              </form>
+            )}
             {boardHtml ? (
               <div
                 className="prose-script prose-hud mx-auto max-w-3xl px-5 py-6 sm:px-8"
@@ -482,7 +601,9 @@ export const BrainstormPage = () => {
               <div className="flex h-full items-center justify-center p-8 text-center text-sm text-muted">
                 {tab === 'script.md'
                   ? 'Le script s’écrira ici une fois le plan validé.'
-                  : 'Promesse, hook, vécu, ce dont on ne parle pas, le plan… tout s’affiche ici pendant qu’on parle.'}
+                  : tab === 'references.md'
+                    ? 'Aucune référence pour l’instant.'
+                    : 'Promesse, hook, vécu, ce dont on ne parle pas, le plan… tout s’affiche ici pendant qu’on parle.'}
               </div>
             )}
           </div>

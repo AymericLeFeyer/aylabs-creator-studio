@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { relayApi } from '../../../infrastructure/brainstorm/api/relayApi.ts';
 import {
   EMPTY_BOARD,
+  withDefaults,
   type BrainstormBoard,
   type BrainstormMessage,
   type BrainstormProduction,
@@ -38,7 +39,7 @@ export const useBrainstorm = (production: BrainstormProduction | null, relayUp: 
       id
         ? relayApi.state(id).then((state) => {
             setMessages(state.history);
-            setBoard(state.board);
+            setBoard(withDefaults(state.board));
             setBusy(state.busy);
             setLoaded(true);
           })
@@ -52,12 +53,24 @@ export const useBrainstorm = (production: BrainstormProduction | null, relayUp: 
       .state(id)
       .then((state) => {
         setMessages(state.history);
-        setBoard(state.board);
+        setBoard(withDefaults(state.board));
         setBusy(state.busy);
         setLoaded(true);
       })
       .catch((e: Error) => setError(e.message));
   }, [relayUp, id]);
+
+  // Retour sur la page (onglet repris, téléphone rallumé) : on relit l'état du Mac, où la
+  // conversation a pu avancer sans nous.
+  useEffect(() => {
+    if (!relayUp || !id) return;
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && !abort.current)
+        void load().catch(() => undefined);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [relayUp, id, load]);
 
   // Un tour lancé depuis un autre onglet (ou avant un rechargement) : on attend qu'il finisse.
   useEffect(() => {
@@ -94,7 +107,7 @@ export const useBrainstorm = (production: BrainstormProduction | null, relayUp: 
                 return next;
               });
             } else if (event.type === 'tool') setActivity(event.label);
-            else if (event.type === 'board') setBoard(event.board);
+            else if (event.type === 'board') setBoard(withDefaults(event.board));
             else if (event.type === 'error') setError(event.message);
           },
           controller.signal,
@@ -102,6 +115,9 @@ export const useBrainstorm = (production: BrainstormProduction | null, relayUp: 
       } catch (e) {
         if ((e as Error).name !== 'AbortError') setError((e as Error).message);
       } finally {
+        // Le flux a pu couper (studio redéployé, réseau) alors que Claude continue sur le Mac :
+        // on relit l'état, qui relance le suivi si le tour n'est pas fini.
+        window.setTimeout(() => void load().catch(() => undefined), 1500);
         abort.current = null;
         setBusy(false);
         setActivity(null);
@@ -113,7 +129,15 @@ export const useBrainstorm = (production: BrainstormProduction | null, relayUp: 
         );
       }
     },
-    [production, busy],
+    [production, busy, load],
+  );
+
+  const addReference = useCallback(
+    async (ref: string, note: string) => {
+      if (!production || !ref.trim()) return;
+      setBoard(withDefaults(await relayApi.addReference(production, ref.trim(), note.trim())));
+    },
+    [production],
   );
 
   const stop = useCallback(() => {
@@ -126,5 +150,5 @@ export const useBrainstorm = (production: BrainstormProduction | null, relayUp: 
     setMessages([]);
   }, [id]);
 
-  return { messages, board, busy, activity, error, loaded, send, stop, reset };
+  return { messages, board, busy, activity, error, loaded, send, stop, reset, addReference };
 };

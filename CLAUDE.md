@@ -1031,7 +1031,9 @@ CRUD nu sans use case, comme `ideas` : toutes les mutations invalident `['postDr
 Bouton **Brainstorming** sur la fiche d'une vidéo → `/production/:id/brainstorming`, dans un
 nouvel onglet, plein écran. À gauche la conversation, à droite le tableau que Claude remplit
 pendant qu'on parle (`brainstorm.md` : promesse, hook, vécu, ce dont on ne parle pas, à
-vérifier, plan ; puis `script.md`). **Envoyer au studio** convertit `script.md`
+vérifier, plan ; puis `script.md` ; et `references.md`, les liens et noms qu'Aymeric ajoute
+dans l'onglet **Références** — travail `reference`, écrit tout de suite par le relais avec une
+ligne `_à lire_`, que Claude remplace au tour suivant par ce qu'il a lu de la page). **Envoyer au studio** convertit `script.md`
 (`paragraphPerLine` puis `toEditorHtml`) et l'écrit dans `productions.script` par
 `useUpdateProduction`, après confirmation.
 
@@ -1039,20 +1041,20 @@ vérifier, plan ; puis `script.md`). **Envoyer au studio** convertit `script.md`
 `~/Git/aylabs-scripts/relay/server.mjs` (Node sans dépendance, agent launchd) lance Claude Code
 avec l'abonnement claude.ai (pas l'API, pas `ManageAi`) dans le dépôt `aylabs-scripts`, dont
 `CLAUDE.md`, `STYLE.md` et `RETOURS.md` font l'agent d'écriture (il apprend des retours), et
-transcrit la voix avec **Whisper** (stack `whisper` de l'environnement Dockhand « Mac »,
-speaches, API OpenAI, `large-v3-turbo` en int8 sur le CPU). Une conversation par production,
+transcrit la voix avec **Whisper** (whisper.cpp natif sur le Mac, puce graphique, API OpenAI,
+`large-v3-turbo`, géré par Mac admin : `~/Git/mac-admin`). Une conversation par production,
 retrouvée par `videos/<dossier>/.studio-id`. Le relais n'a jamais le droit de `bin/studio push`.
 
 **C'est le relais qui se connecte au studio** (`RelayHub`, en mémoire) — jamais le navigateur
 au Mac : Firefox et les bloqueurs refusent qu'un site public joigne le réseau local, et le
 téléphone ne le pourrait pas. Ainsi la page marche partout où le Mac est allumé.
 
-| Route (`presentation/routes/relay.ts`) | Qui               | Rôle                                                                                                                            |
-| -------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/relay/connect`               | relais, clé `mcp` | Flux SSE permanent : le studio y pousse des **travaux** (`job`). Infos dans `X-Relay-Info`                                      |
-| `POST /api/relay/jobs/:id/events`      | relais, clé `mcp` | `{ events: [{ event, data }] }`, par paquets ; `end` clôt le travail. 410 s'il n'existe plus                                    |
-| `GET /api/relay/status`                | page              | `{ connected, since, lastSeenAt, info }`                                                                                        |
-| `POST /api/relay/call`                 | page              | `{ type: state\|chat\|stop\|reset\|transcribe, payload }` → flux SSE des événements du travail. 503 `RELAY_OFFLINE` sans relais |
+| Route (`presentation/routes/relay.ts`) | Qui               | Rôle                                                                                                                                       |
+| -------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /api/relay/connect`               | relais, clé `mcp` | Flux SSE permanent : le studio y pousse des **travaux** (`job`). Infos dans `X-Relay-Info`                                                 |
+| `POST /api/relay/jobs/:id/events`      | relais, clé `mcp` | `{ events: [{ event, data }] }`, par paquets ; `end` clôt le travail. 410 s'il n'existe plus                                               |
+| `GET /api/relay/status`                | page              | `{ connected, since, lastSeenAt, info }`                                                                                                   |
+| `POST /api/relay/call`                 | page              | `{ type: state\|chat\|stop\|reset\|transcribe\|reference, payload }` → flux SSE des événements du travail. 503 `RELAY_OFFLINE` sans relais |
 
 - La clé est de portée `mcp` (même assistant, mêmes droits que le MCP) : pas de nouvelle portée
   ni de migration. Elle vit dans `aylabs-scripts/.env` (`STUDIO_RELAY_KEY`), non versionné.
@@ -1068,6 +1070,12 @@ téléphone ne le pourrait pas. Ainsi la page marche partout où le Mac est allu
 - Voix : `useVoiceRecorder` (`MediaRecorder` + niveau par `AnalyserNode`), **talkie-walkie** et
   pas appel : Espace pour parler, Espace pour envoyer (transcription puis envoi), Échap pour
   annuler. Pas la dictée du navigateur : Firefox n'en a pas, et l'audio reste à la maison.
+  **Découpage aux pauses** : après 20 s, le premier silence (au plus tard 60 s) ferme un morceau
+  (nouveau `MediaRecorder` sur le même micro, sans trou) que la page transcrit aussitôt ; à
+  l'arrêt il ne reste que le dernier. Un morceau en échec : le texte va dans la zone, pas envoyé.
+- Reprise : le brouillon est gardé sur l'appareil (`localStorage`) ; la page relit l'état du Mac
+  quand elle redevient visible, et après un flux coupé (redéploiement) pour suivre un tour qui
+  continue là-bas.
 - **Synchros** : ligne « Relais Mac » (`SyncSources`), sur tous les appareils.
 
 ### `script` — les gabarits et les angles de vue

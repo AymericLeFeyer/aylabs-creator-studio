@@ -19,7 +19,7 @@ export type RelayEvent =
   | { type: 'error'; message: string }
   | { type: 'done' };
 
-type JobType = 'state' | 'chat' | 'stop' | 'reset' | 'transcribe';
+type JobType = 'state' | 'chat' | 'stop' | 'reset' | 'transcribe' | 'reference';
 
 const call = (
   type: JobType,
@@ -48,6 +48,9 @@ export const relayApi = {
   /** La dictée → texte, par Whisper sur le Mac. */
   transcribe: (audio: string, mime: string) =>
     callFor<{ text: string; ms: number }>('transcribe', { audio, mime }, 'text'),
+  /** Ajoute un lien ou un nom à `references.md`, sans attendre Claude (il le lit au tour suivant). */
+  addReference: (production: BrainstormProduction, ref: string, note: string) =>
+    callFor<BrainstormBoard>('reference', { production, ref, note }, 'board'),
   /** Un tour de conversation, rendu événement par événement. */
   chat: (
     production: BrainstormProduction,

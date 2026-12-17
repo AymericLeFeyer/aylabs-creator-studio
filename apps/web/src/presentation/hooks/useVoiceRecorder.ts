@@ -2,12 +2,18 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
  * Enregistrement de la voix en mode **talkie-walkie** : on lance, on parle aussi longtemps
- * qu'on veut, on arrête — et c'est seulement là que l'audio part (vers Whisper, sur le Mac).
- * Pas d'écoute permanente ni de détection de fin de phrase : ce n'est pas un appel.
+ * qu'on veut, on arrête — le message ne part qu'à ce moment-là. Pas d'écoute permanente ni de
+ * détection de fin de phrase : ce n'est pas un appel.
+ *
+ * Pour qu'une longue tirade ne fasse pas attendre à la fin, l'enregistrement est **découpé aux
+ * pauses** : après `MIN_SEGMENT` secondes, le premier silence ferme un morceau (au plus tard à
+ * `MAX_SEGMENT`), rendu par `onSegment` pendant qu'on continue de parler. La page le transcrit
+ * aussitôt ; à l'arrêt, il ne reste que le dernier morceau à transcrire.
+ * Chaque morceau est un fichier complet : un nouveau `MediaRecorder` démarre sur le même micro
+ * juste avant que l'ancien s'arrête, sans trou.
  *
  * `MediaRecorder` plutôt que la dictée du navigateur : Firefox n'a pas de reconnaissance
  * vocale, et l'audio reste à la maison au lieu de partir chez Google ou Apple.
- * Un `AnalyserNode` donne le niveau du micro, pour voir que ça capte.
  */
 
 const MIME_CANDIDATES = [
@@ -16,6 +22,15 @@ const MIME_CANDIDATES = [
   'audio/webm',
   'audio/mp4',
 ];
+
+/** Un morceau se ferme au premier silence après ce délai (s)… */
+const MIN_SEGMENT = 20;
+/** …ou de force à celui-ci, si on parle sans pause. */
+const MAX_SEGMENT = 60;
+/** Durée de silence qui marque une pause (ms). */
+const PAUSE_MS = 700;
+/** Niveau (0–1) sous lequel on considère que c'est le silence. */
+const SILENCE = 0.08;
 
 const pickMime = () =>
   typeof MediaRecorder === 'undefined'
@@ -37,7 +52,7 @@ export interface Recording {
   seconds: number;
 }
 
-export const useVoiceRecorder = () => {
+export const useVoiceRecorder = (onSegment?: (segment: Recording) => void) => {
   const supported =
     typeof window !== 'undefined' &&
     typeof MediaRecorder !== 'undefined' &&
@@ -48,11 +63,14 @@ export const useVoiceRecorder = () => {
   const [error, setError] = useState<string | null>(null);
 
   const recorder = useRef<MediaRecorder | null>(null);
-  const chunks = useRef<Blob[]>([]);
   const startedAt = useRef(0);
   const cleanup = useRef<(() => void) | null>(null);
   const resolver = useRef<((rec: Recording | null) => void) | null>(null);
   const discard = useRef(false);
+  const segmentCb = useRef(onSegment);
+  useEffect(() => {
+    segmentCb.current = onSegment;
+  }, [onSegment]);
 
   const release = () => {
     cleanup.current?.();
@@ -79,42 +97,86 @@ export const useVoiceRecorder = () => {
       return;
     }
     const mime = pickMime();
-    const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
-    chunks.current = [];
     discard.current = false;
-    rec.ondataavailable = (event) => {
-      if (event.data.size > 0) chunks.current.push(event.data);
-    };
-    rec.onstop = () => {
-      const type = rec.mimeType || mime || 'audio/webm';
-      const blob = new Blob(chunks.current, { type });
-      const duration = (Date.now() - startedAt.current) / 1000;
-      const done = resolver.current;
-      resolver.current = null;
-      release();
-      if (discard.current || blob.size === 0) {
-        done?.(null);
-        return;
-      }
-      void toBase64(blob).then(
-        (audio) => done?.({ audio, mime: type, seconds: duration }),
-        () => done?.(null),
-      );
+    let segmentStart = Date.now();
+
+    /**
+     * Un enregistreur pour un morceau. Arrêté par `stop()`, c'est le dernier (il part par la
+     * promesse de `stop`) ; coupé à une pause par `cut()`, il part par `onSegment`.
+     */
+    const open = () => {
+      const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+      const chunks: Blob[] = [];
+      const begun = Date.now();
+      let final = true;
+      rec.ondataavailable = (event) => {
+        if (event.data.size > 0) chunks.push(event.data);
+      };
+      rec.onstop = () => {
+        const type = rec.mimeType || mime || 'audio/webm';
+        const blob = new Blob(chunks, { type });
+        const duration = (Date.now() - begun) / 1000;
+        if (!final) {
+          if (!discard.current && blob.size > 0)
+            void toBase64(blob).then((audio) =>
+              segmentCb.current?.({ audio, mime: type, seconds: duration }),
+            );
+          return;
+        }
+        const done = resolver.current;
+        resolver.current = null;
+        release();
+        if (discard.current || blob.size === 0) {
+          done?.(null);
+          return;
+        }
+        void toBase64(blob).then(
+          (audio) => done?.({ audio, mime: type, seconds: duration }),
+          () => done?.(null),
+        );
+      };
+      rec.start(1000);
+      return {
+        rec,
+        cut: () => {
+          final = false;
+          rec.stop();
+        },
+      };
     };
 
-    // Niveau du micro et chronomètre, rafraîchis à chaque image.
+    let current = open();
+    recorder.current = current.rec;
+
+    // Niveau du micro, chronomètre et détection des pauses, à chaque image.
     const context = new AudioContext();
     const analyser = context.createAnalyser();
     analyser.fftSize = 512;
     context.createMediaStreamSource(stream).connect(analyser);
     const samples = new Uint8Array(analyser.fftSize);
     let frame = 0;
+    let quietSince: number | null = null;
     const tick = () => {
       analyser.getByteTimeDomainData(samples);
       let peak = 0;
       for (const value of samples) peak = Math.max(peak, Math.abs(value - 128));
-      setLevel(Math.min(1, peak / 64));
-      setSeconds(Math.floor((Date.now() - startedAt.current) / 1000));
+      const lvl = Math.min(1, peak / 64);
+      const now = Date.now();
+      setLevel(lvl);
+      setSeconds(Math.floor((now - startedAt.current) / 1000));
+
+      quietSince = lvl < SILENCE ? (quietSince ?? now) : null;
+      const age = (now - segmentStart) / 1000;
+      const paused = quietSince !== null && now - quietSince >= PAUSE_MS;
+      if (segmentCb.current && ((age >= MIN_SEGMENT && paused) || age >= MAX_SEGMENT)) {
+        // le morceau suivant tourne avant qu'on coupe le précédent : pas de trou
+        const previous = current;
+        current = open();
+        recorder.current = current.rec;
+        segmentStart = now;
+        quietSince = null;
+        previous.cut();
+      }
       frame = requestAnimationFrame(tick);
     };
     cleanup.current = () => {
@@ -123,15 +185,13 @@ export const useVoiceRecorder = () => {
       void context.close();
     };
 
-    recorder.current = rec;
     startedAt.current = Date.now();
     setSeconds(0);
     setRecording(true);
-    rec.start(1000);
     frame = requestAnimationFrame(tick);
   }, [supported]);
 
-  /** Arrête et rend l'enregistrement (`null` s'il est vide). */
+  /** Arrête et rend le dernier morceau (`null` s'il est vide). */
   const stop = useCallback(
     () =>
       new Promise<Recording | null>((resolve) => {

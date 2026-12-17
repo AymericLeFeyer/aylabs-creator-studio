@@ -15,7 +15,7 @@ import { readToken } from '../helpers.ts';
  */
 
 const callSchema = z.object({
-  type: z.enum(['state', 'chat', 'stop', 'reset', 'transcribe']),
+  type: z.enum(['state', 'chat', 'stop', 'reset', 'transcribe', 'reference']),
   payload: z.unknown(),
 });
 
