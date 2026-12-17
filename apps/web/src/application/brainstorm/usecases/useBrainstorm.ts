@@ -45,18 +45,31 @@ export const useBrainstorm = (production: BrainstormProduction | null, relayUp: 
   const abort = useRef<AbortController | null>(null);
   const id = production?.id;
 
-  const load = useCallback(async () => {
-    if (!id) return;
-    const state = await relayApi.state(id);
-    setMessages(state.history);
-    setBoard(state.board);
-    setBusy(state.busy);
-    setLoaded(true);
-  }, [id]);
+  const load = useCallback(
+    () =>
+      id
+        ? relayApi.state(id).then((state) => {
+            setMessages(state.history);
+            setBoard(state.board);
+            setBusy(state.busy);
+            setLoaded(true);
+          })
+        : Promise.resolve(),
+    [id],
+  );
 
   useEffect(() => {
-    if (relayUp && id) void load().catch((e: Error) => setError(e.message));
-  }, [relayUp, id, load]);
+    if (!relayUp || !id) return;
+    relayApi
+      .state(id)
+      .then((state) => {
+        setMessages(state.history);
+        setBoard(state.board);
+        setBusy(state.busy);
+        setLoaded(true);
+      })
+      .catch((e: Error) => setError(e.message));
+  }, [relayUp, id]);
 
   // Un tour lancé depuis un autre onglet (ou avant un rechargement) : on attend qu'il finisse.
   useEffect(() => {
