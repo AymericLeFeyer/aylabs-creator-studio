@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Gift,
   Handshake,
+  Lightbulb,
   Pencil,
   Plus,
   Timer,
@@ -236,6 +237,13 @@ export const ProductionDetailPage = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {/* Le brainstorming à la voix avec Claude (relais sur le Mac), dans un nouvel onglet. */}
+          <Button asChild variant="outline" size="sm">
+            <a href={`/production/${production.id}/brainstorming`} target="_blank" rel="noreferrer">
+              <Lightbulb className="h-4 w-4" />
+              Brainstorming
+            </a>
+          </Button>
           <Button variant="outline" size="sm" onClick={() => setAylabsOpen(true)}>
             <Globe className="h-4 w-4" />
             Créer les fiches sur aylabs.fr

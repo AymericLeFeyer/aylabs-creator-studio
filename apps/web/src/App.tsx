@@ -26,6 +26,7 @@ import { ShortsPage } from './presentation/pages/ShortsPage.tsx';
 import { ThumbnailsPage } from './presentation/pages/ThumbnailsPage.tsx';
 import { MailsPage } from './presentation/pages/MailsPage.tsx';
 import { BrandsPage } from './presentation/pages/BrandsPage.tsx';
+import { BrainstormPage } from './presentation/pages/BrainstormPage.tsx';
 
 /** `/partenariats?onglet=…` → l'écran qui a remplacé l'onglet. */
 const LegacyPartnersRedirect = () => {
@@ -66,6 +67,8 @@ export const App = () => (
       <PrivacyProvider>
         <BrowserRouter>
           <Routes>
+            {/* Plein écran, hors du cadre : on y parle à Claude, la page s'ouvre dans un onglet. */}
+            <Route path="production/:id/brainstorming" element={<BrainstormPage />} />
             <Route element={<AppLayout />}>
               <Route index element={<DashboardPage />} />
               {/* Anciennes adresses du tableau de bord : un lien gardé ne casse pas. */}

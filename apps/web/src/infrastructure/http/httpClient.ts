@@ -72,6 +72,81 @@ export const request = async <T>(path: string, options: RequestOptions = {}): Pr
 };
 
 /**
+ * Le relais de brainstorming tourne **sur le Mac** d'Aymeric (dépôt `~/Git/aylabs-scripts`,
+ * `relay/server.mjs`) : il lance Claude Code avec l'abonnement, pas l'API. Autre origine que
+ * l'API du studio, d'où ces deux fonctions à part, toujours ici pour qu'aucun `fetch` ne
+ * vive ailleurs. `127.0.0.1` et non `localhost` : le relais n'écoute qu'en IPv4.
+ */
+export const RELAY_URL = (
+  import.meta.env.VITE_BRAINSTORM_RELAY_URL ?? 'http://127.0.0.1:4747'
+).replace(/\/$/, '');
+
+export const relayRequest = async <T>(
+  path: string,
+  options: { method?: 'GET' | 'POST'; body?: unknown } = {},
+): Promise<T> => {
+  const response = await fetch(`${RELAY_URL}${path}`, {
+    method: options.method ?? 'GET',
+    headers: options.body === undefined ? {} : { 'Content-Type': 'application/json' },
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+  });
+  const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+  if (!response.ok) {
+    throw new ApiError(
+      payload?.error ?? `Relais : erreur ${response.status}`,
+      response.status,
+      'RELAY',
+    );
+  }
+  return payload as T;
+};
+
+/**
+ * Un POST dont la réponse est un flux d'événements (`event:` / `data:`), lu au fil de l'eau.
+ * `EventSource` ne sait faire que du GET : on découpe le flux à la main.
+ */
+export const relayStream = async (
+  path: string,
+  body: unknown,
+  onEvent: (event: string, data: unknown) => void,
+  signal?: AbortSignal,
+): Promise<void> => {
+  const response = await fetch(`${RELAY_URL}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal,
+  });
+  if (!response.ok || !response.body) {
+    const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+    throw new ApiError(
+      payload?.error ?? `Relais : erreur ${response.status}`,
+      response.status,
+      'RELAY',
+    );
+  }
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += value;
+    let end: number;
+    while ((end = buffer.indexOf('\n\n')) >= 0) {
+      const block = buffer.slice(0, end);
+      buffer = buffer.slice(end + 2);
+      let event = 'message';
+      let data = '';
+      for (const line of block.split('\n')) {
+        if (line.startsWith('event: ')) event = line.slice(7);
+        else if (line.startsWith('data: ')) data += line.slice(6);
+      }
+      if (data) onEvent(event, JSON.parse(data) as unknown);
+    }
+  }
+};
+
+/**
  * Envoi d'un fichier en **corps brut**, avec sa progression. `fetch` ne sait pas rapporter
  * l'avancement d'un envoi : c'est le seul endroit de l'application qui passe par
  * `XMLHttpRequest`, pour une vidéo de plusieurs centaines de Mo.
