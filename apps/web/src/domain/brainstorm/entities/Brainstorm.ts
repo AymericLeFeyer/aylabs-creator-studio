@@ -1,5 +1,6 @@
 /**
- * Le brainstorming d'une vidéo, mené avec Claude Code sur le Mac (relais `aylabs-scripts`).
+ * Le brainstorming d'une vidéo, mené avec Claude Code sur le Mac (relais `aylabs-scripts`,
+ * connecté au studio — voir `RelayHub` côté API).
  * Rien de tout ça n'est en base : la conversation et le tableau vivent dans le dossier de la
  * vidéo, côté Mac. Seul le script final rejoint la production, par le bouton d'envoi.
  */
@@ -25,10 +26,12 @@ export interface BrainstormState {
   board: BrainstormBoard;
 }
 
-export interface RelayHealth {
-  ok: boolean;
-  claude: string;
-  root: string;
+/** `GET /api/relay/status` : le relais du Mac est-il branché sur le studio ? */
+export interface RelayStatus {
+  connected: boolean;
+  since: string | null;
+  lastSeenAt: string | null;
+  info: { claude?: string; whisper?: string; host?: string };
 }
 
 /** Ce que la page envoie au relais pour situer la vidéo. */

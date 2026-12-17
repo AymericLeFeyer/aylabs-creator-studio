@@ -50,6 +50,7 @@ import { mcpRouter } from './routes/mcp.ts';
 import { thumbnailsRouter } from './routes/thumbnails.ts';
 import { publishRouter } from './routes/publish.ts';
 import { storageRouter } from './routes/storage.ts';
+import { relayRouter } from './routes/relay.ts';
 
 export const createServer = (container: Container): express.Express => {
   const app = express();
@@ -65,6 +66,8 @@ export const createServer = (container: Container): express.Express => {
   app.use('/api/branding', brandingRouter(container));
   app.use('/api/thumbnails', thumbnailsRouter(container));
   app.use('/api/publish', publishRouter(container));
+  // Le relais du Mac : flux SSE et dictées en base64, avec sa propre limite.
+  app.use('/api/relay', relayRouter(container));
   app.use(express.json({ limit: '1mb' }));
 
   app.use('/api/storage', storageRouter(container));

@@ -20,14 +20,15 @@ import {
 } from '../../application/production/usecases/useProductions.ts';
 import {
   useBrainstorm,
-  useRelayHealth,
+  useRelayStatus,
 } from '../../application/brainstorm/usecases/useBrainstorm.ts';
+import { relayApi } from '../../infrastructure/brainstorm/api/relayApi.ts';
 import {
   paragraphPerLine,
   type BrainstormProduction,
 } from '../../domain/brainstorm/entities/Brainstorm.ts';
 import { scriptStats, toEditorHtml } from '../../domain/production/services/script.ts';
-import { useDictation } from '../hooks/useDictation.ts';
+import { useVoiceRecorder } from '../hooks/useVoiceRecorder.ts';
 import { Button } from '../components/vibe/button.tsx';
 import { Card } from '../components/vibe/card.tsx';
 import { cn } from '../../shared/cn.ts';
@@ -46,15 +47,16 @@ const wordsOf = (html: string) =>
 /**
  * Brainstorming d'une vidéo avec Claude, à la voix. Plein écran, hors du cadre de l'app :
  * à gauche la conversation, à droite le tableau (brainstorm puis script) que Claude remplit
- * pendant qu'on parle. Espace pour parler, Espace pour envoyer. Le script final rejoint la
- * production par « Envoyer au studio ».
+ * pendant qu'on parle. Espace pour parler, Espace pour envoyer : l'audio part à Whisper sur
+ * le Mac, le texte à Claude. Tout passe par l'API du studio (`/api/relay`), qui le confie au
+ * relais du Mac. Le script final rejoint la production par « Envoyer au studio ».
  */
 export const BrainstormPage = () => {
   const { id } = useParams<{ id: string }>();
   const { data: production, isLoading } = useProduction(id);
   const update = useUpdateProduction();
-  const health = useRelayHealth();
-  const relayUp = health.isSuccess;
+  const relay = useRelayStatus();
+  const relayUp = relay.data?.connected ?? false;
 
   const target = useMemo<BrainstormProduction | null>(
     () =>
@@ -70,7 +72,9 @@ export const BrainstormPage = () => {
     [production],
   );
   const chat = useBrainstorm(target, relayUp);
-  const dictation = useDictation();
+  const voice = useVoiceRecorder();
+  const [transcribing, setTranscribing] = useState(false);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
 
   const [draft, setDraft] = useState('');
   const [tab, setTab] = useState<BoardTab>('brainstorm.md');
@@ -115,30 +119,46 @@ export const BrainstormPage = () => {
     [chat],
   );
 
-  /** Le bouton micro : premier appui on parle, second appui on envoie. */
+  /**
+   * Le bouton micro : premier appui on enregistre, second appui on envoie. Whisper transcrit,
+   * puis le texte part à Claude — précédé de ce qui était déjà tapé dans la zone de texte.
+   */
   const toggleMic = useCallback(async () => {
-    if (dictation.listening) {
-      const text = await dictation.stop();
-      submit(text);
-    } else {
-      dictation.start(draft);
+    if (transcribing) return;
+    if (!voice.recording) {
+      void voice.start();
+      return;
     }
-  }, [dictation, draft, submit]);
+    const recording = await voice.stop();
+    if (!recording || recording.seconds < 0.5) return;
+    setVoiceError(null);
+    setTranscribing(true);
+    try {
+      const { text } = await relayApi.transcribe(recording.audio, recording.mime);
+      const message = [draft.trim(), text.trim()].filter(Boolean).join(' ');
+      if (!text.trim()) setVoiceError('Je n’ai rien entendu dans cet enregistrement.');
+      else submit(message);
+    } catch (e) {
+      setVoiceError((e as Error).message);
+    } finally {
+      setTranscribing(false);
+    }
+  }, [voice, transcribing, draft, submit]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const typing = (event.target as HTMLElement | null)?.closest('textarea, input');
-      if (event.code === 'Space' && !typing && relayUp && dictation.supported) {
+      if (event.code === 'Space' && !typing && relayUp && voice.supported) {
         event.preventDefault();
         if (!event.repeat) void toggleMic();
-      } else if (event.key === 'Escape' && dictation.listening) {
+      } else if (event.key === 'Escape' && voice.recording) {
         event.preventDefault();
-        dictation.cancel();
+        voice.cancel();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [toggleMic, dictation, relayUp]);
+  }, [toggleMic, voice, relayUp]);
 
   const script = chat.board['script.md'];
   const scriptHtml = useMemo(() => toEditorHtml(paragraphPerLine(script)), [script]);
@@ -205,7 +225,11 @@ export const BrainstormPage = () => {
             'hidden items-center gap-1.5 text-xs sm:flex',
             relayUp ? 'text-muted' : 'text-bad',
           )}
-          title={health.data ? `Claude Code ${health.data.claude}` : undefined}
+          title={
+            relay.data?.connected
+              ? `Claude Code ${relay.data.info.claude ?? '?'} · ${relay.data.info.whisper ?? 'Whisper'}`
+              : undefined
+          }
         >
           <span
             className={cn(
@@ -239,15 +263,15 @@ export const BrainstormPage = () => {
         </Button>
       </header>
 
-      {!relayUp && !health.isLoading && (
+      {!relayUp && !relay.isLoading && (
         <div className="border-b border-line bg-panel px-4 py-3 text-sm">
-          <p className="font-medium">Le relais Claude ne répond pas sur ce Mac.</p>
+          <p className="font-medium">Le relais du Mac n'est pas connecté au studio.</p>
           <p className="mt-1 text-muted">
-            Lance-le dans un terminal :{' '}
+            Le Mac est éteint ou en veille, ou le relais est arrêté (il démarre avec la session :{' '}
             <code className="rounded bg-panel-2 px-1.5 py-0.5 text-xs">
-              node ~/Git/aylabs-scripts/relay/server.mjs
-            </code>{' '}
-            — la page se reconnecte toute seule.
+              ~/Git/aylabs-scripts/relay/install.sh
+            </code>
+            ). La page se reconnecte toute seule.
           </p>
         </div>
       )}
@@ -300,10 +324,33 @@ export const BrainstormPage = () => {
 
           {/* Saisie */}
           <div className="border-t border-line px-4 pb-4 pt-3">
-            {dictation.listening ? (
-              <div className="mb-3 min-h-[3.5rem] rounded-lg border border-hud/40 bg-panel px-3 py-2 text-sm">
-                {dictation.finalText} <span className="text-muted">{dictation.interim}</span>
-                {!dictation.text && <span className="text-muted">Je t'écoute…</span>}
+            {voice.recording || transcribing ? (
+              <div className="mb-3 flex min-h-[3.5rem] items-center gap-3 rounded-lg border border-hud/40 bg-panel px-3 py-2 text-sm">
+                {transcribing ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin text-hud" />
+                    <span className="text-muted">Whisper transcrit…</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="font-mono tabular-nums">
+                      {Math.floor(voice.seconds / 60)}:{String(voice.seconds % 60).padStart(2, '0')}
+                    </span>
+                    {/* Le niveau du micro : on voit que ça capte. */}
+                    <span className="flex h-6 flex-1 items-center gap-[3px]">
+                      {Array.from({ length: 24 }, (_, i) => (
+                        <span
+                          key={i}
+                          className="w-1 rounded-full bg-hud transition-[height] duration-75"
+                          style={{
+                            height: `${Math.max(12, Math.min(100, voice.level * 140 * (0.55 + 0.45 * Math.abs(Math.sin(i * 1.7 + voice.seconds)))))}%`,
+                          }}
+                        />
+                      ))}
+                    </span>
+                    <span className="text-muted">J'écoute</span>
+                  </>
+                )}
               </div>
             ) : (
               <textarea
@@ -317,31 +364,33 @@ export const BrainstormPage = () => {
                 }}
                 rows={2}
                 placeholder={
-                  dictation.supported
+                  voice.supported
                     ? 'Espace pour parler, ou écris ici (Entrée pour envoyer)'
-                    : 'Écris ici (Entrée pour envoyer) — la dictée n’est pas disponible dans ce navigateur'
+                    : 'Écris ici (Entrée pour envoyer) — pas de micro dans ce navigateur'
                 }
                 className="mb-3 w-full resize-none rounded-lg border border-line bg-panel px-3 py-2 text-sm placeholder:text-faint focus:outline-none focus:ring-2 focus:ring-hud/30"
               />
             )}
             <div className="flex items-center gap-3">
-              {dictation.supported && (
+              {voice.supported && (
                 <button
                   type="button"
                   onClick={() => void toggleMic()}
-                  disabled={!relayUp}
-                  aria-label={dictation.listening ? 'Arrêter et envoyer' : 'Parler'}
+                  disabled={!relayUp || transcribing}
+                  aria-label={voice.recording ? 'Arrêter et envoyer' : 'Parler'}
                   className={cn(
                     'relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full transition-all disabled:opacity-40',
-                    dictation.listening
+                    voice.recording
                       ? 'bg-bad text-white shadow-[0_0_0_6px_color-mix(in_oklab,var(--bad,#ef4444)_25%,transparent)]'
                       : 'bg-hud text-bg hover:scale-105',
                   )}
                 >
-                  {dictation.listening && (
+                  {voice.recording && (
                     <span className="absolute inset-0 animate-ping rounded-full bg-bad/40" />
                   )}
-                  {dictation.listening ? (
+                  {transcribing ? (
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                  ) : voice.recording ? (
                     <Send className="relative h-5 w-5" />
                   ) : (
                     <Mic className="h-6 w-6" />
@@ -349,23 +398,25 @@ export const BrainstormPage = () => {
                 </button>
               )}
               <div className="min-w-0 flex-1 text-xs text-muted">
-                {dictation.listening ? (
+                {voice.recording ? (
                   <>
                     <span className="font-medium text-text">Espace</span> : envoyer ·{' '}
                     <span className="font-medium text-text">Échap</span> : annuler
                   </>
                 ) : chat.busy ? (
-                  'Claude répond… tu peux déjà parler, ton texte attendra la fin de sa réponse.'
+                  'Claude répond… tu peux déjà parler : ton texte attendra dans la zone.'
                 ) : (
                   <span className="flex items-center gap-1.5">
                     <Keyboard className="h-3.5 w-3.5" />
                     <span className="font-medium text-text">Espace</span> : parler
                   </span>
                 )}
-                {dictation.error && <p className="mt-1 text-bad">{dictation.error}</p>}
+                {(voice.error ?? voiceError) && (
+                  <p className="mt-1 text-bad">{voice.error ?? voiceError}</p>
+                )}
               </div>
-              {dictation.listening ? (
-                <Button variant="ghost" size="icon" onClick={dictation.cancel} aria-label="Annuler">
+              {voice.recording ? (
+                <Button variant="ghost" size="icon" onClick={voice.cancel} aria-label="Annuler">
                   <X className="h-4 w-4" />
                 </Button>
               ) : chat.busy ? (

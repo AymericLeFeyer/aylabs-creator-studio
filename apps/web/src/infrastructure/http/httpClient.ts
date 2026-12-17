@@ -72,57 +72,31 @@ export const request = async <T>(path: string, options: RequestOptions = {}): Pr
 };
 
 /**
- * Le relais de brainstorming tourne **sur le Mac** d'Aymeric (dépôt `~/Git/aylabs-scripts`,
- * `relay/server.mjs`) : il lance Claude Code avec l'abonnement, pas l'API. Autre origine que
- * l'API du studio, d'où ces deux fonctions à part, toujours ici pour qu'aucun `fetch` ne
- * vive ailleurs. `127.0.0.1` et non `localhost` : le relais n'écoute qu'en IPv4.
+ * Un POST dont la réponse est un **flux d'événements** (`event:` / `data:`), lu au fil de
+ * l'eau — le relais du Mac (`/api/relay/call`). `EventSource` ne sait faire que du GET : on
+ * découpe le flux à la main.
  */
-export const RELAY_URL = (
-  import.meta.env.VITE_BRAINSTORM_RELAY_URL ?? 'http://127.0.0.1:4747'
-).replace(/\/$/, '');
-
-export const relayRequest = async <T>(
-  path: string,
-  options: { method?: 'GET' | 'POST'; body?: unknown } = {},
-): Promise<T> => {
-  const response = await fetch(`${RELAY_URL}${path}`, {
-    method: options.method ?? 'GET',
-    headers: options.body === undefined ? {} : { 'Content-Type': 'application/json' },
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
-  });
-  const payload = (await response.json().catch(() => null)) as { error?: string } | null;
-  if (!response.ok) {
-    throw new ApiError(
-      payload?.error ?? `Relais : erreur ${response.status}`,
-      response.status,
-      'RELAY',
-    );
-  }
-  return payload as T;
-};
-
-/**
- * Un POST dont la réponse est un flux d'événements (`event:` / `data:`), lu au fil de l'eau.
- * `EventSource` ne sait faire que du GET : on découpe le flux à la main.
- */
-export const relayStream = async (
+export const streamRequest = async (
   path: string,
   body: unknown,
   onEvent: (event: string, data: unknown) => void,
   signal?: AbortSignal,
 ): Promise<void> => {
-  const response = await fetch(`${RELAY_URL}${path}`, {
+  const response = await fetch(new URL(`${BASE_URL}${path}`, window.location.origin).toString(), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
     signal,
   });
   if (!response.ok || !response.body) {
-    const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+    const payload = (await response.json().catch(() => null)) as {
+      error?: string;
+      code?: string;
+    } | null;
     throw new ApiError(
-      payload?.error ?? `Relais : erreur ${response.status}`,
+      payload?.error ?? `Erreur ${response.status}`,
       response.status,
-      'RELAY',
+      payload?.code ?? 'UNKNOWN',
     );
   }
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();

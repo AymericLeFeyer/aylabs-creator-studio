@@ -1,10 +1,16 @@
-import { relayRequest, relayStream } from '../../http/httpClient.ts';
+import { request, streamRequest } from '../../http/httpClient.ts';
 import type {
   BrainstormBoard,
   BrainstormProduction,
   BrainstormState,
-  RelayHealth,
+  RelayStatus,
 } from '../../../domain/brainstorm/entities/Brainstorm.ts';
+
+/**
+ * Le relais du Mac, **à travers l'API du studio** (`/api/relay`) : la page ne parle jamais au
+ * Mac directement. Chaque appel devient un travail que le studio pousse au relais, et dont
+ * les événements reviennent en flux.
+ */
 
 export type RelayEvent =
   | { type: 'delta'; text: string }
@@ -13,14 +19,35 @@ export type RelayEvent =
   | { type: 'error'; message: string }
   | { type: 'done' };
 
+type JobType = 'state' | 'chat' | 'stop' | 'reset' | 'transcribe';
+
+const call = (
+  type: JobType,
+  payload: unknown,
+  onEvent: (event: string, data: unknown) => void,
+  signal?: AbortSignal,
+) => streamRequest('/api/relay/call', { type, payload }, onEvent, signal);
+
+/** Un travail qui rend une seule valeur (l'événement `expected`), ou lève l'erreur du relais. */
+const callFor = async <T>(type: JobType, payload: unknown, expected?: string): Promise<T> => {
+  let result: T | undefined;
+  let failure: string | null = null;
+  await call(type, payload, (event, data) => {
+    if (event === expected) result = data as T;
+    else if (event === 'error') failure = String((data as { message?: unknown }).message);
+  });
+  if (failure) throw new Error(failure);
+  return result as T;
+};
+
 export const relayApi = {
-  health: () => relayRequest<RelayHealth>('/health'),
-  state: (productionId: string) =>
-    relayRequest<BrainstormState>(`/state?id=${encodeURIComponent(productionId)}`),
-  stop: (productionId: string) =>
-    relayRequest<{ ok: boolean }>('/stop', { method: 'POST', body: { id: productionId } }),
-  reset: (productionId: string) =>
-    relayRequest<{ ok: boolean }>('/reset', { method: 'POST', body: { id: productionId } }),
+  status: () => request<RelayStatus>('/api/relay/status'),
+  state: (productionId: string) => callFor<BrainstormState>('state', { id: productionId }, 'state'),
+  stop: (productionId: string) => callFor<void>('stop', { id: productionId }),
+  reset: (productionId: string) => callFor<void>('reset', { id: productionId }),
+  /** La dictée → texte, par Whisper sur le Mac. */
+  transcribe: (audio: string, mime: string) =>
+    callFor<{ text: string; ms: number }>('transcribe', { audio, mime }, 'text'),
   /** Un tour de conversation, rendu événement par événement. */
   chat: (
     production: BrainstormProduction,
@@ -28,8 +55,8 @@ export const relayApi = {
     onEvent: (event: RelayEvent) => void,
     signal?: AbortSignal,
   ) =>
-    relayStream(
-      '/chat',
+    call(
+      'chat',
       { production, text },
       (event, data) => {
         const payload = data as Record<string, unknown>;

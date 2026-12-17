@@ -4,18 +4,15 @@ import { useInstagramAccounts } from '../../../application/instagram/usecases/us
 import { useTikTokAccounts } from '../../../application/tiktok/usecases/useTikTok.ts';
 import { useIntegrations } from '../../../application/integration/usecases/useIntegrations.ts';
 import { useMailStats } from '../../../application/mail/usecases/useMails.ts';
-import {
-  isRelayHost,
-  useRelayHealth,
-} from '../../../application/brainstorm/usecases/useBrainstorm.ts';
+import { useRelayStatus } from '../../../application/brainstorm/usecases/useBrainstorm.ts';
 
 const HOUR = 3_600_000;
 /** La collecte tourne chaque heure (`COLLECT_CRON`) : en retard au-delà de trois. */
 const COLLECT_STALE = 3 * HOUR;
 /** La boîte mail se relève toutes les cinq minutes (`MAIL_CRON`) : en retard au-delà d'une demi-heure. */
 const MAIL_STALE = HOUR / 2;
-/** Le relais est sondé toutes les 30 s : au-delà d'une minute et demie, il ne répond plus. */
-const RELAY_STALE = 90_000;
+/** L'état du relais est relu toutes les 10 s : au-delà d'une minute, l'information est vieille. */
+const RELAY_STALE = 60_000;
 
 const time = (iso: string | null | undefined) => (iso ? Date.parse(iso) : null);
 const latest = (dates: Array<string | null | undefined>) => {
@@ -29,9 +26,8 @@ const latest = (dates: Array<string | null | undefined>) => {
  * collecte a pris du retard, rouge si la dernière tentative a échoué, gris si la source n'est
  * pas branchée.
  *
- * Plus le **relais du Mac** (brainstorming avec Claude) : il écoute sur `127.0.0.1`, donc
- * seul le navigateur du Mac peut le voir. La ligne n'existe que là — ailleurs elle serait
- * rouge en permanence, et Chrome y demanderait l'accès au réseau local.
+ * Plus le **relais du Mac** (brainstorming : Claude Code + Whisper) : connecté au studio, il
+ * se voit de n'importe quel appareil. Rouge quand le Mac est éteint ou le relais arrêté.
  */
 export const SyncSources = () => {
   const { data: channels = [] } = useChannels();
@@ -41,8 +37,7 @@ export const SyncSources = () => {
   const { data: mail } = useMailStats();
   const provider = (id: string) => integrations?.providers.find((item) => item.id === id);
   const remote = ['amazon', 'domadoo', 'discord'] as const;
-  const onMac = isRelayHost();
-  const relay = useRelayHealth(onMac);
+  const { data: relay, dataUpdatedAt: relayCheckedAt } = useRelayStatus();
 
   return (
     <SidebarSection title="Synchros">
@@ -84,17 +79,13 @@ export const SyncSources = () => {
           />
         );
       })}
-      {onMac && (
-        <SourceRow
-          label="Relais Mac"
-          configured
-          at={relay.dataUpdatedAt || null}
-          error={
-            relay.isError ? 'Relais éteint : node ~/Git/aylabs-scripts/relay/server.mjs' : null
-          }
-          stale={RELAY_STALE}
-        />
-      )}
+      <SourceRow
+        label="Relais Mac"
+        configured
+        at={relay?.connected ? relayCheckedAt : time(relay?.lastSeenAt)}
+        error={relay && !relay.connected ? 'Relais du Mac déconnecté' : null}
+        stale={RELAY_STALE}
+      />
     </SidebarSection>
   );
 };

@@ -9,27 +9,15 @@ import {
 } from '../../../domain/brainstorm/entities/Brainstorm.ts';
 
 /**
- * Le relais tourne sur le Mac : on le sonde toutes les 5 s tant qu'il ne répond pas, pour
- * que la page se débloque seule quand il démarre. Pas de `retry` : une absence est un état,
- * pas une panne.
+ * Le relais du Mac est-il branché sur le studio ? Sondé toutes les 10 s : il se reconnecte
+ * seul après un redéploiement ou une sortie de veille, la page se débloque d'elle-même.
  */
-export const useRelayHealth = (enabled = true) =>
+export const useRelayStatus = () =>
   useQuery({
-    queryKey: ['brainstormRelay'],
-    queryFn: relayApi.health,
-    enabled,
-    retry: false,
-    refetchInterval: (query) => (query.state.status === 'error' ? 5000 : 30000),
+    queryKey: ['relayStatus'],
+    queryFn: relayApi.status,
+    refetchInterval: 10_000,
   });
-
-/**
- * Le relais n'existe que sur le Mac (il écoute sur `127.0.0.1`). Un iPad se dit aussi
- * « Macintosh » : on l'écarte par l'écran tactile.
- */
-export const isRelayHost = () =>
-  typeof navigator !== 'undefined' &&
-  /Macintosh/.test(navigator.userAgent) &&
-  navigator.maxTouchPoints === 0;
 
 /**
  * La conversation d'une vidéo. Pas de TanStack Query pour le fil : il se construit

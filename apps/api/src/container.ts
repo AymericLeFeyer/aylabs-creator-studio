@@ -125,6 +125,7 @@ import { OpenAiTextClient } from './infrastructure/ai/api/OpenAiTextClient.ts';
 import { ProductionAssistant } from './application/production/usecases/ProductionAssistant.ts';
 import { ManageThumbnails } from './application/thumbnail/usecases/ManageThumbnails.ts';
 import { ManageStorage } from './application/storage/usecases/ManageStorage.ts';
+import { RelayHub } from './application/relay/RelayHub.ts';
 import { SqliteStorageRepository } from './infrastructure/storage/repositories/SqliteStorageRepository.ts';
 import { SqliteThumbnailRepository } from './infrastructure/thumbnail/repositories/SqliteThumbnailRepository.ts';
 import { OpenAiImageClient } from './infrastructure/thumbnail/api/OpenAiImageClient.ts';
@@ -250,6 +251,8 @@ export interface Container {
    * un secret est chiffré ou déchiffré.
    */
   manageIntegrations: ManageIntegrations;
+  /** Le relais du Mac (Claude Code + Whisper), connecté au studio. En mémoire. */
+  relayHub: RelayHub;
   /** Amazon, Domadoo, Discord, et le profil public TikTok. YouTube et Instagram n'ont rien à collecter ici. */
   collectIntegrations: CollectIntegrations;
   /** L'écran Affiliations → Domadoo : séries et totaux reconstruits depuis l'historique. */
@@ -489,6 +492,7 @@ export const buildContainer = (config: Config): Container => {
   return {
     db,
     config,
+    relayHub: new RelayHub(),
     manageMail,
     manageAi,
     brandContacts,

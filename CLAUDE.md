@@ -2,7 +2,7 @@
 
 > Dernière mise à jour : 2026-12-17
 
-Suivi des statistiques de créateur dans le temps : vues, abonnés, argent gagné — multi-chaînes, avec vue par chaîne et vue cumulée. **Et le pilotage de la production** : calendrier des vidéos, scripts, créneaux de travail, produits reçus et sponsos, dont l'argent rejoint la comptabilité sans ressaisie. **Et la boîte mail** (Admin → Mails), avec un assistant IA qui propose — jamais n'envoie. **Et un serveur MCP** (`/api/mcp`) pour piloter tout ça depuis un assistant. **Et la mise en ligne des shorts** (Production → Shorts) : titre, vidéo, heure, puis départ automatique sur YouTube, Instagram et TikTok.
+Suivi des statistiques de créateur dans le temps : vues, abonnés, argent gagné — multi-chaînes, avec vue par chaîne et vue cumulée. **Et le pilotage de la production** : calendrier des vidéos, scripts, créneaux de travail, produits reçus et sponsos, dont l'argent rejoint la comptabilité sans ressaisie. **Et la boîte mail** (Admin → Mails), avec un assistant IA qui propose — jamais n'envoie. **Et un serveur MCP** (`/api/mcp`) pour piloter tout ça depuis un assistant. **Et le brainstorming à la voix** : écrire un script avec Claude et Whisper, qui tournent sur le Mac et s'y branchent par `/api/relay`. **Et la mise en ligne des shorts** (Production → Shorts) : titre, vidéo, heure, puis départ automatique sur YouTube, Instagram et TikTok.
 
 ## Stack
 
@@ -1035,26 +1035,40 @@ vérifier, plan ; puis `script.md`). **Envoyer au studio** convertit `script.md`
 (`paragraphPerLine` puis `toEditorHtml`) et l'écrit dans `productions.script` par
 `useUpdateProduction`, après confirmation.
 
-**Rien côté API, rien en base.** Claude tourne sur le Mac d'Aymeric, avec son abonnement
-claude.ai (pas l'API, pas `ManageAi`) : le relais `~/Git/aylabs-scripts/relay/server.mjs`
-(Node sans dépendance, `127.0.0.1:4747`) lance `claude -p --output-format stream-json
---resume <session>` dans le dépôt `aylabs-scripts`, dont le `CLAUDE.md`, `STYLE.md` et
-`RETOURS.md` font l'agent d'écriture (il apprend des retours). Une conversation par
-production, retrouvée par `videos/<dossier>/.studio-id`. Le relais n'a jamais le droit de
-`bin/studio push` : seul le bouton de la page écrit dans le studio.
+**Le travail se fait sur le Mac d'Aymeric**, pas dans l'API : le relais
+`~/Git/aylabs-scripts/relay/server.mjs` (Node sans dépendance, agent launchd) lance Claude Code
+avec l'abonnement claude.ai (pas l'API, pas `ManageAi`) dans le dépôt `aylabs-scripts`, dont
+`CLAUDE.md`, `STYLE.md` et `RETOURS.md` font l'agent d'écriture (il apprend des retours), et
+transcrit la voix avec **Whisper** (stack `whisper` de l'environnement Dockhand « Mac »,
+speaches, API OpenAI, `large-v3-turbo` en int8 sur le CPU). Une conversation par production,
+retrouvée par `videos/<dossier>/.studio-id`. Le relais n'a jamais le droit de `bin/studio push`.
 
-- Client : `RELAY_URL`, `relayRequest`, `relayStream` (POST + flux `event:`/`data:` lu à la
-  main, `EventSource` ne fait que du GET) dans `httpClient.ts` — la règle « aucun `fetch`
-  ailleurs » tient. Surcharge : `VITE_BRAINSTORM_RELAY_URL`.
-- `useBrainstorm` construit le fil morceau par morceau (`delta`, `tool`, `board`, `error`,
-  `done`) : pas de TanStack Query pour lui. `useRelayHealth` sonde le relais (5 s s'il est
-  absent, 30 s sinon).
-- Dictée : `useDictation` (Web Speech API, `fr-FR`), **talkie-walkie** et pas appel :
-  Espace pour parler, Espace pour envoyer, Échap pour annuler. Chrome relance la
-  reconnaissance qu'il coupe après un silence tant qu'on n'a pas arrêté.
-- **Synchros** : ligne « Relais Mac » (`SyncSources`), affichée **seulement sur un Mac**
-  (`isRelayHost` : `Macintosh` sans écran tactile). Ailleurs `127.0.0.1` n'est pas le Mac :
-  la ligne serait rouge en permanence et Chrome demanderait l'accès au réseau local.
+**C'est le relais qui se connecte au studio** (`RelayHub`, en mémoire) — jamais le navigateur
+au Mac : Firefox et les bloqueurs refusent qu'un site public joigne le réseau local, et le
+téléphone ne le pourrait pas. Ainsi la page marche partout où le Mac est allumé.
+
+| Route (`presentation/routes/relay.ts`) | Qui               | Rôle                                                                                                                            |
+| -------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/relay/connect`               | relais, clé `mcp` | Flux SSE permanent : le studio y pousse des **travaux** (`job`). Infos dans `X-Relay-Info`                                      |
+| `POST /api/relay/jobs/:id/events`      | relais, clé `mcp` | `{ events: [{ event, data }] }`, par paquets ; `end` clôt le travail. 410 s'il n'existe plus                                    |
+| `GET /api/relay/status`                | page              | `{ connected, since, lastSeenAt, info }`                                                                                        |
+| `POST /api/relay/call`                 | page              | `{ type: state\|chat\|stop\|reset\|transcribe, payload }` → flux SSE des événements du travail. 503 `RELAY_OFFLINE` sans relais |
+
+- La clé est de portée `mcp` (même assistant, mêmes droits que le MCP) : pas de nouvelle portée
+  ni de migration. Elle vit dans `aylabs-scripts/.env` (`STUDIO_RELAY_KEY`), non versionné.
+- Monté **avant** le parseur JSON global, avec sa limite (30 Mo) : la dictée arrive en base64.
+- SSE : `X-Accel-Buffering: no` (nginx ne tamponne pas), ligne de vie toutes les 15 s (le
+  `proxy_read_timeout` est de 300 s). `res.on('close')` et non `req` : la requête se ferme
+  dès son corps lu. Un onglet fermé n'arrête pas le travail : Claude finit ses fichiers.
+- Un travail sans nouvelles depuis 5 min est abandonné ; un relais qui se déconnecte clôt
+  tous les travaux en cours avec une erreur. Le dernier relais connecté remplace le précédent.
+- Front : `streamRequest` (`httpClient.ts`, POST + flux lu à la main, `EventSource` ne fait
+  que du GET), `relayApi`, `useRelayStatus` (10 s), `useBrainstorm` (fil construit morceau
+  par morceau, hors TanStack Query).
+- Voix : `useVoiceRecorder` (`MediaRecorder` + niveau par `AnalyserNode`), **talkie-walkie** et
+  pas appel : Espace pour parler, Espace pour envoyer (transcription puis envoi), Échap pour
+  annuler. Pas la dictée du navigateur : Firefox n'en a pas, et l'audio reste à la maison.
+- **Synchros** : ligne « Relais Mac » (`SyncSources`), sur tous les appareils.
 
 ### `script` — les gabarits et les angles de vue
 
@@ -3253,6 +3267,10 @@ Base : `http://localhost:3001`. En prod, nginx proxifie `/api/` vers le conteneu
 | `GET` | `/api/mails/drafts/:id` | Le brouillon préparé par le MCP, repris dans le composeur. 404 s'il est parti ou abandonné |
 | `DELETE` | `/api/mails/drafts/:id` | L'abandonner |
 | `POST` | `/api/mcp` | **Le serveur MCP.** Clé de portée `mcp` obligatoire, une clé d'export y répond 401. `GET`/`DELETE` : 405 |
+| `GET` | `/api/relay/connect` | **Le relais du Mac** (clé `mcp`) : flux SSE des travaux — voir « `brainstorm` » |
+| `POST` | `/api/relay/jobs/:id/events` | Relais (clé `mcp`) : événements d'un travail, `end` le clôt |
+| `GET` | `/api/relay/status` | Le relais est-il connecté (`connected`, `since`, `lastSeenAt`, `info`) |
+| `POST` | `/api/relay/call` | `{ type, payload }` → flux SSE du travail confié au relais. 503 `RELAY_OFFLINE` |
 | `GET` | `/api/thumbnails/settings` | `ThumbnailSettingsView`. La clé n'en sort jamais |
 | `PATCH` | `/api/thumbnails/settings` | `{ apiKey?, model?, quality?, generalPrompt? }`. `apiKey: null` efface, 409 si `OPENAI_API_KEY` est définie |
 | `GET` | `/api/thumbnails/assets` | La banque d'images |
@@ -3335,7 +3353,7 @@ Le front est entièrement en **Vibe Design** (paquet `vibe-design`, installé de
 | `/shorts`                       | `ShortsPage`           | Ex-`/publications` (redirige, paramètres gardés). **Un couloir par jour** (vides compris, ouvert sur aujourd'hui), badges de plateforme (état de la mise en ligne), et sous chaque ligne le short (`ShortStrip`) : vidéo glissée, heure + plateformes (`ScheduleShortDialog`, « Publier maintenant »), état par plateforme, « Réessayer ». Plus d'archivage (anciennes archivées grisées), « + » par jour. Pastille « -X jours »                                                                                                                     |
 | `/miniatures`                   | `ThumbnailsPage`       | Vidéo, format 16:9 ou 9:16, images de la banque et images ajoutées, prompt personnalisé, puis l'historique à côté, restreint à la vidéo choisie, avec **Enregistrer** sous chaque miniature. `?video=<id>` présélectionne. Voir le domaine `thumbnail`                                                                                                                                                                                                                                                                                               |
 | `/production/:id`               | `ProductionDetailPage` | En-tête (statut, étapes, progression) + onglets Script / **Publication** / **Miniatures** (les enregistrées) / **Temps passé** (prévu + réel) / Produits & sponsos / **Notes** (plusieurs, en fichiers)                                                                                                                                                                                                                                                                                                                                              |
-| `/production/:id/brainstorming` | `BrainstormPage`       | **Plein écran, hors du cadre** (route sœur de `AppLayout`). Brainstorming à la voix avec Claude Code via le relais du Mac — voir « `brainstorm` »                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `/production/:id/brainstorming` | `BrainstormPage`       | **Plein écran, hors du cadre** (route sœur de `AppLayout`). Brainstorming à la voix avec Claude Code et Whisper via le relais du Mac — voir « `brainstorm` »                                                                                                                                                                                                                                                                                                                                                                                         |
 | `/produits`                     | `ProductsPage`         | Raisons de la pastille, 4 cartes (Attendus, Valeur attendue, Produits reçus sur la période, À tourner), table des produits                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `/sponsors`                     | `SponsorsPage`         | Raisons de la pastille, 4 cartes (Paiements en attente, À livrer, À encaisser, Encaissées sur la période), table. Bouton **Script** par sponso                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `/affiliations`                 | `AffiliationsPage`     | Trois onglets (`?onglet=`) : **Amazon** (mois en cours, période, graphique en onglets, entonnoir, mois par mois), **Domadoo** (collecté tout seul dès que la source est renseignée — 6 cartes, graphique en deux onglets : Solde + Commissions en attente sur la période, Clics sur les 30 derniers jours) et **Plateformes** (4 cartes, `PlatformsPanel`, rattachées à la main). Ex-`/plateformes`, qui redirige ici                                                                                                                                |
