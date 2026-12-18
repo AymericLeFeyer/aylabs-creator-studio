@@ -1108,6 +1108,21 @@ export const todoPlacementSchema = z.object({
   dueDate: isoDate.nullable().optional(),
 });
 
+/** Un rendez-vous à poser dans l'agenda (resto, appel, rendez-vous médical…). */
+export const appointmentSchema = z
+  .object({
+    summary: z.string().trim().min(1).max(200),
+    description: z.string().trim().max(2000).optional(),
+    date: isoDate,
+    startTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Heure attendue au format HH:MM'),
+    endTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Heure attendue au format HH:MM'),
+    calendarId: z.string().trim().min(1).max(200).optional(),
+  })
+  .refine((a) => a.endTime > a.startTime, {
+    message: 'La fin doit venir après le début',
+    path: ['endTime'],
+  });
+
 /** Fenêtre affichée par l'écran de planning. */
 export const planningBoardQuerySchema = z.object({
   from: isoDate,

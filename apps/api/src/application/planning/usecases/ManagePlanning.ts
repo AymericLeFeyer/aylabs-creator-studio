@@ -209,6 +209,35 @@ export class ManagePlanning {
     return client.listCalendars();
   }
 
+  /**
+   * Pose un rendez-vous dans un des agendas lus comme les tiens (`busyCalendarIds`), le premier
+   * par défaut. Les autres calendriers de l'instance sont refusés : pas de rendez-vous dans
+   * l'agenda d'organisation ni dans ceux de Mealie. Création seulement : Home Assistant ne sait
+   * ni modifier ni supprimer un événement.
+   */
+  async createAppointment(input: {
+    summary: string;
+    description?: string;
+    date: IsoDate;
+    startTime: string;
+    endTime: string;
+    calendarId?: string;
+  }): Promise<{ calendarId: string; uid: string }> {
+    const client = this.client();
+    if (!client) {
+      throw badRequest("Renseigne d'abord l'adresse de Home Assistant et un jeton d'accès.");
+    }
+    const allowed = this.settings.get().busyCalendarIds;
+    const calendarId = input.calendarId ?? allowed[0];
+    if (!calendarId || !allowed.includes(calendarId)) {
+      throw badRequest(
+        `Agenda refusé : ${input.calendarId ?? '(aucun)'}. Agendas permis : ${allowed.join(', ') || 'aucun'}.`,
+      );
+    }
+    const uid = await client.createEvent({ ...input, calendarId });
+    return { calendarId, uid };
+  }
+
   // --- La pile de travail ---------------------------------------------------
 
   /**

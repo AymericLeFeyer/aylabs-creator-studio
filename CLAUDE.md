@@ -1601,6 +1601,12 @@ approuvé part dans l'agenda**, précisément parce qu'il ne bougera plus. Pouss
 suggestions laisserait au premier replan une traînée d'événements fantômes impossibles à
 retirer.
 
+**Rendez-vous libres** (`POST /api/planning/appointments`, `ManagePlanning.createAppointment`) : pour
+l'Intendant du QG (« resto à 19 h 30 », « appel à 15 h »). Seulement dans un des agendas lus comme
+ceux d'Aymeric (`busyCalendarIds`, le premier par défaut), jamais dans l'agenda d'organisation ni
+dans ceux de Mealie. Création seulement, pour la même raison : un rendez-vous posé ne se retire
+qu'à la main dans l'agenda.
+
 Les heures sont lues **textuellement** dans la chaîne renvoyée
 (`2026-09-04T14:00:00+02:00` donne 14 h 00) et écrites **sans décalage**
 (`2026-09-04 14:00:00`, que Home Assistant interprète dans son propre fuseau). Passer par

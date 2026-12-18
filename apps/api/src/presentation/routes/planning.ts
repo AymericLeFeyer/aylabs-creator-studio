@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import type { Container } from '../../container.ts';
 import {
+  appointmentSchema,
   approveSlotSchema,
   continueSlotSchema,
   placeSlotSchema,
@@ -57,6 +58,12 @@ export const planningRouter = (container: Container): Router => {
   /** Les entités calendrier de l'instance, pour le sélecteur des réglages. */
   router.get('/calendars', async (_req, res) => {
     res.json(await container.managePlanning.listCalendars());
+  });
+
+  /** Un rendez-vous dans ton agenda (création seulement), pour l'Intendant du QG. */
+  router.post('/appointments', async (req, res) => {
+    const body = appointmentSchema.parse(req.body);
+    res.status(201).json(await container.managePlanning.createAppointment(body));
   });
 
   router.get('/work-hours', (_req, res) => {
