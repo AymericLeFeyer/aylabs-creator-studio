@@ -32,9 +32,21 @@ interface RevenueDialogProps {
   onOpenChange: (open: boolean) => void;
   /** Renseigné pour une modification, absent pour une création. */
   entry?: RevenueEntry | null;
+  /**
+   * Valeurs de départ d'une **création** (une rentrée vue dans Money, par exemple) : ignoré
+   * quand `entry` est fourni. `key` distingue deux brouillons successifs.
+   */
+  draft?: {
+    key: string;
+    categoryId?: string;
+    date?: string;
+    amountCents?: number;
+    label?: string;
+    notes?: string;
+  } | null;
 }
 
-export const RevenueDialog = ({ open, onOpenChange, entry }: RevenueDialogProps) => {
+export const RevenueDialog = ({ open, onOpenChange, entry, draft }: RevenueDialogProps) => {
   // Seules les catégories ouvertes aux revenus : « Impôts » n'a rien à faire ici.
   const { data: categories = [] } = useCategories({ scope: 'revenue' });
   // Le champ n'apparaît que s'il y a des plateformes à proposer : sur une base qui n'en
@@ -62,19 +74,27 @@ export const RevenueDialog = ({ open, onOpenChange, entry }: RevenueDialogProps)
   // Réinitialisation au rendu plutôt que dans un effet : le formulaire est prêt dès la
   // première peinture, sans le rendu intermédiaire avec les valeurs de l'entrée précédente.
   const [lastKey, setLastKey] = useState<string | null>(null);
-  const key = `${open}-${entry?.id ?? 'new'}`;
+  const start = entry ? null : draft;
+  const key = `${open}-${entry?.id ?? start?.key ?? 'new'}`;
   if (open && key !== lastKey) {
     setLastKey(key);
     setError(null);
+    const draftCategory = selectable.some((category) => category.id === start?.categoryId)
+      ? start?.categoryId
+      : undefined;
     setForm({
-      categoryId: entry?.categoryId ?? selectable[0]?.id ?? '',
+      categoryId: entry?.categoryId ?? draftCategory ?? selectable[0]?.id ?? '',
       channelId: entry?.channelId ?? NO_CHANNEL,
       videoId: entry?.videoId ?? NO_VIDEO,
       platformId: toSelectValue(entry?.platformId),
-      date: entry?.date ?? toIsoDate(new Date()),
-      amount: entry ? String(entry.amountCents / 100) : '',
-      label: entry?.label ?? '',
-      notes: entry?.notes ?? '',
+      date: entry?.date ?? start?.date ?? toIsoDate(new Date()),
+      amount: entry
+        ? String(entry.amountCents / 100)
+        : start?.amountCents !== undefined
+          ? String(start.amountCents / 100)
+          : '',
+      label: entry?.label ?? start?.label ?? '',
+      notes: entry?.notes ?? start?.notes ?? '',
     });
   }
 

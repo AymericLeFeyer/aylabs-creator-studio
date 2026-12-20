@@ -21,6 +21,8 @@ import { SqliteProductionNoteRepository } from './infrastructure/production/repo
 import { SqliteRecurringExpenseRepository } from './infrastructure/expense/repositories/SqliteRecurringExpenseRepository.ts';
 import { SqliteProductRepository } from './infrastructure/product/repositories/SqliteProductRepository.ts';
 import { FinePrintClient } from './infrastructure/contract/api/FinePrintClient.ts';
+import { MoneyClient } from './infrastructure/money/api/MoneyClient.ts';
+import { GetMoneyReconciliation } from './application/money/usecases/GetMoneyReconciliation.ts';
 import { SqliteSponsorshipRepository } from './infrastructure/sponsorship/repositories/SqliteSponsorshipRepository.ts';
 import { SqliteLiveIdeaRepository } from './infrastructure/live/repositories/SqliteLiveIdeaRepository.ts';
 import { SqliteIdeaRepository } from './infrastructure/idea/repositories/SqliteIdeaRepository.ts';
@@ -257,6 +259,8 @@ export interface Container {
   collectIntegrations: CollectIntegrations;
   /** L'écran Affiliations → Domadoo : séries et totaux reconstruits depuis l'historique. */
   getDomadooOverview: GetDomadooOverview;
+  /** Les rentrées d'argent lues dans Money (Indy), rapprochées des revenus. Facultatif. */
+  getMoneyReconciliation: GetMoneyReconciliation;
   /** L'écran Affiliations → Amazon : séries, mois et totaux reconstruits depuis l'historique. */
   getAmazonOverview: GetAmazonOverview;
   /** L'historique Discord : un point par collecte, sans transformation. */
@@ -650,6 +654,10 @@ export const buildContainer = (config: Config): Container => {
     ),
     discordSnapshots,
     getDomadooOverview: new GetDomadooOverview(domadooSnapshots),
+    getMoneyReconciliation: new GetMoneyReconciliation(
+      new MoneyClient(config.moneyUrl, config.moneyToken),
+      revenues,
+    ),
     getAmazonOverview: new GetAmazonOverview(amazonSnapshots),
     getExport: new GetExport(integrations, manageIntegrations),
     manageTodoTasks,

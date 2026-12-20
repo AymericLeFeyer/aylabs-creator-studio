@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/vibe/tabs.tsx';
 import { Block } from '../dashboard/Block.tsx';
 
-const TABS = ['synthese', 'revenus', 'depenses'] as const;
+const TABS = ['synthese', 'revenus', 'depenses', 'banque'] as const;
 type TurnoverTab = (typeof TABS)[number];
 
 /**
@@ -45,6 +45,7 @@ export const TurnoverPage = () => {
           <TabsTrigger value="synthese">Synthèse</TabsTrigger>
           <TabsTrigger value="revenus">Revenus</TabsTrigger>
           <TabsTrigger value="depenses">Dépenses</TabsTrigger>
+          <TabsTrigger value="banque">Banque</TabsTrigger>
         </TabsList>
 
         <TabsContent value="synthese" className="space-y-4">
@@ -69,6 +70,11 @@ export const TurnoverPage = () => {
           <Block id="money.expensesTable" />
           {/* Les dépenses récurrentes engendrent les lignes du tableau ci-dessus. */}
           <Block id="money.recurring" />
+        </TabsContent>
+
+        <TabsContent value="banque">
+          {/* Les rentrées vues par Indy (lues dans Money), rapprochées des revenus. */}
+          <Block id="money.bank" />
         </TabsContent>
       </Tabs>
     </div>

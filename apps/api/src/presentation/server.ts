@@ -40,6 +40,7 @@ import { achievementsRouter } from './routes/achievements.ts';
 import { goalsRouter } from './routes/goals.ts';
 import { integrationsRouter } from './routes/integrations.ts';
 import { domadooRouter } from './routes/domadoo.ts';
+import { moneyRouter } from './routes/money.ts';
 import { amazonRouter } from './routes/amazon.ts';
 import { discordRouter } from './routes/discord.ts';
 import { externalAppsRouter } from './routes/externalApps.ts';
@@ -113,6 +114,7 @@ export const createServer = (container: Container): express.Express => {
   app.use('/api/goals', goalsRouter(container));
   app.use('/api/integrations', integrationsRouter(container));
   app.use('/api/domadoo', domadooRouter(container));
+  app.use('/api/money', moneyRouter(container));
   app.use('/api/amazon', amazonRouter(container));
   app.use('/api/discord', discordRouter(container));
   app.use('/api/external-apps', externalAppsRouter(container));

@@ -29,6 +29,7 @@ import { UpcomingExpensesCard } from '../components/money/UpcomingExpensesCard.t
 import { RevenuesPanel } from '../components/money/RevenuesPanel.tsx';
 import { ExpensesPanel } from '../components/money/ExpensesPanel.tsx';
 import { RecurringExpensesPanel } from '../components/money/RecurringExpensesPanel.tsx';
+import { MoneyReceiptsPanel } from '../components/money/MoneyReceiptsPanel.tsx';
 import {
   BrandRanking,
   ChannelSplit,
@@ -367,6 +368,9 @@ export const BLOCKS: Record<string, BlockDefinition> = {
   )),
   'money.recurring': panel('Dépenses récurrentes', "Chiffre d'affaires", FULL, () => (
     <RecurringExpensesPanel />
+  )),
+  'money.bank': panel('Rentrées sur le compte (Money)', "Chiffre d'affaires", FULL, () => (
+    <MoneyReceiptsPanel />
   )),
 
   // --- Légal ---

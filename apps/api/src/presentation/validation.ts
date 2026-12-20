@@ -1329,6 +1329,9 @@ export const domadooQuerySchema = z.object({
   granularity: z.enum(['day', 'week', 'month']).default('day'),
 });
 
+/** Période du rapprochement avec Money (Indy). */
+export const moneyQuerySchema = z.object({ from: isoDate, to: isoDate });
+
 /** Fenêtre de l'écran Affiliations → Amazon : la même que Domadoo. */
 export const amazonQuerySchema = domadooQuerySchema;
 

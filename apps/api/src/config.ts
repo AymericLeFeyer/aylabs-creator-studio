@@ -84,6 +84,9 @@ export interface Config {
    */
   finePrintUrl: string | null;
   finePrintApiKey: string | null;
+  /** Money (`MONEY_URL`, `MONEY_TOKEN`) : rentrées d'argent lues dans le grand livre d'Indy. */
+  moneyUrl: string | null;
+  moneyToken: string | null;
   publishS3: {
     endpoint: string | null;
     bucket: string | null;
@@ -129,6 +132,9 @@ export const loadConfig = (): Config => ({
       : null),
   finePrintUrl: optional('FINEPRINT_URL')?.replace(/\/+$/, '') ?? null,
   finePrintApiKey: optional('FINEPRINT_API_KEY'),
+  /** Money (compta, grand livre d'Indy), lu en lecture seule pour rapprocher les rentrées. */
+  moneyUrl: optional('MONEY_URL')?.replace(/\/+$/, '') ?? null,
+  moneyToken: optional('MONEY_TOKEN'),
   publishS3: {
     endpoint: optional('PUBLISH_S3_ENDPOINT'),
     bucket: optional('PUBLISH_S3_BUCKET'),

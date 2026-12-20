@@ -1,6 +1,6 @@
 # Aylabs Creator Studio
 
-> Dernière mise à jour : 2026-12-17
+> Dernière mise à jour : 2026-12-20
 
 Suivi des statistiques de créateur dans le temps : vues, abonnés, argent gagné — multi-chaînes, avec vue par chaîne et vue cumulée. **Et le pilotage de la production** : calendrier des vidéos, scripts, créneaux de travail, produits reçus et sponsos, dont l'argent rejoint la comptabilité sans ressaisie. **Et la boîte mail** (Admin → Mails), avec un assistant IA qui propose — jamais n'envoie. **Et un serveur MCP** (`/api/mcp`) pour piloter tout ça depuis un assistant. **Et le brainstorming à la voix** : écrire un script avec Claude et Whisper, qui tournent sur le Mac et s'y branchent par `/api/relay`. **Et la mise en ligne des shorts** (Production → Shorts) : titre, vidéo, heure, puis départ automatique sur YouTube, Instagram et TikTok.
 
@@ -3034,6 +3034,28 @@ Supprimer des BLOB ne rétrécit pas le fichier SQLite : `compact` (défaut vrai
 - `wal_checkpoint(TRUNCATE)` après une purge de base. `POST /api/storage/compact` seul. Une
   opération à la fois (409). Le stockage éphémère R2 n'est pas mesuré (il s'efface seul en 24 h).
 
+### `money` — les rentrées vues par la banque (Money, grand livre d'Indy)
+
+**Money** (dépôt voisin `../money`) synthétise la compta à partir du grand livre exporté
+d'Indy, **seule source de vérité de ce qui arrive sur le compte**. Décision d'Aymeric : le
+studio **lit** Money, jamais l'inverse, et n'y écrit rien. `GET /api/money/receipts?from&to`
+(`GetMoneyReconciliation`, `MoneyClient`, port `MoneyLedgerSource`) relit
+`{MONEY_URL}/api/agent/entries?from&to` (`Authorization: Bearer MONEY_TOKEN`, délai 8 s),
+garde les recettes (`kind: 'recette'`, hors à-nouveaux) et les rapproche des revenus
+**cash** du studio (`reconcile`, pur, `domain/money/services/reconcile.ts`) : **même montant
+au centime, à 45 jours près** (`MATCH_WINDOW_DAYS`), la paire la plus proche d'abord, chaque
+ligne une seule fois. AdSense est `auto` (le studio le lit dans YouTube Analytics, les
+montants ne tombent jamais pile), une rentrée sans revenu est `missing` (« À relier »).
+`studioOnly` = revenus cash de la période qu'Indy n'a pas vus arriver. **Toujours 200**,
+comme Fine Print : sans les deux variables `configured: false`, une panne dans `error`.
+
+Écran : Chiffre d'affaires → onglet **Banque** (`?onglet=banque`, bloc `money.bank`,
+`MoneyReceiptsPanel`) : totaux par source, table des rentrées avec ce qui leur correspond,
+« Ajouter au studio » ouvre `RevenueDialog` **prérempli** (prop `draft` : affiliation pour
+Amazon/Domadoo/affiliations, sponsors sinon) — rien n'est écrit sans clic. Clé de cache
+`['revenues', 'money', from, to]` : toute mutation d'argent refait le rapprochement.
+L'état « à relier » d'une **dépense** orpheline vit dans Money, pas ici.
+
 ### `contract` — le TL;DR du contrat d'une sponso (Fine Print)
 
 Les contrats de marque vivent dans **Fine Print** (dépôt voisin `../fineprint`), un outil à
@@ -3183,6 +3205,7 @@ Base : `http://localhost:3001`. En prod, nginx proxifie `/api/` vers le conteneu
 | `PATCH`  | `/api/affiliate-platforms/:id`                      | Modifier / archiver. `brandIds` absent = marques inchangées                                                                                                                                                                                                          |
 | `DELETE` | `/api/affiliate-platforms/:id`                      | Supprimer ; les revenus rattachés sont **détachés**                                                                                                                                                                                                                  |
 | `GET`    | `/api/domadoo/overview`                             | Historique Domadoo reconstruit depuis `domadoo_snapshots`. Params `from`, `to` (obligatoires), `granularity`. Ne collecte jamais rien — relit ce que `POST /api/integrations/domadoo/collect` a déjà écrit                                                           |
+| `GET`    | `/api/money/receipts`                               | Rentrées lues dans Money (Indy) rapprochées des revenus cash. Params `from`, `to` (obligatoires). Toujours 200 : `{ configured, error, receipts, sources, studioOnly, lastMoneyDate }` |
 | `GET`    | `/api/amazon/overview`                              | Historique Amazon reconstruit depuis `amazon_snapshots` (cumuls **du mois**, remis à zéro le 1er). Params `from`, `to` (obligatoires), `granularity`. `months` et `current` hors période                                                                             |
 | `GET`    | `/api/legal/bookmarks`                              | Liens utiles de l'écran Légal. Param `includeArchived`                                                                                                                                                                                                               |
 | `POST`   | `/api/legal/bookmarks`                              | Créer. `url` doit être **absolue** (le front complète le `https://` manquant)                                                                                                                                                                                        |
@@ -5153,7 +5176,7 @@ Images publiées sur GHCR par `.github/workflows/release.yml` :
 
 `release.yml` appelle `ci.yml` (`workflow_call`) en job `check` avant de builder : **aucune image n'est publiée si le typage, le lint, le format ou le build échouent**. C'est pour ça que `ci.yml` ne se déclenche plus sur `push: main` — sinon les vérifications tourneraient deux fois pour un même commit. Un `concurrency` annule la build précédente encore en cours sur la même ref, pour que deux pushes rapprochés ne se disputent pas le tag `latest`.
 
-Sur le VPS, stack Portainer à partir de `docker-compose.yml`. Variables : `YOUTUBE_API_KEY`, `GCP_CLIENT_ID`, `GCP_CLIENT_SECRET`, `WEB_PORT`, `TAG`, `PUBLIC_URL` (adresse publique, pour les liens rendus par le MCP), `OPENAI_API_KEY` (facultative, les miniatures), `OPENAI_ASSISTANT_API_KEY` (facultative, l'assistant IA ; sinon la clé des miniatures sert aux deux), `OPENAI_ADMIN_KEY` (facultative, lit la dépense réelle d'OpenAI), `PUBLISH_S3_ENDPOINT` / `PUBLISH_S3_BUCKET` / `PUBLISH_S3_ACCESS_KEY_ID` / `PUBLISH_S3_SECRET_ACCESS_KEY` / `PUBLISH_S3_REGION` (défaut `auto`) (facultatives : le stockage éphémère des Reels, bucket R2 **privé** avec une règle d'expiration d'un jour sur `publish/`), `TIKTOK_CLIENT_KEY` / `TIKTOK_CLIENT_SECRET` / `TIKTOK_REDIRECT_URI` (facultatives : l'app TikTok sandbox, publication depuis Production → Shorts), `FINEPRINT_URL` / `FINEPRINT_API_KEY` (facultatives : le TL;DR du contrat d'une sponso, lu dans Fine Print), **`SECRETS_KEY`** (chiffre les secrets saisis dans Paramètres → API, 16 caractères minimum — la perdre ou la changer oblige à les ressaisir), et facultativement les identifiants de l'export (`AMAZON_*`, `DOMADOO_*`, `DISCORD_SERVER_CODE`, `TIKTOK_USERNAME`), qui l'emportent sur l'écran, ainsi que `TODO_BASE_URL` / `TODO_API_KEY` (l'app Todo affichée dans le planning, et où le studio pose ses tâches de sortie et de légal ; `APP_TIMEZONE`, défaut `Europe/Paris`, décide du jour de ces tâches — **le conteneur de l'API doit pouvoir joindre Todo**, qui vit sur le homelab derrière VPN). Facultatifs pour la boîte mail : `MAIL_PASSWORD`, `MAIL_CRON` (défaut `*/5 * * * *`) et `ANTHROPIC_API_KEY` (l'assistant), qui l'emportent sur Paramètres → Admin → Mails. Le volume `creator-studio-data` porte la base — **ne pas le supprimer entre deux déploiements**.
+Sur le VPS, stack Portainer à partir de `docker-compose.yml`. Variables : `YOUTUBE_API_KEY`, `GCP_CLIENT_ID`, `GCP_CLIENT_SECRET`, `WEB_PORT`, `TAG`, `PUBLIC_URL` (adresse publique, pour les liens rendus par le MCP), `OPENAI_API_KEY` (facultative, les miniatures), `OPENAI_ASSISTANT_API_KEY` (facultative, l'assistant IA ; sinon la clé des miniatures sert aux deux), `OPENAI_ADMIN_KEY` (facultative, lit la dépense réelle d'OpenAI), `PUBLISH_S3_ENDPOINT` / `PUBLISH_S3_BUCKET` / `PUBLISH_S3_ACCESS_KEY_ID` / `PUBLISH_S3_SECRET_ACCESS_KEY` / `PUBLISH_S3_REGION` (défaut `auto`) (facultatives : le stockage éphémère des Reels, bucket R2 **privé** avec une règle d'expiration d'un jour sur `publish/`), `TIKTOK_CLIENT_KEY` / `TIKTOK_CLIENT_SECRET` / `TIKTOK_REDIRECT_URI` (facultatives : l'app TikTok sandbox, publication depuis Production → Shorts), `MONEY_URL` / `MONEY_TOKEN` (facultatives : les rentrées lues dans Money, onglet Banque du chiffre d'affaires ; à ajouter à l'`environment` du compose), `FINEPRINT_URL` / `FINEPRINT_API_KEY` (facultatives : le TL;DR du contrat d'une sponso, lu dans Fine Print), **`SECRETS_KEY`** (chiffre les secrets saisis dans Paramètres → API, 16 caractères minimum — la perdre ou la changer oblige à les ressaisir), et facultativement les identifiants de l'export (`AMAZON_*`, `DOMADOO_*`, `DISCORD_SERVER_CODE`, `TIKTOK_USERNAME`), qui l'emportent sur l'écran, ainsi que `TODO_BASE_URL` / `TODO_API_KEY` (l'app Todo affichée dans le planning, et où le studio pose ses tâches de sortie et de légal ; `APP_TIMEZONE`, défaut `Europe/Paris`, décide du jour de ces tâches — **le conteneur de l'API doit pouvoir joindre Todo**, qui vit sur le homelab derrière VPN). Facultatifs pour la boîte mail : `MAIL_PASSWORD`, `MAIL_CRON` (défaut `*/5 * * * *`) et `ANTHROPIC_API_KEY` (l'assistant), qui l'emportent sur Paramètres → Admin → Mails. Le volume `creator-studio-data` porte la base — **ne pas le supprimer entre deux déploiements**.
 
 Home Assistant lit l'export par nginx, sur le même port que le front : `http://<vps>:${WEB_PORT}/api/export`, avec `Authorization: Bearer acs_…`. Rien de plus à exposer. Le MCP passe par le même chemin : `claude mcp add --transport http aylabs-studio https://<studio>/api/mcp --header "Authorization: Bearer acs_…"`.
 
