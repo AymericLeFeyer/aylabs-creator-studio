@@ -117,8 +117,7 @@ export const MoneyReceiptsPanel = () => {
         {header}
         <p className="flex items-start gap-2 px-6 pb-6 text-sm text-muted">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          {data.error ??
-            'Money n’est pas branché : renseigne MONEY_URL et MONEY_TOKEN dans la stack du studio.'}
+          {data.error ?? 'Money n’est pas branché.'}
         </p>
       </Card>
     );

@@ -4,8 +4,7 @@ import { moneyQuerySchema } from '../validation.ts';
 
 /**
  * Chiffre d'affaires → Banque : les rentrées d'argent lues dans Money (grand livre d'Indy),
- * rapprochées des revenus du studio. Toujours 200 : sans `MONEY_URL` / `MONEY_TOKEN`,
- * `configured` vaut `false` ; une panne de Money part dans `error`.
+ * rapprochées des revenus du studio. Toujours 200 : une panne de Money part dans `error`.
  */
 export const moneyRouter = (container: Container): Router => {
   const router = Router();

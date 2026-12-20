@@ -654,10 +654,7 @@ export const buildContainer = (config: Config): Container => {
     ),
     discordSnapshots,
     getDomadooOverview: new GetDomadooOverview(domadooSnapshots),
-    getMoneyReconciliation: new GetMoneyReconciliation(
-      new MoneyClient(config.moneyUrl, config.moneyToken),
-      revenues,
-    ),
+    getMoneyReconciliation: new GetMoneyReconciliation(new MoneyClient(config.moneyUrl), revenues),
     getAmazonOverview: new GetAmazonOverview(amazonSnapshots),
     getExport: new GetExport(integrations, manageIntegrations),
     manageTodoTasks,

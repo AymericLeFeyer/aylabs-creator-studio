@@ -43,33 +43,24 @@ const toReceipt = (raw: MoneyEntry): MoneyReceipt | null => {
 
 /**
  * Money (`~/Git/money`), la synthèse de la compta à partir du grand livre d'Indy. Le studio
- * le **lit**, en lecture seule (`GET /api/agent/entries`, jeton Bearer) ; il n'y écrit
- * jamais rien. Facultatif : sans adresse ni jeton, aucun appel ne part. Toute erreur est
- * rendue, jamais levée — même parti pris que Fine Print.
+ * le **lit** (`GET /api/entries`, la route de son interface, ouverte sans jeton derrière le
+ * VPN) ; il n'y écrit jamais rien. Toute erreur est rendue, jamais levée — même parti pris
+ * que Fine Print.
  */
 export class MoneyClient implements MoneyLedgerSource {
-  private readonly baseUrl: string | null;
-  private readonly token: string | null;
+  private readonly baseUrl: string;
 
-  constructor(baseUrl: string | null, token: string | null) {
+  constructor(baseUrl: string) {
     this.baseUrl = baseUrl;
-    this.token = token;
   }
 
   async receipts(from: IsoDate, to: IsoDate): Promise<MoneyReceiptsResult> {
-    if (!this.baseUrl || !this.token) return { configured: false, error: null, receipts: [] };
-    const url = `${this.baseUrl}/api/agent/entries?from=${from}&to=${to}`;
+    const url = `${this.baseUrl}/api/entries?from=${from}&to=${to}`;
     try {
       const response = await fetch(url, {
-        headers: { Authorization: `Bearer ${this.token}`, Accept: 'application/json' },
+        headers: { Accept: 'application/json' },
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
-      if (response.status === 401 || response.status === 403) {
-        return { configured: true, error: 'Jeton Money refusé.', receipts: [] };
-      }
-      if (response.status === 503) {
-        return { configured: true, error: "Money n'a pas de jeton configuré.", receipts: [] };
-      }
       if (!response.ok) {
         return { configured: true, error: `Money a répondu ${response.status}.`, receipts: [] };
       }
