@@ -36,7 +36,10 @@ import type {
   ProductionStepRepository,
 } from '../../../domain/production/repositories/ProductionRepository.ts';
 import type { SqliteTodoRepository } from '../../../infrastructure/production/repositories/SqliteTodoRepository.ts';
-import type { HomeAssistantClient } from '../../../infrastructure/planning/api/HomeAssistantClient.ts';
+import type {
+  EventChanges,
+  HomeAssistantClient,
+} from '../../../infrastructure/planning/api/HomeAssistantClient.ts';
 import type { TrackTime } from '../../production/usecases/TrackTime.ts';
 import type { ManageTodos } from '../../production/usecases/ManageTodos.ts';
 import type { LiveIdea } from '../../../domain/live/entities/LiveIdea.ts';
@@ -212,8 +215,8 @@ export class ManagePlanning {
   /**
    * Pose un rendez-vous dans un des agendas lus comme les tiens (`busyCalendarIds`), le premier
    * par défaut. Les autres calendriers de l'instance sont refusés : pas de rendez-vous dans
-   * l'agenda d'organisation ni dans ceux de Mealie. Création seulement : Home Assistant ne sait
-   * ni modifier ni supprimer un événement.
+   * l'agenda d'organisation ni dans ceux de Mealie. Home Assistant ne sait
+   * modifier ou supprimer que par son WebSocket (`updateAppointment`, `deleteAppointment`).
    */
   async createAppointment(input: {
     summary: string;
@@ -223,19 +226,49 @@ export class ManagePlanning {
     endTime: string;
     calendarId?: string;
   }): Promise<{ calendarId: string; uid: string }> {
+    const { client, calendarId } = this.appointmentCalendar(input.calendarId);
+    const uid = await client.createEvent({ ...input, calendarId });
+    return { calendarId, uid };
+  }
+
+  /**
+   * Renomme ou déplace un rendez-vous déjà dans un des agendas permis (mêmes agendas que la
+   * création). Passe par l'API WebSocket de Home Assistant ; 404 si l'événement n'est pas
+   * au jour annoncé.
+   */
+  async updateAppointment(input: {
+    calendarId: string;
+    uid: string;
+    date: IsoDate;
+    changes: EventChanges;
+  }): Promise<void> {
+    const { client, calendarId } = this.appointmentCalendar(input.calendarId);
+    await client.updateEvent({ ...input, calendarId });
+  }
+
+  /** Supprime un rendez-vous d'un des agendas permis. */
+  async deleteAppointment(input: { calendarId: string; uid: string }): Promise<void> {
+    const { client, calendarId } = this.appointmentCalendar(input.calendarId);
+    await client.deleteEvent(calendarId, input.uid);
+  }
+
+  /** Les rendez-vous ne touchent qu'aux agendas lus comme les tiens (`busyCalendarIds`). */
+  private appointmentCalendar(requested: string | undefined): {
+    client: HomeAssistantClient;
+    calendarId: string;
+  } {
     const client = this.client();
     if (!client) {
       throw badRequest("Renseigne d'abord l'adresse de Home Assistant et un jeton d'accès.");
     }
     const allowed = this.settings.get().busyCalendarIds;
-    const calendarId = input.calendarId ?? allowed[0];
+    const calendarId = requested ?? allowed[0];
     if (!calendarId || !allowed.includes(calendarId)) {
       throw badRequest(
-        `Agenda refusé : ${input.calendarId ?? '(aucun)'}. Agendas permis : ${allowed.join(', ') || 'aucun'}.`,
+        `Agenda refusé : ${requested ?? '(aucun)'}. Agendas permis : ${allowed.join(', ') || 'aucun'}.`,
       );
     }
-    const uid = await client.createEvent({ ...input, calendarId });
-    return { calendarId, uid };
+    return { client, calendarId };
   }
 
   // --- La pile de travail ---------------------------------------------------

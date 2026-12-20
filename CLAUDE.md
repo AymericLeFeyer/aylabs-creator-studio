@@ -1058,11 +1058,11 @@ retrouvée par `videos/<dossier>/.studio-id`. Le relais n'a jamais le droit de `
 au Mac : Firefox et les bloqueurs refusent qu'un site public joigne le réseau local, et le
 téléphone ne le pourrait pas. Ainsi la page marche partout où le Mac est allumé.
 
-| Route (`presentation/routes/relay.ts`) | Qui               | Rôle                                                                                                                                       |
-| -------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET /api/relay/connect`               | relais, clé `mcp` | Flux SSE permanent : le studio y pousse des **travaux** (`job`). Infos dans `X-Relay-Info`                                                 |
-| `POST /api/relay/jobs/:id/events`      | relais, clé `mcp` | `{ events: [{ event, data }] }`, par paquets ; `end` clôt le travail. 410 s'il n'existe plus                                               |
-| `GET /api/relay/status`                | page              | `{ connected, since, lastSeenAt, info }`                                                                                                   |
+| Route (`presentation/routes/relay.ts`) | Qui               | Rôle                                                                                                                                               |
+| -------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/relay/connect`               | relais, clé `mcp` | Flux SSE permanent : le studio y pousse des **travaux** (`job`). Infos dans `X-Relay-Info`                                                         |
+| `POST /api/relay/jobs/:id/events`      | relais, clé `mcp` | `{ events: [{ event, data }] }`, par paquets ; `end` clôt le travail. 410 s'il n'existe plus                                                       |
+| `GET /api/relay/status`                | page              | `{ connected, since, lastSeenAt, info }`                                                                                                           |
 | `POST /api/relay/call`                 | page              | `{ type: state\|chat\|stop\|reset\|transcribe\|reference\|angles, payload }` → flux SSE des événements du travail. 503 `RELAY_OFFLINE` sans relais |
 
 - La clé est de portée `mcp` (même assistant, mêmes droits que le MCP) : pas de nouvelle portée
@@ -1604,8 +1604,13 @@ retirer.
 **Rendez-vous libres** (`POST /api/planning/appointments`, `ManagePlanning.createAppointment`) : pour
 l'Intendant du QG (« resto à 19 h 30 », « appel à 15 h »). Seulement dans un des agendas lus comme
 ceux d'Aymeric (`busyCalendarIds`, le premier par défaut), jamais dans l'agenda d'organisation ni
-dans ceux de Mealie. Création seulement, pour la même raison : un rendez-vous posé ne se retire
-qu'à la main dans l'agenda.
+dans ceux de Mealie. **Renommer, déplacer, supprimer** (`PATCH` / `DELETE /api/planning/appointments`,
+mêmes agendas, 400 sinon) passent par l'**API WebSocket** de Home Assistant (`/api/websocket`, même
+jeton, WebSocket natif de Node) : `calendar/event/update` et `calendar/event/delete`, sans
+`recurrence_id`. Le `PATCH` relit l'événement au jour annoncé (404 s'il n'y est pas) pour garder ce
+qui ne change pas ; un agenda qui refuse l'update (`not_supported`, Google) reçoit le nouvel événement
+**puis** perd l'ancien. 204, 404 introuvable, 502 avec le message de HA. Le reste du planning ne
+publie toujours que du définitif.
 
 Les heures sont lues **textuellement** dans la chaîne renvoyée
 (`2026-09-04T14:00:00+02:00` donne 14 h 00) et écrites **sans décalage**
@@ -3205,7 +3210,7 @@ Base : `http://localhost:3001`. En prod, nginx proxifie `/api/` vers le conteneu
 | `PATCH`  | `/api/affiliate-platforms/:id`                      | Modifier / archiver. `brandIds` absent = marques inchangées                                                                                                                                                                                                          |
 | `DELETE` | `/api/affiliate-platforms/:id`                      | Supprimer ; les revenus rattachés sont **détachés**                                                                                                                                                                                                                  |
 | `GET`    | `/api/domadoo/overview`                             | Historique Domadoo reconstruit depuis `domadoo_snapshots`. Params `from`, `to` (obligatoires), `granularity`. Ne collecte jamais rien — relit ce que `POST /api/integrations/domadoo/collect` a déjà écrit                                                           |
-| `GET`    | `/api/money/receipts`                               | Rentrées lues dans Money (Indy) rapprochées des revenus cash. Params `from`, `to` (obligatoires). Toujours 200 : `{ configured, error, receipts, sources, studioOnly, lastMoneyDate }` |
+| `GET`    | `/api/money/receipts`                               | Rentrées lues dans Money (Indy) rapprochées des revenus cash. Params `from`, `to` (obligatoires). Toujours 200 : `{ configured, error, receipts, sources, studioOnly, lastMoneyDate }`                                                                               |
 | `GET`    | `/api/amazon/overview`                              | Historique Amazon reconstruit depuis `amazon_snapshots` (cumuls **du mois**, remis à zéro le 1er). Params `from`, `to` (obligatoires), `granularity`. `months` et `current` hors période                                                                             |
 | `GET`    | `/api/legal/bookmarks`                              | Liens utiles de l'écran Légal. Param `includeArchived`                                                                                                                                                                                                               |
 | `POST`   | `/api/legal/bookmarks`                              | Créer. `url` doit être **absolue** (le front complète le `https://` manquant)                                                                                                                                                                                        |
@@ -3224,6 +3229,8 @@ Base : `http://localhost:3001`. En prod, nginx proxifie `/api/` vers le conteneu
 | `DELETE` | `/api/planning/items/:id`                           | Retirer de la pile. Les créneaux déjà posés **restent**                                                                                                                                                                                                              |
 | `POST`   | `/api/planning/slots`                               | **Poser un créneau à la main** sur une ligne de la pile (glisser-déposer). `{ itemId, date, startTime, minutes? }`. Naît `manual`, ne replanifie rien, et on peut en poser **plusieurs sur la même ligne**                                                           |
 | `POST`   | `/api/planning/slots/:id/continue`                  | « Continuer le travail » (clic droit) : `{ date, startTime, minutes }` **locaux** → nouveau créneau `manual` non approuvé, même vidéo/étape/libellé, ligne de pile gardée si encore ouverte. Ne replanifie rien                                                      |
+| `PATCH`  | `/api/planning/appointments`                        | `{ calendarId, uid, date, startTime?, endTime?, changes: { summary?, date?, startTime?, endTime? } }` → renomme/déplace un rendez-vous (WebSocket HA). 204, 404 introuvable, 400 agenda non permis, 502 refus de HA                                                  |
+| `DELETE` | `/api/planning/appointments`                        | `?calendarId=&uid=` → supprime le rendez-vous. 204, 404, 400, 502                                                                                                                                                                                                    |
 | `POST`   | `/api/planning/replan`                              | Repositionner. `onlyDate` = une seule colonne, sinon tout l'horizon                                                                                                                                                                                                  |
 | `POST`   | `/api/planning/slots/:id/approve`                   | `{ finished, minutes?, startTime? }` — `startTime` pour un créneau posé sans horaire. `finished` **obligatoire**. Crée la session, fige et redimensionne le créneau, publie dans l'agenda ; renvoie `{ next }`, le créneau reposé si le travail continue             |
 | `POST`   | `/api/planning/slots/:id/unapprove`                 | Défaire : la session part, le créneau redevient mobile                                                                                                                                                                                                               |

@@ -1,7 +1,9 @@
 import { Router } from 'express';
 import type { Container } from '../../container.ts';
 import {
+  appointmentDeleteQuerySchema,
   appointmentSchema,
+  appointmentUpdateSchema,
   approveSlotSchema,
   continueSlotSchema,
   placeSlotSchema,
@@ -64,6 +66,19 @@ export const planningRouter = (container: Container): Router => {
   router.post('/appointments', async (req, res) => {
     const body = appointmentSchema.parse(req.body);
     res.status(201).json(await container.managePlanning.createAppointment(body));
+  });
+
+  /** Renommer ou déplacer un rendez-vous (WebSocket de Home Assistant). 404 s'il est introuvable. */
+  router.patch('/appointments', async (req, res) => {
+    const { calendarId, uid, date, changes } = appointmentUpdateSchema.parse(req.body);
+    await container.managePlanning.updateAppointment({ calendarId, uid, date, changes });
+    res.status(204).end();
+  });
+
+  /** Supprimer un rendez-vous : `?calendarId=&uid=`. 404 s'il est introuvable. */
+  router.delete('/appointments', async (req, res) => {
+    await container.managePlanning.deleteAppointment(appointmentDeleteQuerySchema.parse(req.query));
+    res.status(204).end();
   });
 
   router.get('/work-hours', (_req, res) => {

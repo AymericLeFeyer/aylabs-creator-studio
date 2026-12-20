@@ -1123,6 +1123,48 @@ export const appointmentSchema = z
     path: ['endTime'],
   });
 
+/** Renommer ou déplacer un rendez-vous déjà dans l'agenda (l'Intendant du QG). */
+export const appointmentUpdateSchema = z.object({
+  calendarId: z.string().trim().min(1).max(200),
+  uid: z.string().trim().min(1).max(500),
+  /** Le jour où l'événement se trouve aujourd'hui : c'est là qu'on le relit. */
+  date: isoDate,
+  startTime: z
+    .string()
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Heure attendue au format HH:MM')
+    .optional(),
+  endTime: z
+    .string()
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Heure attendue au format HH:MM')
+    .optional(),
+  changes: z
+    .object({
+      summary: z.string().trim().min(1).max(200).optional(),
+      date: isoDate.optional(),
+      startTime: z
+        .string()
+        .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Heure attendue au format HH:MM')
+        .optional(),
+      endTime: z
+        .string()
+        .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Heure attendue au format HH:MM')
+        .optional(),
+    })
+    .refine((c) => Object.values(c).some((v) => v !== undefined), {
+      message: 'Rien à changer',
+    })
+    .refine((c) => !c.startTime || !c.endTime || c.endTime > c.startTime, {
+      message: 'La fin doit venir après le début',
+      path: ['endTime'],
+    }),
+});
+
+/** Supprimer un rendez-vous : `?calendarId=&uid=`. */
+export const appointmentDeleteQuerySchema = z.object({
+  calendarId: z.string().trim().min(1).max(200),
+  uid: z.string().trim().min(1).max(500),
+});
+
 /** Fenêtre affichée par l'écran de planning. */
 export const planningBoardQuerySchema = z.object({
   from: isoDate,
