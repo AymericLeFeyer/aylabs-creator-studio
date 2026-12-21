@@ -1,3 +1,4 @@
+import { QgSecretaryClient } from './infrastructure/mail/api/QgSecretaryClient.ts';
 import { dirname, join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import type { Config } from './config.ts';
@@ -434,6 +435,8 @@ export const buildContainer = (config: Config): Container => {
     complete: (credentials, request) =>
       aiClients[credentials.provider].complete(credentials, request),
   };
+  // la boîte mail est tenue par la Secrétaire du QG (IA locale du Mac), jamais par un fournisseur du cloud
+  const mailSecretary = new QgSecretaryClient(config.qgUrl, config.qgAgentToken);
   const mailStore = new SqliteMailStore(db);
   const manageMail = new ManageMail(
     new SqliteMailSettingsRepository(db),
@@ -442,7 +445,7 @@ export const buildContainer = (config: Config): Container => {
     { password: config.mailPassword },
     new ImapMailServerFactory(),
     new SmtpMailSender(),
-    manageAi,
+    mailSecretary,
   );
   const mailVideoNotes = new MailVideoNotes(manageMail, mailStore, productionNotes);
   const brandContacts = new SqliteBrandContactRepository(db);
@@ -454,8 +457,7 @@ export const buildContainer = (config: Config): Container => {
   const mailAssistant = new MailAssistant({
     mail: manageMail,
     store: mailStore,
-    ai: aiClient,
-    settings: manageAi,
+    secretary: mailSecretary,
     notes: productionNotes,
     productions,
     todoTasks: manageTodoTasks,

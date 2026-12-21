@@ -13,9 +13,10 @@ export const AiSettingsPage = () => {
       <div className="max-w-3xl">
         <h2 className="text-lg font-semibold">Assistant IA</h2>
         <p className="text-sm text-muted">
-          Sert à la boîte mail, aux fiches de vidéo et aux miniatures. Le contenu concerné n’est
-          transmis au fournisseur qu’à la demande, et l’envoi d’un mail demande toujours ta
-          confirmation. Désactive un fournisseur que tu n’utilises pas : il disparaît des choix.
+          Sert aux fiches de vidéo et aux miniatures. Le contenu concerné n’est transmis au
+          fournisseur qu’à la demande. Désactive un fournisseur que tu n’utilises pas : il disparaît
+          des choix. La boîte mail n’en dépend plus : c’est la Secrétaire du QG qui la tient, sur
+          l’IA locale du Mac (aucun mail ne part dans le cloud).
         </p>
       </div>
       {data ? (

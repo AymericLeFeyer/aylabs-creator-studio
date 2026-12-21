@@ -2,7 +2,7 @@
 
 > Dernière mise à jour : 2026-12-20
 
-Suivi des statistiques de créateur dans le temps : vues, abonnés, argent gagné — multi-chaînes, avec vue par chaîne et vue cumulée. **Et le pilotage de la production** : calendrier des vidéos, scripts, créneaux de travail, produits reçus et sponsos, dont l'argent rejoint la comptabilité sans ressaisie. **Et la boîte mail** (Admin → Mails), avec un assistant IA qui propose — jamais n'envoie. **Et un serveur MCP** (`/api/mcp`) pour piloter tout ça depuis un assistant. **Et le brainstorming à la voix** : écrire un script avec Claude et Whisper, qui tournent sur le Mac et s'y branchent par `/api/relay`. **Et la mise en ligne des shorts** (Production → Shorts) : titre, vidéo, heure, puis départ automatique sur YouTube, Instagram et TikTok.
+Suivi des statistiques de créateur dans le temps : vues, abonnés, argent gagné — multi-chaînes, avec vue par chaîne et vue cumulée. **Et le pilotage de la production** : calendrier des vidéos, scripts, créneaux de travail, produits reçus et sponsos, dont l'argent rejoint la comptabilité sans ressaisie. **Et la boîte mail** (Admin → Mails), tenue par la Secrétaire du QG AyLabs (IA locale du Mac, `QgSecretaryClient` → `POST QG_URL/api/agent/secretaire`, clé `QG_AGENT_TOKEN`) qui propose — jamais n'envoie. Plus aucun fournisseur cloud pour les mails : `mail_reply` / `mail_analysis` ont quitté `AI_TASKS`. **Et un serveur MCP** (`/api/mcp`) pour piloter tout ça depuis un assistant. **Et le brainstorming à la voix** : écrire un script avec Claude et Whisper, qui tournent sur le Mac et s'y branchent par `/api/relay`. **Et la mise en ligne des shorts** (Production → Shorts) : titre, vidéo, heure, puis départ automatique sur YouTube, Instagram et TikTok.
 
 ## Stack
 

@@ -22,8 +22,8 @@ export const useAiSpend = (enabled: boolean) =>
   });
 
 /**
- * Changer la clé change ce que proposent les écrans qui s'en servent : la boîte mail lit
- * `aiConfigured` dans ses réglages et ses statistiques, d'où l'invalidation de `['mails']`.
+ * Changer la clé change ce que proposent les écrans qui s'en servent. (La boîte mail n'en
+ * dépend plus : son `aiConfigured` dit si la Secrétaire du QG est branchée.)
  */
 export const useUpdateAiSettings = () => {
   const queryClient = useQueryClient();

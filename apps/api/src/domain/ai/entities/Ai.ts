@@ -99,18 +99,7 @@ export const AI_TASKS = [
     /** Seul OpenAI génère des images : la tâche n'est pas confiable à un autre fournisseur. */
     fixedProvider: 'openai',
   },
-  {
-    id: 'mail_reply',
-    group: 'Boîte mail',
-    label: 'Rédaction',
-    description: 'Brouillons de réponse, relances, traductions et ajustements.',
-  },
-  {
-    id: 'mail_analysis',
-    group: 'Boîte mail',
-    label: 'Analyse',
-    description: 'Résumés, vérification des dates et note « Échanges » de la vidéo.',
-  },
+  // La boîte mail n'est plus ici : c'est la Secrétaire du QG, en local (MailAssistant, QgSecretaryClient).
 ] as const;
 
 export type AiTask = (typeof AI_TASKS)[number]['id'];

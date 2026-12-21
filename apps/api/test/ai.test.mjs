@@ -1,3 +1,4 @@
+import { createServer as createHttpServer } from 'node:http';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { DatabaseSync } from 'node:sqlite';
@@ -69,7 +70,42 @@ test('la migration préserve les identifiants, le modèle et les crédits Anthro
   }
 });
 
-test('les routes de production et de mails utilisent le fournisseur actif', async (t) => {
+test('les routes de production utilisent le fournisseur actif, la boîte mail passe par la Secrétaire du QG', async (t) => {
+  // un faux QG : la Secrétaire répond (en local sur le Mac, en vrai) ; jamais un fournisseur du cloud
+  const secretary = [];
+  const qg = createHttpServer((req, res) => {
+    let raw = '';
+    req.on('data', (chunk) => (raw += chunk));
+    req.on('end', () => {
+      assert.equal(req.url, '/api/agent/secretaire');
+      assert.equal(req.headers.authorization, 'Bearer ' + 'q'.repeat(32));
+      const body = JSON.parse(raw);
+      assert.ok(body.system && body.prompt && body.label);
+      secretary.push(body.label);
+      let text = 'Réponse de la Secrétaire';
+      if (body.schema?.properties?.deadlines) {
+        text = JSON.stringify({
+          summary: 'Un brouillon est attendu.',
+          urgent: false,
+          deadlines: [
+            {
+              title: 'Envoyer le brouillon',
+              dueDate: '2026-11-20',
+              urgent: false,
+              startDate: null,
+              duration: null,
+              quote: 'Merci pour un brouillon avant le 20 novembre.',
+            },
+          ],
+          incoherences: [],
+        });
+      }
+      res.setHeader('content-type', 'application/json');
+      res.end(JSON.stringify({ text }));
+    });
+  }).listen(0, '127.0.0.1');
+  t.after(() => qg.close());
+  await once(qg, 'listening');
   const config = {
     ...loadConfig(),
     databasePath: ':memory:',
@@ -79,6 +115,8 @@ test('les routes de production et de mails utilisent le fournisseur actif', asyn
     openaiApiKey: 'thumbnail-only-test-key',
     todoBaseUrl: null,
     todoApiKey: null,
+    qgUrl: `http://127.0.0.1:${qg.address().port}`,
+    qgAgentToken: 'q'.repeat(32),
   };
   const container = buildContainer(config);
   const db = getDatabase(config.databasePath);
@@ -214,15 +252,18 @@ test('les routes de production et de mails utilisent le fournisseur actif', asyn
     { action: 'translate', text: 'Merci', language: 'anglais' },
     { action: 'refine', text: 'Merci', instruction: 'Ajoute une formule de politesse' },
   ]) {
-    assert.match((await request('POST', mail + '/ai', body)).text, /Réponse/);
+    assert.match((await request('POST', mail + '/ai', body)).text, /Secrétaire/);
   }
   const dates = await request('POST', mail + '/check-dates?today=2026-11-15', {});
   assert.equal(dates.tasks[0].dueDate, '2026-11-20');
   await request('POST', mail + '/video-note', {});
   const draft = await container.manageMailDrafts.prepare('thread', { kind: 'follow_up' });
-  assert.match(draft.draft.body, /Réponse/);
-  assert.equal(calls, 13);
-  assert.equal((await request('GET', settings)).credit.spentCents, 89);
+  assert.match(draft.draft.body, /Secrétaire/);
+  // 4 appels à OpenAI (la fiche de vidéo), 9 à la Secrétaire (toute la boîte mail)
+  assert.equal(calls, 4);
+  assert.equal(secretary.length, 9);
+  assert.ok(secretary.includes('Vérifie les dates d’un fil'));
+  assert.ok((await request('GET', settings)).credit.spentCents > 0);
 
   nextResponse = Response.json({
     status: 'incomplete',

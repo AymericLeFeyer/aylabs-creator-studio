@@ -353,7 +353,11 @@ export const MailThreadPanel = ({
                 variant="outline"
                 disabled={!aiConfigured || videoNote.isPending}
                 onClick={() => videoNote.mutate(thread.id)}
-                title={aiConfigured ? undefined : 'Configure l’IA dans Paramètres → Admin → Mails'}
+                title={
+                  aiConfigured
+                    ? undefined
+                    : 'La Secrétaire du QG n’est pas branchée (QG_AGENT_TOKEN)'
+                }
               >
                 {videoNote.isPending ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />

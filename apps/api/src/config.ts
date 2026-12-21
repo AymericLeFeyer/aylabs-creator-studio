@@ -85,6 +85,13 @@ export interface Config {
   finePrintUrl: string | null;
   finePrintApiKey: string | null;
   /**
+   * Le QG AyLabs : la boîte mail confie toutes ses tâches d'IA à la Secrétaire, qui répond en
+   * local sur le Mac. Adresse interne du homelab par défaut (`QG_URL`), clé `QG_AGENT_TOKEN`
+   * (la même que `AGENT_TOKEN` du QG) ; sans clé, les boutons d'IA de la boîte mail s'éteignent.
+   */
+  qgUrl: string;
+  qgAgentToken: string | null;
+  /**
    * Money : rentrées d'argent lues dans le grand livre d'Indy. Adresse interne du homelab par
    * défaut (`MONEY_URL` la remplace), sans jeton : l'interface de Money est ouverte derrière le VPN.
    */
@@ -134,6 +141,8 @@ export const loadConfig = (): Config => ({
       : null),
   finePrintUrl: optional('FINEPRINT_URL')?.replace(/\/+$/, '') ?? null,
   finePrintApiKey: optional('FINEPRINT_API_KEY'),
+  qgUrl: (optional('QG_URL') ?? 'http://192.168.68.87:3280').replace(/\/+$/, ''),
+  qgAgentToken: optional('QG_AGENT_TOKEN'),
   /** Money (compta, grand livre d'Indy), lu en lecture seule pour rapprocher les rentrées. */
   moneyUrl: (optional('MONEY_URL') ?? 'http://192.168.68.87:3310').replace(/\/+$/, ''),
   publishS3: {

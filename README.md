@@ -52,7 +52,7 @@ Chaque vidéo a sa fiche : étapes (écriture, tournage, montage, miniature, pub
 
 ### ✉️ Mails, marques et sponsos
 
-La boîte mail (IMAP/SMTP ou Gmail) rattache chaque fil à une marque ou à une vidéo. L’assistant IA résume un fil, pré-remplit une réponse, la traduit ou propose une relance — rien ne part sans ton clic. Une sponso payée ou un produit reçu alimente les revenus tout seul.
+La boîte mail (IMAP/SMTP ou Gmail) rattache chaque fil à une marque ou à une vidéo. La Secrétaire du QG AyLabs (IA locale du Mac, aucun mail ne part dans le cloud) résume un fil, pré-remplit une réponse, la traduit ou propose une relance — rien ne part sans ton clic. Une sponso payée ou un produit reçu alimente les revenus tout seul.
 
 </td>
 </tr>
@@ -171,7 +171,7 @@ Saisis les clés à l’écran si `SECRETS_KEY` est configurée côté serveur (
 
 ## Mails
 
-La boîte se configure dans **Paramètres → Admin → Mails** : IMAP/SMTP avec mot de passe (`MAIL_PASSWORD` l’emporte sur l’écran), ou Gmail par OAuth. Le relevé suit `MAIL_CRON` (toutes les 5 minutes par défaut). Avec l’assistant IA configuré, un fil se résume, une réponse se pré-remplit (« Intéressé », « Pas intéressé », « Voici mes tarifs »…) dans la langue de l’interlocuteur, se traduit ou s’ajuste ; le brouillon reste à toi jusqu’à « Envoyer… ».
+La boîte se configure dans **Paramètres → Admin → Mails** : IMAP/SMTP avec mot de passe (`MAIL_PASSWORD` l’emporte sur l’écran), ou Gmail par OAuth. Le relevé suit `MAIL_CRON` (toutes les 5 minutes par défaut). Avec la Secrétaire du QG branchée (`QG_URL`, `QG_AGENT_TOKEN` = `AGENT_TOKEN` du QG), un fil se résume, une réponse se pré-remplit (« Intéressé », « Pas intéressé », « Voici mes tarifs »…) dans la langue de l’interlocuteur, se traduit ou s’ajuste ; le brouillon reste à toi jusqu’à « Envoyer… ».
 
 ### Connecter Gmail avec OAuth
 

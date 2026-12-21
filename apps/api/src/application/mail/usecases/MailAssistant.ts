@@ -6,12 +6,9 @@ import type {
   MailDraftIntent,
   MailThreadView,
 } from '../../../domain/mail/entities/Mail.ts';
-import type { MailStore } from '../../../domain/mail/repositories/MailRepository.ts';
-import type { AiTask } from '../../../domain/ai/entities/Ai.ts';
-import type { AiClient } from '../../../domain/ai/repositories/AiRepository.ts';
+import type { MailAgent, MailStore } from '../../../domain/mail/repositories/MailRepository.ts';
 import type { ProductionRepository } from '../../../domain/production/repositories/ProductionRepository.ts';
 import type { TodoLinkRepository } from '../../../domain/todoApp/repositories/TodoRepository.ts';
-import type { ManageAi } from '../../ai/usecases/ManageAi.ts';
 import type { ManageTodoTasks } from '../../todoApp/usecases/ManageTodoTasks.ts';
 import {
   DATE_CHECK_SCHEMA,
@@ -71,8 +68,7 @@ const INTENTS: Record<MailDraftIntent, (rates: string) => string> = {
 export class MailAssistant {
   private readonly mail: ManageMail;
   private readonly store: MailStore;
-  private readonly ai: AiClient;
-  private readonly settings: ManageAi;
+  private readonly secretary: MailAgent;
   private readonly notes: ProductionNoteRepository;
   private readonly productions: ProductionRepository;
   private readonly todoTasks: ManageTodoTasks;
@@ -82,8 +78,7 @@ export class MailAssistant {
   constructor(deps: {
     mail: ManageMail;
     store: MailStore;
-    ai: AiClient;
-    settings: ManageAi;
+    secretary: MailAgent;
     notes: ProductionNoteRepository;
     productions: ProductionRepository;
     todoTasks: ManageTodoTasks;
@@ -93,24 +88,25 @@ export class MailAssistant {
     this.videoNotes = deps.videoNotes;
     this.mail = deps.mail;
     this.store = deps.store;
-    this.ai = deps.ai;
-    this.settings = deps.settings;
+    this.secretary = deps.secretary;
     this.notes = deps.notes;
     this.productions = deps.productions;
     this.todoTasks = deps.todoTasks;
     this.todoLinks = deps.todoLinks;
   }
 
+  /** Tout passe par la Secrétaire du QG (IA locale) : `label` dit ce qu'elle fait, pour le labo. */
   private async ask(
-    task: AiTask,
+    label: string,
     system: string,
     prompt: string,
     schema?: Record<string, unknown>,
   ) {
-    return this.ai.complete(this.settings.credentials(task), {
+    return this.secretary.complete({
       system: `${BASE_SYSTEM(this.mail.writingContext().fromName)}\n\n${system}`,
       prompt,
       schema,
+      label,
     });
   }
 
@@ -118,7 +114,7 @@ export class MailAssistant {
     const message = this.store.findMessage(id);
     if (!message) throw notFound('Message');
     const text = await this.ask(
-      'mail_analysis',
+      'Résume un mail',
       'Résume le message en français, en trois à cinq puces courtes commençant par « - » : qui écrit, ce qui est proposé ou demandé, les chiffres et dates cités, ce qui est attendu de moi. Texte brut, pas de titre.',
       `De : ${message.from.name} <${message.from.address}>\nObjet : ${message.subject}\nDate : ${message.date}\n\n${stripQuoted(bodyText(message))}`,
     );
@@ -133,7 +129,7 @@ export class MailAssistant {
     switch (request.action) {
       case 'summarize': {
         const text = await this.ask(
-          'mail_analysis',
+          'Résume un fil de mails',
           'Résume l’ensemble du fil en français. Texte brut, puces commençant par « - ». Donne : l’objet de l’échange et l’interlocuteur, où en est la discussion, ce qui a été convenu (montants, dates, livrables), et ce qui reste en suspens — en précisant qui doit répondre à qui.',
           transcript,
         );
@@ -142,7 +138,7 @@ export class MailAssistant {
       }
       case 'follow_up':
         return this.ask(
-          'mail_reply',
+          'Prépare une relance',
           `Propose un message de relance pour ce fil, à envoyer en réponse au dernier message. Tiens compte de qui attend quoi : si j’attends une réponse, relance poliment en rappelant l’objet ; si c’est moi qui suis en retard, excuse-toi brièvement et avance.\n- ${DRAFT_RULES}`,
           transcript,
         );
@@ -151,7 +147,7 @@ export class MailAssistant {
           throw badRequest('Écris d’abord ce que la réponse doit dire.');
         }
         return this.ask(
-          'mail_reply',
+          'Prépare une réponse',
           `${INTENTS[request.intent](this.mail.writingContext().rates)}\n- ${DRAFT_RULES}`,
           request.notes?.trim()
             ? `${transcript}\n\n### Mes indications pour la réponse\n${request.notes.trim()}`
@@ -163,7 +159,7 @@ export class MailAssistant {
           ? `en ${request.language.trim()}`
           : 'dans la langue du dernier message reçu de l’interlocuteur dans le fil ci-dessous';
         return this.ask(
-          'mail_reply',
+          'Traduit un brouillon',
           `Traduis le brouillon ${target}. Garde le sens, le ton et la mise en forme (paragraphes, listes), ainsi que les champs entre crochets tels quels. Rends uniquement la traduction, en texte brut, sans commentaire.`,
           `## Fil (pour le contexte et la langue)\n${transcript}\n\n## Brouillon à traduire\n${request.text}`,
         );
@@ -171,7 +167,7 @@ export class MailAssistant {
       case 'refine':
         // Un ajustement, pas une réécriture : ce qui n'est pas visé doit rester mot pour mot.
         return this.ask(
-          'mail_reply',
+          'Ajuste un brouillon',
           [
             'Applique au brouillon uniquement la modification demandée. Tout le reste reste mot pour mot : mêmes phrases, même ordre, mêmes paragraphes, même langue, mêmes champs entre crochets.',
             'Ne reformule rien d’autre, ne corrige pas le style, n’ajoute ni formule ni signature. N’invente aucun montant, date ou engagement : ce qui manque devient un champ entre crochets.',
@@ -212,7 +208,7 @@ export class MailAssistant {
     ].join('\n');
 
     const raw = await this.ask(
-      'mail_analysis',
+      'Vérifie les dates d’un fil',
       [
         'Lis ce fil et relève toutes les échéances qui m’engagent, MOI : livrer un brouillon ou un script, tourner, publier, répondre avant une date, envoyer une facture, renvoyer un produit, valider quelque chose. Pas les échéances de l’interlocuteur, sauf s’il faut le relancer à une date précise.',
         'Résous chaque date relative (« mercredi », « fin du mois », « sous 10 jours ») par rapport à la date du message où elle apparaît, et rends-la au format AAAA-MM-JJ.',
@@ -336,7 +332,7 @@ export class MailAssistant {
 
     const html = sanitizeNoteHtml(
       await this.ask(
-        'mail_analysis',
+        'Écrit la note « Échanges » de la vidéo',
         [
           'Rédige, en français, une note de travail pour la fiche de la vidéo concernée par ces échanges.',
           'Format : du HTML simple, uniquement les balises h2, h3, p, ul, li, strong, em. Pas de bloc de code, pas de texte hors HTML.',

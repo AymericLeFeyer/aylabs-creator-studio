@@ -110,3 +110,17 @@ export interface MailDraftRepository {
   delete(id: string): void;
   deleteOlderThan(iso: string): void;
 }
+
+/**
+ * Celle qui tient la boîte mail : la Secrétaire du QG AyLabs, sur l'IA locale du Mac. Toutes les
+ * tâches d'IA de la boîte mail passent par elle, jamais par un fournisseur du cloud.
+ */
+export interface MailAgent {
+  configured(): boolean;
+  complete(request: {
+    system: string;
+    prompt: string;
+    schema?: Record<string, unknown>;
+    label?: string;
+  }): Promise<string>;
+}

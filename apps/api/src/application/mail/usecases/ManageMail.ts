@@ -75,7 +75,7 @@ export class ManageMail {
   private readonly env: MailEnv;
   private readonly servers: MailServerFactory;
   private readonly sender: MailSender;
-  /** L'assistant est-il configuré ? Lu pour l'écran, jamais sa clé. */
+  /** La Secrétaire du QG est-elle branchée ? Lu pour l'écran, jamais sa clé. */
   private readonly ai: { configured(): boolean };
   private syncing: Promise<MailSyncResult> | null = null;
   /**

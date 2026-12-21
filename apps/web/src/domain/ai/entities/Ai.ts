@@ -2,14 +2,14 @@
  * L'assistant IA du studio — contrat dupliqué de l'API (`apps/api/src/domain/ai`).
  *
  * Réglé une fois, dans Paramètres → API → Assistant IA, et utilisé par les modules qui en
- * ont besoin (la boîte mail, pour l'instant). La clé ne sort jamais de l'API.
+ * ont besoin (fiches de vidéo, miniatures). La clé ne sort jamais de l'API. La boîte mail,
+ * elle, est tenue par la Secrétaire du QG, en local.
  */
 
 /** `shared` : la clé OpenAI des miniatures, réutilisée par l'assistant. */
 export type AiKeySource = 'env' | 'app' | 'shared' | 'unreadable' | null;
 export type AiProvider = 'anthropic' | 'openai';
-export type AiTask =
-  'script' | 'titles' | 'tags' | 'description' | 'thumbnails' | 'mail_reply' | 'mail_analysis';
+export type AiTask = 'script' | 'titles' | 'tags' | 'description' | 'thumbnails';
 
 /**
  * Le solde de crédits, **estimé** : le montant relevé dans la Console, moins ce que le
