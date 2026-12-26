@@ -1046,6 +1046,13 @@ bouton **Générer les angles de vue** de l'onglet Script lance le travail `angl
 est identique et que tous les noms existent dans le studio. Un `ping` toutes les 45 s évite
 l'abandon à 5 min.
 
+**Prompteur.** Le bouton **Prompteur** de la page d'une vidéo (`SendToPrompterButton`) lance
+le travail `prompter` : le relais relit le script **enregistré** (`GET /api/productions/:id`,
+après 1,5 s pour laisser l'autosave finir), le passe en markdown sans les marques d'angle, et
+l'écrit dans le dossier des scripts d'**Elgato Studio** (`~/Documents/Elgato Studio/Scripts`,
+`PROMPTER_DIR` dans le `.env` du relais) sous `<titre>.md`. Même titre = même fichier, remplacé.
+Il rend `{ file, words }`.
+
 **Le travail se fait sur le Mac d'Aymeric**, pas dans l'API : le relais
 `~/Git/aylabs-scripts/relay/server.mjs` (Node sans dépendance, agent launchd) lance Claude Code
 avec l'abonnement claude.ai (pas l'API, pas `ManageAi`) dans le dépôt `aylabs-scripts`, dont
@@ -1063,7 +1070,7 @@ téléphone ne le pourrait pas. Ainsi la page marche partout où le Mac est allu
 | `GET /api/relay/connect`               | relais, clé `mcp` | Flux SSE permanent : le studio y pousse des **travaux** (`job`). Infos dans `X-Relay-Info`                                                         |
 | `POST /api/relay/jobs/:id/events`      | relais, clé `mcp` | `{ events: [{ event, data }] }`, par paquets ; `end` clôt le travail. 410 s'il n'existe plus                                                       |
 | `GET /api/relay/status`                | page              | `{ connected, since, lastSeenAt, info }`                                                                                                           |
-| `POST /api/relay/call`                 | page              | `{ type: state\|chat\|stop\|reset\|transcribe\|reference\|angles, payload }` → flux SSE des événements du travail. 503 `RELAY_OFFLINE` sans relais |
+| `POST /api/relay/call`                 | page              | `{ type: state\|chat\|stop\|reset\|transcribe\|reference\|angles\|prompter, payload }` → flux SSE des événements du travail. 503 `RELAY_OFFLINE` sans relais |
 
 - La clé est de portée `mcp` (même assistant, mêmes droits que le MCP) : pas de nouvelle portée
   ni de migration. Elle vit dans `aylabs-scripts/.env` (`STUDIO_RELAY_KEY`), non versionné.

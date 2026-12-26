@@ -53,6 +53,7 @@ import { ProductionNotesPanel } from '../components/production/ProductionNotesPa
 import { ProductionThumbnailsPanel } from '../components/production/ProductionThumbnailsPanel.tsx';
 import { Confetti } from '../components/Confetti.tsx';
 import { ScriptEditor } from '../components/production/ScriptEditor.tsx';
+import { SendToPrompterButton } from '../components/production/SendToPrompterButton.tsx';
 import { PublicationPanel } from '../components/production/PublicationPanel.tsx';
 import { ProductionDialog } from '../components/forms/ProductionDialog.tsx';
 import { ProductDialog } from '../components/forms/ProductDialog.tsx';
@@ -244,6 +245,7 @@ export const ProductionDetailPage = () => {
               Brainstorming
             </a>
           </Button>
+          <SendToPrompterButton production={production} />
           <Button variant="outline" size="sm" onClick={() => setAylabsOpen(true)}>
             <Globe className="h-4 w-4" />
             Créer les fiches sur aylabs.fr

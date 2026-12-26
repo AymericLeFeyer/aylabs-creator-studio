@@ -19,7 +19,8 @@ export type RelayEvent =
   | { type: 'error'; message: string }
   | { type: 'done' };
 
-type JobType = 'state' | 'chat' | 'stop' | 'reset' | 'transcribe' | 'reference' | 'angles';
+type JobType =
+  'state' | 'chat' | 'stop' | 'reset' | 'transcribe' | 'reference' | 'angles' | 'prompter';
 
 const call = (
   type: JobType,
@@ -54,6 +55,13 @@ export const relayApi = {
   /** Claude pose les angles de tournage du studio sur script.md (balises `{{Angle}}`). */
   angles: (production: BrainstormProduction) =>
     callFor<BrainstormBoard>('angles', { production }, 'board'),
+  /**
+   * Le script **enregistré** de la vidéo part sur le prompteur Elgato : le relais le relit au
+   * studio, le met en markdown sans les angles et l'écrit dans le dossier des scripts
+   * d'Elgato Studio. Rend le nom du fichier écrit.
+   */
+  prompter: (production: Pick<BrainstormProduction, 'id' | 'title'>) =>
+    callFor<{ file: string }>('prompter', { production }, 'prompter'),
   /** Un tour de conversation, rendu événement par événement. */
   chat: (
     production: BrainstormProduction,

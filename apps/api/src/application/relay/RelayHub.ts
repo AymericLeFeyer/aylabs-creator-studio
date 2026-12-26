@@ -16,7 +16,7 @@ import { randomUUID } from 'node:crypto';
  */
 
 export type RelayJobType =
-  'state' | 'chat' | 'stop' | 'reset' | 'transcribe' | 'reference' | 'angles';
+  'state' | 'chat' | 'stop' | 'reset' | 'transcribe' | 'reference' | 'angles' | 'prompter';
 
 export interface RelayEvent {
   event: string;
